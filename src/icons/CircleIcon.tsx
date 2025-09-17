@@ -28,7 +28,7 @@ const CircleIcon = ({
         cy="204.5"
         r="157.5"
         stroke={color}
-        stroke-width="94"
+        strokeWidth="94"
       />
     </svg>
   );

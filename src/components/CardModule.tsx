@@ -1,5 +1,6 @@
 import "../styles/CardModule.css";
 import { useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import type { FC } from "react";
 
 // Definindo cores disponíveis
@@ -12,6 +13,7 @@ const COLORS = [
 ];
 
 interface CardModuleProps {
+  moduleId?: string;
   title: string;
   sinopsys: string;
   thumbnail: string;
@@ -19,11 +21,14 @@ interface CardModuleProps {
 }
 
 const CardModule: FC<CardModuleProps> = ({
+  moduleId,
   title,
   sinopsys,
   thumbnail,
   ageGroup,
 }) => {
+  const navigate = useNavigate();
+  
   // Dividir o texto da faixa etária em linhas separadas
   const ageParts = ageGroup.split(" ");
 
@@ -32,8 +37,14 @@ const CardModule: FC<CardModuleProps> = ({
     return COLORS[Math.floor(Math.random() * COLORS.length)];
   }, []);
 
+  const handleCardClick = () => {
+    if (moduleId) {
+      navigate(`/view-module/${moduleId}`);
+    }
+  };
+
   return (
-    <div className="Card">
+    <div className="Card" onClick={handleCardClick} style={{ cursor: moduleId ? 'pointer' : 'default' }}>
       {/* Conteúdo do card */}
       <div className="Card-inner">
         {/* Thumbnail colada à esquerda com altura do card */}

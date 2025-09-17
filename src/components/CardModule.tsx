@@ -7,7 +7,6 @@ const COLORS = [
   "#FF5757", // vermelho
   "#4A90E2", // azul
   "#50C878", // verde
-  "#FFD700", // amarelo/dourado
   "#9370DB", // roxo
 ];
 

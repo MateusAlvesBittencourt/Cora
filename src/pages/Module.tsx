@@ -58,9 +58,6 @@ export default function Module() {
       user_id: 1,
       contents,
     };
-
-    console.log(moduleWithContents);
-    alert("Módulo salvo! Veja o console para detalhes.");
   };
 
   const handleVoltar = () => {

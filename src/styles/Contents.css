@@ -24,8 +24,10 @@
 
 .bg-circle {
   position: absolute;
-  opacity: 0.8;
+  opacity: 1;
 }
+
+
 
 .bg-heart {
   position: absolute;
@@ -39,7 +41,7 @@
 }
 
 .top-left {
-  top: -10rem;
+  top: -2.5rem;
   left: -15rem;
 }
 

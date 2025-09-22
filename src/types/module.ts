@@ -15,7 +15,7 @@ export interface ModuleResponseDto {
 export interface ModuleCardResponseDto {
   module_id: string;
   title: string;
-  sinopsys: string;
+  synopsis: string;
   thumbnail: string;
   age_group: string;
 }

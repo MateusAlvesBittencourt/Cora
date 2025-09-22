@@ -25,13 +25,15 @@ const Contents: React.FC = () => {
   const [modules, setModules] = useState<ModuleCardResponseDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [selectedCategory, setSelectedCategory] = useState<"Para você" | "Recentes" | "Populares">("Populares");
+  const [selectedCategory, setSelectedCategory] = useState<
+    "Para você" | "Recentes" | "Populares"
+  >("Populares");
   const [searchTerm, setSearchTerm] = useState<string>("");
 
   const handleAgeFilterChange = (ageGroup: string, checked: boolean) => {
-    setAgeFilters(prev => ({
+    setAgeFilters((prev) => ({
       ...prev,
-      [ageGroup]: checked
+      [ageGroup]: checked,
     }));
   };
 
@@ -114,20 +116,20 @@ const Contents: React.FC = () => {
     }
   }, [selectedCategory, searchTerm]);
 
-  const filteredModules = modules.filter(module => {
+  const filteredModules = modules.filter((module) => {
     const ageGroupMap: { [key: string]: string } = {
-      "5-7": "9-12 anos", 
+      "5-7": "9-12 anos",
       "8-10": "9-12 anos",
       "9-12": "9-12 anos",
       "13-15": "13-15 anos",
       "9-12 anos": "9-12 anos",
       "13-15 anos": "13-15 anos",
-      "crianca": "9-12 anos",
-      "adolescente": "13-15 anos",
+      crianca: "9-12 anos",
+      adolescente: "13-15 anos",
     };
-    
+
     const mappedAgeGroup = ageGroupMap[module.age_group] || "9-12 anos";
-    
+
     return ageFilters[mappedAgeGroup as keyof typeof ageFilters];
   });
 
@@ -164,7 +166,7 @@ const Contents: React.FC = () => {
         <div className="header-search-section">
           <div className="header-row">
             <h1 className="contents-greeting">Olá, Maria!</h1>
-            <Popup 
+            <Popup
               ageFilters={ageFilters}
               onAgeFilterChange={handleAgeFilterChange}
             />
@@ -180,22 +182,16 @@ const Contents: React.FC = () => {
         </div>
 
         <div className="categories-wrapper">
-          <Categories 
+          <Categories
             selectedCategory={selectedCategory}
             onCategoryChange={setSelectedCategory}
           />
         </div>
 
-        {error && (
-          <div className="error-message">
-            {error}
-          </div>
-        )}
+        {error && <div className="error-message">{error}</div>}
 
         {loading ? (
-          <div className="loading-message">
-            Carregando módulos...
-          </div>
+          <div className="loading-message">Carregando módulos...</div>
         ) : (
           <div className="card-grid">
             {filteredModules.map((module) => (
@@ -203,7 +199,7 @@ const Contents: React.FC = () => {
                 key={module.module_id}
                 moduleId={module.module_id}
                 title={module.title}
-                sinopsys={module.sinopsys}
+                sinopsys={module.synopsis}
                 thumbnail={module.thumbnail}
                 ageGroup={module.age_group}
               />

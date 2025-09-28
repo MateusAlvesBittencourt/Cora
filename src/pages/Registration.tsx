@@ -14,7 +14,7 @@ import Cora from "../assets/Cora.png";
 
 const Registration: React.FC = () => {
   const navigate = useNavigate();
-  const [step, setStep] = useState(2);
+  const [step, setStep] = useState(1);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formCompleted, setFormCompleted] = useState(false);
 

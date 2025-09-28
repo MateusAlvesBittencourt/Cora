@@ -14,7 +14,7 @@ import Cora from "../assets/Cora.png";
 
 const Registration: React.FC = () => {
   const navigate = useNavigate();
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState(2);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formCompleted, setFormCompleted] = useState(false);
 
@@ -492,6 +492,8 @@ const Registration: React.FC = () => {
                   value={childData.birthDate}
                   onChange={handleChildDataChange}
                   required
+                  min="1900-01-01"
+                  max={new Date().toLocaleDateString("en-CA")}
                 />
                 {errors.childDateError && (
                   <span className="error-message">{errors.childDateError}</span>
@@ -535,8 +537,9 @@ const Registration: React.FC = () => {
                   type="button"
                   className="finalizar-button"
                   onClick={completeRegistration}
+                  disabled={!childData.birthDate || !childData.fullName}
                 >
-                  Finalizar cadastro
+                  Finalizar Cadastro
                 </button>
               </div>
             </form>

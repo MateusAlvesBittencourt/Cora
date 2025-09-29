@@ -13,15 +13,44 @@ const Login: React.FC = () => {
   const [rememberPassword, setRememberPassword] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
+  const [emailError, setEmailError] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+
 
   const [error, setError] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    navigate("/contents");
+    
+    setEmailError("");
+    setPasswordError("");
+    
+    let hasErrors = false;
+    
+    if (!email.trim()) {
+      setEmailError("Digite seu email!");
+      hasErrors = true;
+    }
+    
+    if (!password.trim()) {
+      setPasswordError("Digite sua senha!");
+      hasErrors = true;
+    }
+    
+    if (!hasErrors) {
+      navigate("/contents");
+    }
   };
-
+  
+  const handleEmailFocus = () => {
+    setEmailError("");
+  };
+  
+  const handlePasswordFocus = () => {
+    setPasswordError("");
+  };
+  
   const togglePassword = () => {
     setShowPassword(!showPassword);
   };
@@ -86,11 +115,11 @@ const Login: React.FC = () => {
                   setEmail(e.target.value);
                   setError("");
                 }}
-                className="input-field"
-                autoFocus
+                onFocus={handleEmailFocus}
+                className={`input-field ${emailError ? 'error' : ''}`}
               />
+              {emailError && <div className="input-error-message">{emailError}</div>} 
             </div>
-
             <div className="form-group">
               <div className="password-input">
                 <input
@@ -101,8 +130,10 @@ const Login: React.FC = () => {
                     setPassword(e.target.value);
                     setError("");
                   }}
-                  className="input-field"
+                  onFocus={handlePasswordFocus}
+                  className={`input-field ${passwordError ? 'error' : ''}`}
                 />
+                {passwordError && <div className="input-error-message">{passwordError}</div>}
                 <button
                   type="button"
                   className="eye-button"

@@ -82,8 +82,30 @@ const Registration: React.FC = () => {
     if (isNaN(selectedDate.getTime())) {
       return "Data inválida";
     }
+
+    const minDate = new Date("1899-12-31");
+    const today = new Date();
+
+    selectedDate.setHours(0, 0, 0, 0);
+    today.setHours(0, 0, 0, 0);
+
+    if (selectedDate < minDate) {
+      return "A data de nascimento não pode ser anterior a 01/01/1900";
+    }
+
+    if (selectedDate > today) {
+      return "A data de nascimento não pode ser maior que a data atual";
+    }
+
     return "";
   };
+
+  const validateCompleteName = (name: string): string => {
+    if (!name.trim()) {
+      return "Nome completo é obrigatório";
+    }
+    return "";
+  }
 
   const handleUserDataChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -147,6 +169,12 @@ const Registration: React.FC = () => {
         childDateError: errorMessage,
       }));
     }
+
+    const nameErrorMessage = validateCompleteName(name);
+    setErrors((prev) => ({
+      ...prev,
+      childNameError: nameErrorMessage,
+    }));
   };
 
   const addChild = () => {
@@ -158,6 +186,7 @@ const Registration: React.FC = () => {
 
     if (!childData.birthDate) {
       newErrors.childDateError = "Data de nascimento é obrigatória";
+
     } else {
       const dateError = validateDate(childData.birthDate);
       if (dateError) {
@@ -243,7 +272,7 @@ const Registration: React.FC = () => {
         <button className="voltar-button" onClick={handleVoltar}>
           <ArrowIcon
             className="voltar-icon"
-            color="#FDC647"
+            color="#7ABBD7"
             circleColor="#FFFFFF"
           />{" "}
           Voltar
@@ -468,7 +497,7 @@ const Registration: React.FC = () => {
 
             <form>
               <div className="form-group">
-                <label htmlFor="childFullName">Nome Completo*</label>
+                <label htmlFor="childFullName">Nome Completo<span className="required">*</span></label>
                 <input
                   type="text"
                   id="childFullName"
@@ -484,7 +513,7 @@ const Registration: React.FC = () => {
               </div>
 
               <div className="form-group">
-                <label htmlFor="childBirthDate">Data de Nascimento*</label>
+                <label htmlFor="childBirthDate">Data de Nascimento<span className="required">*</span></label>
                 <input
                   type="date"
                   id="childBirthDate"
@@ -502,7 +531,7 @@ const Registration: React.FC = () => {
 
               {children.length > 0 && (
                 <div className="registered-children">
-                  <h3>Crianças cadastradas: {children.length}</h3>
+                  <h3>Crianças a serem cadastradas: {children.length}</h3>
                   <ul className="children-list">
                     {children.map((child, index) => (
                       <li key={index} className="child-item">
@@ -531,13 +560,13 @@ const Registration: React.FC = () => {
                   className="add-child-button"
                   onClick={addChild}
                 >
-                  Adicionar nova criança
+                  Adicionar Criança
                 </button>
                 <button
                   type="button"
                   className="finalizar-button"
                   onClick={completeRegistration}
-                  disabled={!childData.birthDate || !childData.fullName}
+                  disabled={children.length === 0}
                 >
                   Finalizar Cadastro
                 </button>

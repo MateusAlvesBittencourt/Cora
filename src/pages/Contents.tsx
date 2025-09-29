@@ -29,6 +29,7 @@ const Contents: React.FC = () => {
     "9-12 anos": true,
     "13-15 anos": true,
   });
+  const [showPopup, setShowPopup] = useState(false);
 
   // Função para atualizar os filtros
   const handleAgeFilterChange = (ageGroup: string, checked: boolean) => {
@@ -112,10 +113,6 @@ const Contents: React.FC = () => {
         <div className="header-search-section">
           <div className="header-row">
             <h1 className="contents-greeting">Olá, Maria!</h1>
-            <Popup 
-              ageFilters={ageFilters}
-              onAgeFilterChange={handleAgeFilterChange}
-            />
           </div>
 
           <p className="contents-question">
@@ -124,6 +121,22 @@ const Contents: React.FC = () => {
 
           <div className="search-container">
             <SearchBar />
+          </div>
+          <div className="filter-age-row">
+            <button
+              className="filter-age-btn"
+              onClick={() => setShowPopup(true)}
+              type="button"
+            >
+              Filtrar por idade
+            </button>
+            {showPopup && (
+              <Popup
+                ageFilters={ageFilters}
+                onAgeFilterChange={handleAgeFilterChange}
+                onClose={() => setShowPopup(false)}
+              />
+            )}
           </div>
         </div>
 

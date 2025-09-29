@@ -153,11 +153,6 @@ const Contents: React.FC = () => {
           <EmptyState
             icon="📚"
             title="Nenhum módulo disponível no momento"
-            description={
-              searchTerm.trim()
-                ? `Não encontramos módulos relacionados a "${searchTerm}". Que tal tentar uma busca diferente?`
-                : "Não encontramos módulos para a faixa etária selecionada. Experimente ajustar os filtros!"
-            }
             suggestions={
               searchTerm.trim()
                 ? [

@@ -27,8 +27,6 @@
   opacity: 1;
 }
 
-
-
 .bg-heart {
   position: absolute;
   opacity: 0.9;
@@ -258,9 +256,7 @@
 }
 
 /* Loading, error and empty states */
-.loading-message,
-.error-message,
-.no-modules-message {
+.loading-message {
   text-align: center;
   padding: 2rem;
   margin: 2rem auto;
@@ -268,22 +264,7 @@
   border-radius: 12px;
   font-size: 1.1rem;
   font-weight: 500;
-}
-
-.loading-message {
-  color: #7ABBD7;
+  color: #7abbd7;
   background-color: rgba(122, 187, 215, 0.1);
   border: 2px solid rgba(122, 187, 215, 0.3);
-}
-
-.error-message {
-  color: #DF3841;
-  background-color: rgba(223, 56, 65, 0.1);
-  border: 2px solid rgba(223, 56, 65, 0.3);
-}
-
-.no-modules-message {
-  color: #666;
-  background-color: rgba(0, 0, 0, 0.05);
-  border: 2px solid rgba(0, 0, 0, 0.1);
 }

@@ -136,11 +136,9 @@
 .card-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 4rem;
+  gap: 2rem;
   margin-top: 1rem;
   width: calc(100vw - 8rem);
-  margin-left: 4rem;
-  margin-right: 4rem;
   transition: all 0.3s ease-in-out;
   justify-items: center
 }
@@ -148,7 +146,7 @@
 @media (min-width: 1400px) {
   .card-grid {
     grid-template-columns: repeat(2, 1fr);
-    gap: 5rem;
+    gap: 2rem;
     width: 100%;
     align-self: center;
   }
@@ -161,7 +159,7 @@
 @media (max-width: 1200px) {
   .card-grid {
     grid-template-columns: repeat(1, 1fr);
-    gap: 4rem;
+    gap: 2rem;
     width: 100%;
     align-self: center;
   }
@@ -174,7 +172,7 @@
 @media (max-width: 992px) {
   .card-grid {
     grid-template-columns: repeat(1, 1fr);
-    gap: 3rem;
+    gap: 2rem;
     width: 100%;
     align-self: center;
 }

@@ -127,7 +127,7 @@
   .card_content p {
     font-size: 1rem;
     margin-top: 0.5rem;
-    word-spacing: -1;
+    word-spacing: -1px;
   }
 }
 

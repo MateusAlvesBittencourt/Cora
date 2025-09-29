@@ -138,7 +138,6 @@
   grid-template-columns: repeat(2, 1fr);
   gap: 2rem;
   margin-top: 1rem;
-  width: calc(100vw - 8rem);
   transition: all 0.3s ease-in-out;
   justify-items: center
 }

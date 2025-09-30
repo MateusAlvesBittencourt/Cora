@@ -359,3 +359,67 @@ body {
     right: 2rem;
   }
 }
+
+/* Loading and error states */
+.loading-container,
+.error-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 50vh;
+  text-align: center;
+  padding: 2rem;
+}
+
+.loading-container p {
+  font-size: 1.2rem;
+  color: #7ABBD7;
+  font-weight: 500;
+  margin: 0;
+}
+
+.error-container p {
+  font-size: 1.2rem;
+  color: #DF3841;
+  font-weight: 500;
+  margin-bottom: 1rem;
+}
+
+.error-container button {
+  background-color: #7ABBD7;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 0.8rem 1.5rem;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.error-container button:hover {
+  background-color: #6aa9cc;
+}
+
+.error-message {
+  background-color: rgba(223, 56, 65, 0.1);
+  border: 2px solid rgba(223, 56, 65, 0.3);
+  color: #DF3841;
+  padding: 1rem;
+  margin: 1rem 0;
+  border-radius: 8px;
+  text-align: center;
+  font-weight: 500;
+}
+
+.no-content-message {
+  text-align: center;
+  color: #666;
+  font-size: 1.1rem;
+  font-weight: 500;
+  padding: 2rem;
+  margin: 2rem 0;
+  background-color: rgba(0, 0, 0, 0.05);
+  border-radius: 8px;
+}

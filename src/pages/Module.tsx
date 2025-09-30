@@ -41,7 +41,7 @@ export default function Module() {
 
   const handleRemoveContent = (id_content: number) => {
     const updatedContents = contents.filter(
-      (content) => content.id_content !== id_content
+      (content) => content.id_content !== id_content,
     );
     setContents(updatedContents);
   };
@@ -58,9 +58,8 @@ export default function Module() {
       user_id: 1,
       contents,
     };
-
-    console.log(moduleWithContents);
-    alert("Módulo salvo! Veja o console para detalhes.");
+    console.log("Módulo a ser salvo:", moduleWithContents);
+    // TODO: Implementar salvamento do módulo
   };
 
   const handleVoltar = () => {

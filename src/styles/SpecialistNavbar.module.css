@@ -1,0 +1,96 @@
+@import url('https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700&display=swap');
+
+.navbar {
+  width: 100%;
+  height: 70px;
+  background-color: #f06ca2;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: 'Alexandria', sans-serif;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  padding: 0 24px;
+}
+
+.logoSection {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.contextSection {
+  display: flex;
+  gap: 100px;
+}
+
+.contextButton {
+  background: transparent;          
+  color: #fff;                      
+  font-size: 16px;
+  font-weight: 600;
+  padding: 8px 20px;                 
+  border: none;
+  border-radius: 6px;               
+  cursor: pointer;
+  transition: background-color 0.25s ease;
+}
+
+.contextButton:hover,
+.contextButton:focus {
+  background-color: rgba(255, 255, 255, 0.18); 
+}
+
+.active {
+  background-color: rgba(255, 255, 255, 0.18); 
+  color: #fff;                                 
+}
+
+/* Responsivo */
+@media (max-width: 768px) {
+  .navbar {
+    flex-wrap: wrap;
+    gap: 12px;
+    height: auto;
+    padding: 12px;
+  }
+
+  .contextSection {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
+  }
+
+  .contextButton {
+    font-size: 14px;
+    padding: 6px 16px;
+  }
+}
+
+/* Responsivo para notebooks */
+@media (max-width: 1200px) {
+  .navbar {
+    padding: 0 16px;        
+    height: 60px;           
+  }
+
+  .contextSection {
+    gap: 60px;              
+  }
+
+  .contextButton {
+    font-size: 15px;        
+    padding: 6px 16px;      
+  }
+}
+
+@media (max-width: 992px) {
+  .contextSection {
+    gap: 40px;              
+  }
+
+  .contextButton {
+    font-size: 14px;
+    padding: 5px 14px;
+  }
+}
+

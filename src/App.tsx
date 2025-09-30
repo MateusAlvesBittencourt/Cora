@@ -1,4 +1,5 @@
 import { Navbar } from "./components/Navbar/Navbar";
+import { AdminNavbar } from "./components/Navbar/AdminNavbar";
 import {
   BrowserRouter as Router,
   Routes,
@@ -11,6 +12,7 @@ import Module from "./pages/Module";
 import ViewModule from "./pages/ViewModule";
 import CardModule from "./components/CardModule";
 import Contents from "./pages/Contents";
+import SpecialistRegistration from "./pages/SpecialistRegistration";
 
 const Layout = () => {
   return (
@@ -20,6 +22,13 @@ const Layout = () => {
     </>
   );
 };
+
+const AdminLayout = () => (
+  <>
+    <AdminNavbar />
+    <Outlet />
+  </>
+);
 
 function App() {
   return (
@@ -66,6 +75,33 @@ function App() {
             element={
               <div style={{ padding: "2rem", textAlign: "center" }}>
                 Página dos Especialistas
+              </div>
+            }
+          />
+        </Route>
+         <Route element={<AdminLayout />}>
+          <Route path="/admin/specialist-registration" element={<SpecialistRegistration />} />
+          <Route
+            path="/admin/specialists"
+            element={
+              <div style={{ padding: "2rem", textAlign: "center" }}>
+                Página dos Especialistas
+              </div>
+            }
+          />
+          <Route
+            path="/admin/forum"
+            element={
+              <div style={{ padding: "2rem", textAlign: "center" }}>
+                Página do Fórum
+              </div>
+            }
+          />
+          <Route
+            path="/admin/contents"
+            element={
+              <div style={{ padding: "2rem", textAlign: "center" }}>
+                Página de conteúdos
               </div>
             }
           />

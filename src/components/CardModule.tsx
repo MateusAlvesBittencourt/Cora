@@ -1,6 +1,7 @@
-import styles from "../styles/CardModule.module.css";
-import { useMemo } from "react";
 import type { FC } from "react";
+import { useMemo } from "react";
+import { useNavigate } from "react-router-dom";
+import styles from "../styles/CardModule.module.css";
 
 // Definindo cores disponíveis
 const COLORS = [
@@ -11,6 +12,7 @@ const COLORS = [
 ];
 
 interface CardModuleProps {
+  moduleId?: string;
   title: string;
   sinopsys: string;
   thumbnail: string;
@@ -18,18 +20,28 @@ interface CardModuleProps {
 }
 
 const CardModule: FC<CardModuleProps> = ({
+  moduleId,
   title,
   sinopsys,
   thumbnail,
   ageGroup,
 }) => {
+  const navigate = useNavigate();
+
   const ageParts = ageGroup.split(" ");
   const randomColor = useMemo(() => {
     return COLORS[Math.floor(Math.random() * COLORS.length)];
   }, []);
 
+  const handleCardClick = () => {
+    if (moduleId) {
+      navigate(`/view-module/${moduleId}`);
+    }
+  };
+
   return (
-    <div className={styles.card}>
+    <div className={styles.card} onClick={handleCardClick}
+      style={{ cursor: moduleId ? "pointer" : "default" }}>
       <div className={styles.card_inner}>
         <div
           className={styles.card_thumbnail}

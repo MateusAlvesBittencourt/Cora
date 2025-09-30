@@ -29,7 +29,8 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/registration" element={<Registration />} />
         <Route path="/create-module" element={<Module />} />
-        <Route path="/module" element={<ViewModule />} />
+        <Route path="/view-module/:id" element={<ViewModule />} />
+        <Route path="/module" element={<ViewModule />} /> {/* Rota de fallback */}
         <Route
           path="/card-module"
           element={

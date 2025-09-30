@@ -1,83 +1,96 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "../styles/Contents.css";
 import SearchBar from "../components/SearchBar";
 import { Categories } from "../components/Categories/Categories";
 import Popup from "../components/Popup";
 import CardModule from "../components/CardModule";
+import EmptyState from "../components/EmptyState";
 import CircleIcon from "../icons/CircleIcon";
 import FatCircleIcon from "../icons/FatCircleIcon";
 import RedHeartIcon from "../icons/RedHeartIcon";
 import CircleGreenHeartIcon from "../icons/CircleGreenHeartIcon";
-
-// Importação das imagens
-import VitoImg from "../assets/Vitor.png";
-import ClaraImg from "../assets/Clara.png";
-import RafaImg from "../assets/Rafa.png";
-import CoraGroupImg from "../assets/CoraGroup.png";
-
-interface ModuleData {
-  module_id: string;
-  title: string;
-  sinopsys: string;
-  thumbnail: string;
-  ageGroup: string;
-}
+import moduleService from "../services/moduleService";
+import type { ModuleCardResponseDto } from "../types/module";
 
 const Contents: React.FC = () => {
-  // Estado para controlar os filtros de idade
   const [ageFilters, setAgeFilters] = useState({
     "9-12 anos": true,
     "13-15 anos": true,
   });
 
-  // Função para atualizar os filtros
+  const [modules, setModules] = useState<ModuleCardResponseDto[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedCategory, setSelectedCategory] = useState<
+    "Para você" | "Recentes" | "Populares"
+  >("Populares");
+  const [searchTerm, setSearchTerm] = useState<string>("");
+
   const handleAgeFilterChange = (ageGroup: string, checked: boolean) => {
-    setAgeFilters(prev => ({
+    setAgeFilters((prev) => ({
       ...prev,
-      [ageGroup]: checked
+      [ageGroup]: checked,
     }));
   };
 
-  // Dados de exemplo para os cards, com base no modelo Module
-  const moduleData: ModuleData[] = [
-    {
-      module_id: "1",
-      title: "Prevenção de Abusos",
-      ageGroup: "9-12 anos",
-      sinopsys:
-        "Nesta seção, ajudamos os pequenos a entender o que é um comportamento seguro e como identificar situações que podem não ser apropriadas. Além de reforçar a importância de sempre buscar ajuda de adultos de confiança.",
-      thumbnail: VitoImg,
-    },
-    {
-      module_id: "2",
-      title: "CORPO E CONSENTIMENTO",
-      ageGroup: "9-12 anos",
-      sinopsys:
-        'Nesta seção, apresentamos conteúdos que ajudam os pequenos a reconhecer seus limites, saber quem pode tocar e onde, e entender a importância de dizer "sim" ou "não" de forma clara e segura.',
-      thumbnail: ClaraImg,
-    },
-    {
-      module_id: "3",
-      title: "CORPO E CONSENTIMENTO",
-      ageGroup: "9-12 anos",
-      sinopsys:
-        'Nesta seção, apresentamos conteúdos que ajudam os pequenos a reconhecer seus limites, saber quem pode tocar e onde, e entender a importância de dizer "sim" ou "não" de forma clara e segura.',
-      thumbnail: RafaImg,
-    },
-    {
-      module_id: "4",
-      title: "Respeito começa com o corpo",
-      ageGroup: "13-15 anos",
-      sinopsys:
-        "Nesta seção, apresentamos conteúdos que ajudam os pequenos a reconhecer e aprender sobre as mudanças do corpo que ocorrem no período da puberdade.",
-      thumbnail: CoraGroupImg,
-    },
-  ];
+  useEffect(() => {
+    const loadModules = async () => {
+      try {
+        setLoading(true);
+        let moduleData: ModuleCardResponseDto[];
 
-  // Filtrar módulos com base nos filtros de idade selecionados
-  const filteredModules = moduleData.filter(module => 
-    ageFilters[module.ageGroup as keyof typeof ageFilters]
-  );
+        if (searchTerm.trim()) {
+          moduleData = await moduleService.searchModules(searchTerm);
+        } else {
+          switch (selectedCategory) {
+            case "Para você":
+              moduleData = await moduleService.getRecommendedModules();
+              break;
+            case "Recentes":
+              moduleData = await moduleService.getRecentModules();
+              break;
+            case "Populares":
+            default:
+              moduleData = await moduleService.getPopularModules();
+              break;
+          }
+        }
+
+        console.log("📊 Módulos carregados da API:", moduleData);
+        setModules(moduleData || []);
+      } catch (err) {
+        console.error("❌ Erro ao carregar módulos:", err);
+        setModules([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (searchTerm.trim()) {
+      const debounceTimeout = setTimeout(() => {
+        loadModules();
+      }, 500);
+      return () => clearTimeout(debounceTimeout);
+    } else {
+      loadModules();
+    }
+  }, [selectedCategory, searchTerm]);
+
+  const filteredModules = modules.filter((module) => {
+    const ageGroupMap: { [key: string]: string } = {
+      "5-7": "9-12 anos",
+      "8-10": "9-12 anos",
+      "9-12": "9-12 anos",
+      "13-15": "13-15 anos",
+      "9-12 anos": "9-12 anos",
+      "13-15 anos": "13-15 anos",
+      crianca: "9-12 anos",
+      adolescente: "13-15 anos",
+    };
+
+    const mappedAgeGroup = ageGroupMap[module.age_group] || "9-12 anos";
+
+    return ageFilters[mappedAgeGroup as keyof typeof ageFilters];
+  });
 
   return (
     <>
@@ -112,7 +125,7 @@ const Contents: React.FC = () => {
         <div className="header-search-section">
           <div className="header-row">
             <h1 className="contents-greeting">Olá, Maria!</h1>
-            <Popup 
+            <Popup
               ageFilters={ageFilters}
               onAgeFilterChange={handleAgeFilterChange}
             />
@@ -123,25 +136,52 @@ const Contents: React.FC = () => {
           </p>
 
           <div className="search-container">
-            <SearchBar />
+            <SearchBar onSearch={setSearchTerm} />
           </div>
         </div>
 
         <div className="categories-wrapper">
-          <Categories />
+          <Categories
+            selectedCategory={selectedCategory}
+            onCategoryChange={setSelectedCategory}
+          />
         </div>
 
-        <div className="card-grid">
-          {filteredModules.map((module) => (
-            <CardModule
-              key={module.module_id}
-              title={module.title}
-              sinopsys={module.sinopsys}
-              thumbnail={module.thumbnail}
-              ageGroup={module.ageGroup}
-            />
-          ))}
-        </div>
+        {loading ? (
+          <div className="loading-message">Carregando módulos...</div>
+        ) : filteredModules.length === 0 ? (
+          <EmptyState
+            icon="📚"
+            title="Nenhum módulo disponível no momento"
+            suggestions={
+              searchTerm.trim()
+                ? [
+                    "Verificar se digitou corretamente",
+                    "Tentar palavras mais simples",
+                    "Modificar os filtros de idade",
+                  ]
+                : [
+                    "Experimentar outras faixas etárias",
+                    "Navegar pelas diferentes categorias",
+                    "Aguardar novos conteúdos em breve",
+                  ]
+            }
+            type={searchTerm.trim() ? "search" : "empty"}
+          />
+        ) : (
+          <div className="card-grid">
+            {filteredModules.map((module) => (
+              <CardModule
+                key={module.module_id}
+                moduleId={module.module_id}
+                title={module.title}
+                sinopsys={module.synopsis}
+                thumbnail={module.thumbnail}
+                ageGroup={module.age_group}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </>
   );

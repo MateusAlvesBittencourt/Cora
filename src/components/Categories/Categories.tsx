@@ -1,10 +1,27 @@
 import React, { useState } from "react";
 import "../../styles/Categories.css";
 
-export const Categories: React.FC = () => {
-  const [abaSelecionada, setAbaSelecionada] = useState("Populares");
+interface CategoriesProps {
+  selectedCategory?: "Para você" | "Recentes" | "Populares";
+  onCategoryChange?: (category: "Para você" | "Recentes" | "Populares") => void;
+}
 
-  const abas = ["Para você", "Recentes", "Populares"];
+export const Categories: React.FC<CategoriesProps> = ({ 
+  selectedCategory: propSelectedCategory,
+  onCategoryChange 
+}) => {
+  const [localSelectedCategory, setLocalSelectedCategory] = useState("Populares");
+  const abaSelecionada = propSelectedCategory || localSelectedCategory;
+
+  const abas: Array<"Para você" | "Recentes" | "Populares"> = ["Para você", "Recentes", "Populares"];
+
+  const handleCategorySelect = (aba: "Para você" | "Recentes" | "Populares") => {
+    if (onCategoryChange) {
+      onCategoryChange(aba);
+    } else {
+      setLocalSelectedCategory(aba);
+    }
+  };
 
   return (
     <div className="categories-container">
@@ -17,7 +34,7 @@ export const Categories: React.FC = () => {
             className={`category-tab ${
               abaSelecionada === aba ? "active" : "inactive"
             }`}
-            onClick={() => setAbaSelecionada(aba)}
+            onClick={() => handleCategorySelect(aba)}
           >
             {aba}
           </div>

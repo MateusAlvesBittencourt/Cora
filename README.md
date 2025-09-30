@@ -1,69 +1,131 @@
-# React + TypeScript + Vite
+# cora-frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Projeto frontend desenvolvido com **React**, **TypeScript** e **Vite**.
 
-Currently, two official plugins are available:
+## Pré-requisitos
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- [Node.js](https://nodejs.org/) (recomendado versão 18+)
+- [npm](https://www.npmjs.com/) (gerenciador de pacotes)
 
-## Expanding the ESLint configuration
+## Instalação
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+1. **Clone o repositório:**
+
+   ```sh
+   git clone <url-do-repositorio>
+   cd cora-frontend
+   ```
+
+2. **Instale as dependências:**
+
+   ```sh
+   npm install
+   ```
+
+   Principais dependências instaladas:
+   - `react` e `react-dom`: biblioteca principal de UI.
+   - `typescript`: tipagem estática.
+   - `vite`: bundler e servidor de desenvolvimento.
+   - `@vitejs/plugin-react` ou `@vitejs/plugin-react-swc`: integração React + Vite.
+   - Tipagens: `@types/react`, `@types/react-dom`.
+   - Ferramentas de lint: `eslint`, `eslint-plugin-react-x`, `eslint-plugin-react-dom`.
+
+3. **Rodando o projeto:**
+   ```sh
+   npm run dev
+   ```
+   O projeto estará disponível em `http://localhost:5173` (ou porta configurada).
+
+## Scripts disponíveis
+
+- `npm run dev`: inicia o servidor de desenvolvimento com HMR.
+- `npm run build`: gera os arquivos otimizados para produção na pasta `dist`.
+- `npm run preview`: executa um servidor local para visualizar o build de produção.
+- `npm run lint`: executa o ESLint para verificar problemas de código.
+
+## Estrutura de Pastas
+
+```
+src/
+  components/      # Componentes reutilizáveis
+  icons/           # Ícones SVG como componentes React
+  pages/           # Páginas principais da aplicação
+  styles/          # Estilos globais e específicos
+  App.tsx          # Componente principal
+  main.tsx         # Ponto de entrada da aplicação
+public/            # Arquivos públicos (index.html, favicon, etc)
+```
+
+## Configuração do ESLint
+
+O projeto utiliza ESLint para garantir qualidade e padronização do código. Exemplo de configuração recomendada:
 
 ```js
 export default tseslint.config([
-  globalIgnores(['dist']),
+  globalIgnores(["dist"]),
   {
-    files: ['**/*.{ts,tsx}'],
+    files: ["**/*.{ts,tsx}"],
     extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
       ...tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      ...tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      ...tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
+      // ...tseslint.configs.strictTypeChecked, // Para regras mais rígidas
+      // ...tseslint.configs.stylisticTypeChecked, // Para regras de estilo
     ],
     languageOptions: {
       parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
+        project: ["./tsconfig.node.json", "./tsconfig.app.json"],
         tsconfigRootDir: import.meta.dirname,
       },
-      // other options...
     },
   },
-])
+]);
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Plugins recomendados para React:
 
 ```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+import reactX from "eslint-plugin-react-x";
+import reactDom from "eslint-plugin-react-dom";
 
 export default tseslint.config([
-  globalIgnores(['dist']),
+  globalIgnores(["dist"]),
   {
-    files: ['**/*.{ts,tsx}'],
+    files: ["**/*.{ts,tsx}"],
     extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
+      reactX.configs["recommended-typescript"],
       reactDom.configs.recommended,
     ],
     languageOptions: {
       parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
+        project: ["./tsconfig.node.json", "./tsconfig.app.json"],
         tsconfigRootDir: import.meta.dirname,
       },
-      // other options...
     },
   },
-])
+]);
 ```
+
+## Dependências principais
+
+Instale todas as dependências essenciais com:
+
+```sh
+npm install react react-dom typescript vite @vitejs/plugin-react @types/react @types/react-dom eslint eslint-plugin-react-x eslint-plugin-react-dom
+```
+
+## Dicas e Solução de Problemas
+
+- **Erro de tipagem:** Certifique-se de que as dependências de tipagem (`@types/react`, `@types/react-dom`) estão instaladas.
+- **Problemas com ESLint:** Verifique se o arquivo de configuração (`.eslintrc.js` ou `eslint.config.js`) está correto e se os plugins estão instalados.
+- **Atualize dependências:** Use `npm update` para manter as libs atualizadas.
+- **Limpe cache:** Se necessário, remova a pasta `node_modules` e o arquivo `package-lock.json`, depois rode `npm install` novamente.
+
+## Referências
+
+- [Documentação React](https://react.dev/)
+- [Documentação Vite](https://vitejs.dev/)
+- [Documentação TypeScript](https://www.typescriptlang.org/)
+- [Documentação ESLint](https://eslint.org/)
+
+---
+
+Projeto desenvolvido para disciplina de AGES - PUCRS.

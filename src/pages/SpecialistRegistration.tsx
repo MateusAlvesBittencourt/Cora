@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import styles from "../styles/SpecialistRegistration.module.css";
 import { CameraAlt, Visibility, VisibilityOff } from "@mui/icons-material";
-import SpecialistNavbar from "../components/Navbar/SpecialistNavbar";
 
 import CoraGroupImage from "../assets/CoraGroup.png";
 import FatCircleIcon from "../icons/FatCircleIcon";
@@ -130,7 +129,6 @@ const SpecialistRegistration: React.FC = () => {
 
   return (
     <>
-      <SpecialistNavbar />
       <div className={styles.container}>
         <FatCircleIcon className={styles.topLeftIcon} />
         <CircleIcon className={styles.topRightIcon} />

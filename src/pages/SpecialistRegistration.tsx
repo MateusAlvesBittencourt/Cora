@@ -8,6 +8,7 @@ import FatCircleIcon from "../icons/FatCircleIcon";
 import CircleIcon from "../icons/CircleIcon";
 import RedHeartIcon from "../icons/RedHeartIcon";
 import CircleGreenHeartIcon from "../icons/CircleGreenHeartIcon";
+import { createSpecialist } from "../Api/Sapecialist/SpecialistApi";
 
 const SpecialistRegistration: React.FC = () => {
   const navigate = useNavigate();
@@ -26,8 +27,8 @@ const SpecialistRegistration: React.FC = () => {
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const profilePictureName = formData.foto?.name ?? '';
 
-  /** ---------- Funções auxiliares ---------- */
   function resetForm() {
     setFormData({
       nome: "",
@@ -50,7 +51,6 @@ const SpecialistRegistration: React.FC = () => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
 
-    // Limpa o erro do campo ao digitar
     if (errors[name]) {
       setErrors((prev) => {
         const newErrors = { ...prev };
@@ -59,7 +59,6 @@ const SpecialistRegistration: React.FC = () => {
       });
     }
 
-    // Validação da senha
     if (name === "senha" || name === "confirmarSenha") {
       const senhaAtual = name === "senha" ? value : formData.senha;
       const confirmaAtual =
@@ -110,7 +109,8 @@ const SpecialistRegistration: React.FC = () => {
     return v;
   }
 
-  function handleSubmit(e?: React.FormEvent) {
+  async function handleSubmit(e?: React.FormEvent) {
+    console.log(formData);
     if (e) e.preventDefault();
     const v = validate();
     if (Object.keys(v).length) {
@@ -118,11 +118,27 @@ const SpecialistRegistration: React.FC = () => {
       return;
     }
 
-    
-    setErrors({});
-    setSuccess(true);
-    resetForm(); 
-    setTimeout(() => navigate("/contents"), 1500);
+    try {
+      await createSpecialist({
+        name: formData.nome,
+        email: formData.email,
+        password: formData.senha,
+        user_type: "specialist",
+        profile_picture: profilePictureName,
+        specialist_profile: {
+          specialty: formData.especialidade,
+          description: formData.biografia,
+          council_number: formData.numeroConselho,
+        },
+      });
+      console.log("Submitting specialist:", formData);
+      resetForm();
+      setSuccess(true);
+      setTimeout(() => navigate("/contents"), 1500);
+    } catch (error) {
+      console.error("Erro ao cadastrar especialista", error);
+      setErrors({ geral: "Falha ao cadastrar especialista" });
+    }
   }
 
   const isFormValid = () => Object.keys(validate()).length === 0;
@@ -187,7 +203,7 @@ const SpecialistRegistration: React.FC = () => {
                 <input
                   name={f.name}
                   type={f.type}
-                  value={(formData as any)[f.name]}
+                  value={(formData as never)[f.name]}
                   onChange={handleChange}
                   className={errors[f.name] ? styles.errorInput : ""}
                   placeholder={f.placeholder}
@@ -196,7 +212,6 @@ const SpecialistRegistration: React.FC = () => {
               </div>
             ))}
 
-            {/* Senha */}
             <div className={styles.formGroup}>
               <label className={styles.label}>
                 Senha<span className={styles.required}>*</span>
@@ -221,7 +236,6 @@ const SpecialistRegistration: React.FC = () => {
               {errors.senha && <span className={styles.error}>{errors.senha}</span>}
             </div>
 
-            {/* Confirmar senha */}
             <div className={styles.formGroup}>
               <label className={styles.label}>
                 Confirmar senha<span className={styles.required}>*</span>
@@ -248,7 +262,6 @@ const SpecialistRegistration: React.FC = () => {
               )}
             </div>
 
-            {/* Biografia */}
             <div className={styles.formGroup}>
               <label className={styles.label}>
                 Biografia<span className={styles.required}>*</span>

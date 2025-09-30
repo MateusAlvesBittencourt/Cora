@@ -359,3 +359,141 @@ body {
     right: 2rem;
   }
 }
+
+/* ---- Image + Text (ModuleImageText) ---- */
+
+.mit-container {
+  box-shadow: 0px 2px 6px rgba(0,0,0,0.1);
+  background: #d9d9d959;
+  margin: 20px auto;
+  padding: 20px;
+  border-radius: 12px;
+}
+
+.mit-row {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.mit-media {
+  position: relative;
+  width: 180px;
+  height: 120px;
+  border-radius: 12px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+/* input cobre toda a área */
+.mit-file {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 3;
+}
+
+.mit-preview,
+.mit-upload-placeholder {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.mit-upload-placeholder {
+  background: #bdbdbd;
+  border: 2px dashed rgba(255,255,255,0.35);
+}
+
+.mit-upload-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,0);
+  opacity: 0;
+  transition: opacity .2s ease, background .2s ease;
+  pointer-events: none; /* não bloqueia o clique */
+  z-index: 2;
+}
+
+.mit-media:hover .mit-upload-overlay {
+  opacity: 1;
+  background: rgba(0,0,0,0.55);
+}
+
+.mit-upload-icon {
+  width: 40px;
+  height: 40px;
+  color: #fff;
+}
+
+.mit-textarea {
+  flex: 1;
+  min-height: 110px;
+  border: 1px solid #e0e0e0;
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 18px;
+  font-family: "Alexandria", sans-serif;
+}
+
+.mit-text-display {
+  border: none;
+  background: transparent;
+  margin: 0;
+  padding: 0;
+}
+
+.mit-footer {
+  margin-top: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.mit-layout-label {
+  font-size: 14px;
+  color: #777;
+}
+
+/* switch simples */
+.mit-switch {
+  position: relative;
+  width: 48px;
+  height: 28px;
+  display: inline-block;
+}
+
+.mit-switch input { display: none; }
+
+.mit-slider {
+  position: absolute;
+  inset: 0;
+  background: #e6e6e6;
+  border-radius: 28px;
+  transition: 0.2s;
+}
+
+.mit-slider:before {
+  content: "";
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  left: 3px;
+  top: 3px;
+  background: #fff;
+  border-radius: 50%;
+  transition: 0.2s;
+}
+
+.mit-switch input:checked + .mit-slider {
+  background: #76bcd7;
+}
+
+.mit-switch input:checked + .mit-slider:before {
+  transform: translateX(20px);
+}

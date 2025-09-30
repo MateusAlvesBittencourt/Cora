@@ -3,7 +3,7 @@ import { useState } from "react";
 import ModuleHeader from "../components/Module/ModuleHeader";
 import ModuleAge from "../components/Module/ModuleAge";
 import ModuleThumb from "../components/Module/ModuleThumb";
-import ModuleText from "../components/Module/ModuleText";
+// import ModuleText from "../components/Module/ModuleText";
 
 import "../styles/Module.css";
 
@@ -16,6 +16,18 @@ import PlusIcon from "../icons/PlusIcon";
 import { IconButton } from "@mui/material";
 import ArrowIcon from "../icons/ArrowIcon";
 import { useNavigate } from "react-router-dom";
+import { MoreHorizontal } from "lucide-react";
+import { TemplateGallery } from "../components/Module/TemplateGallery";
+import ModuleImageText from "../components/Module/ModuleImageText";
+
+type ImageVariant = "left-image" | "right-image";
+
+interface ContentItem {
+  id_content: number;
+  text: string;
+  image: File | null;
+  variant: ImageVariant;
+}
 
 export default function Module() {
   const navigate = useNavigate();
@@ -23,6 +35,7 @@ export default function Module() {
   const [synopsis, setSynopsis] = useState("");
   const [thumbnail, setThumbnail] = useState<File | null>(null);
   const [step, setStep] = useState(1);
+  const [isGalleryOpen, setIsGalleryOpen] = useState(false);
 
   const [ageGroups, setAgeGroups] = useState({
     "até 3 anos": false,
@@ -31,12 +44,15 @@ export default function Module() {
     "13 a 17 anos": false,
   });
 
-  const [contents, setContents] = useState([
-    { id_content: Date.now(), text: "" },
+  const [contents, setContents] = useState<ContentItem[]>([
+    { id_content: Date.now(), text: "", image: null, variant: "left-image" },
   ]);
 
   const handleAddContent = () => {
-    setContents([...contents, { id_content: Date.now(), text: "" }]);
+    setContents((prev) => [
+      ...prev,
+      { id_content: Date.now(), text: "", image: null, variant: "left-image" },
+    ]);
   };
 
   const handleRemoveContent = (id_content: number) => {
@@ -71,18 +87,63 @@ export default function Module() {
     }
   };
 
+  const handleTemplateSelect = (templateId: string, variantId?: string) => {
+    const variant: ImageVariant = (variantId as ImageVariant) || "left-image";
+
+    if (templateId === "image-text-lr") {
+      setContents((prev) => [
+        ...prev,
+        {
+          id_content: Date.now(),
+          text: "Adicione seu texto aqui...",
+          image: null, // user will upload via ModuleImageText
+          variant,
+        },
+      ]);
+    } else if (templateId.includes("text")) {
+      setContents((prev) => [
+        ...prev,
+        {
+          id_content: Date.now(),
+          text:
+            templateId === "text-heading"
+              ? "# Digite seu título aqui\n\nDigite seu texto aqui..."
+              : "Digite seu texto aqui...",
+          image: null,
+          variant: "left-image",
+        },
+      ]);
+    } else {
+      setContents((prev) => [
+        ...prev,
+        {
+          id_content: Date.now(),
+          text: "Digite seu texto aqui...",
+          image: null,
+          variant: "left-image",
+        },
+      ]);
+    }
+
+    // optional: close gallery after choosing
+    setIsGalleryOpen(false);
+  };
+
   return (
     <div className="container">
-      <div className="top-bar">
-        <button className="voltar-button" onClick={handleVoltar}>
-          <ArrowIcon
-            className="voltar-icon"
-            color="#FFFFFF"
-            circleColor="transparent"
-          />{" "}
-          Voltar
-        </button>
-      </div>
+      {!isGalleryOpen && (
+        <div className="top-bar">
+          <button className="voltar-button" onClick={handleVoltar}>
+            <ArrowIcon
+              className="voltar-icon"
+              color="#FFFFFF"
+              circleColor="transparent"
+            />{" "}
+            Voltar
+          </button>
+        </div>
+      )}
+
       <div className="background-elements">
         <FatCircleIcon
           className="bg-circle top-left"
@@ -125,12 +186,24 @@ export default function Module() {
             key={content.id_content}
             style={{ position: "relative", marginBottom: "16px" }}
           >
-            <ModuleText
+            <ModuleImageText
               text={content.text}
-              setText={(newText: string) => {
-                const updatedContents = [...contents];
-                updatedContents[index].text = newText;
-                setContents(updatedContents);
+              image={content.image}
+              variant={content.variant}
+              setText={(newText) => {
+                const updated = [...contents];
+                updated[index] = { ...updated[index], text: newText };
+                setContents(updated);
+              }}
+              setImage={(file) => {
+                const updated = [...contents];
+                updated[index] = { ...updated[index], image: file };
+                setContents(updated);
+              }}
+              setVariant={(v) => {
+                const updated = [...contents];
+                updated[index] = { ...updated[index], variant: v };
+                setContents(updated);
               }}
             />
             <button
@@ -147,10 +220,24 @@ export default function Module() {
           <PlusIcon color="#76BCD7" width="3rem" height="3rem" />
         </IconButton>
 
+        <button
+          className="save-btn"
+          onClick={() => setIsGalleryOpen(true)}
+          title="Galeria de Templates"
+        >
+          <MoreHorizontal className="w-5 h-5" />
+        </button>
+
         <button className="save-btn" onClick={handleSave}>
           Salvar
         </button>
       </div>
+
+      <TemplateGallery
+        isOpen={isGalleryOpen}
+        onClose={() => setIsGalleryOpen(false)}
+        onTemplateSelect={handleTemplateSelect}
+      />
     </div>
   );
 }

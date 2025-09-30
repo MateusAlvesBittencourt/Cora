@@ -13,6 +13,7 @@ import ViewModule from "./pages/ViewModule";
 import CardModule from "./components/CardModule";
 import Contents from "./pages/Contents";
 import SpecialistRegistration from "./pages/SpecialistRegistration";
+import AdminContents from "./pages/AdminContents";
 
 const Layout = () => {
   return (
@@ -98,13 +99,8 @@ function App() {
             }
           />
           <Route
-            path="/admin/contents"
-            element={
-              <div style={{ padding: "2rem", textAlign: "center" }}>
-                Página de conteúdos
-              </div>
-            }
-          />
+            path="/admin/contents"  element={<AdminContents />} />
+
         </Route>
 
         <Route

@@ -1,45 +1,47 @@
-import type { ModuleCardResponseDto, ModuleResponseDto } from '../types/module';
+import type { ModuleCardResponseDto, ModuleResponseDto } from "../types/module";
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
 class ModuleService {
   private async fetchData<T>(url: string): Promise<T> {
     try {
       const response = await fetch(`${API_BASE_URL}${url}`, {
-        method: 'GET',
+        method: "GET",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
-        mode: 'cors',
+        mode: "cors",
       });
-      
+
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
-      
+
       const data = await response.json();
       return data;
     } catch (error) {
-      console.error('❌ API call failed:', error);
+      console.error("❌ API call failed:", error);
       throw error;
     }
   }
 
   async getRecentModules(): Promise<ModuleCardResponseDto[]> {
-    return this.fetchData<ModuleCardResponseDto[]>('/module/recents');
+    return this.fetchData<ModuleCardResponseDto[]>("/module/recents");
   }
 
   async getPopularModules(): Promise<ModuleCardResponseDto[]> {
-    return this.fetchData<ModuleCardResponseDto[]>('/module/popular');
+    return this.fetchData<ModuleCardResponseDto[]>("/module/popular");
   }
 
   async getRecommendedModules(): Promise<ModuleCardResponseDto[]> {
-    return this.fetchData<ModuleCardResponseDto[]>('/module/recommended');
+    return this.fetchData<ModuleCardResponseDto[]>("/module/recommended");
   }
 
   async searchModules(keyword: string): Promise<ModuleCardResponseDto[]> {
     const encodedKeyword = encodeURIComponent(keyword);
-    return this.fetchData<ModuleCardResponseDto[]>(`/module/search?keyword=${encodedKeyword}`);
+    return this.fetchData<ModuleCardResponseDto[]>(
+      `/module/search?keyword=${encodedKeyword}`,
+    );
   }
 
   async getModuleById(id: string): Promise<ModuleResponseDto> {

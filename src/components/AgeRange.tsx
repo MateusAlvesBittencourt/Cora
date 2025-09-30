@@ -14,9 +14,9 @@ function AgeRange({ ageFilters, onAgeFilterChange }: AgeRangeProps) {
         <div key={ageGroup} className="age-range-item">
           <span className="age-text">{ageGroup}</span>
           <div className="checkbox-container">
-            <input 
-              className="checkbox" 
-              type="checkbox" 
+            <input
+              className="checkbox"
+              type="checkbox"
               id={`filtro-${ageGroup}`}
               checked={ageFilters[ageGroup] || false}
               onChange={(e) => onAgeFilterChange(ageGroup, e.target.checked)}

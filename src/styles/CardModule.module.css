@@ -41,7 +41,7 @@
   flex-direction: column;
   flex: 1;
   min-width: 0;
-  padding: 2rem; 
+  padding: 2rem;
 }
 
 .card_header {
@@ -90,7 +90,7 @@
   .card_content {
     padding: 1.5rem;
   }
-  
+
   .card_content h2 {
     font-size: 2rem;
   }
@@ -114,7 +114,7 @@
     height: 11.6rem;
     border-width: 0.5rem;
   }
-  
+
   .card_content {
     padding: 1rem;
   }
@@ -139,7 +139,7 @@
     font-size: 0.8rem;
     margin-top: 0.5rem;
   }
-    .age_range {
-    font-size: 1.0rem;
+  .age_range {
+    font-size: 1rem;
   }
 }

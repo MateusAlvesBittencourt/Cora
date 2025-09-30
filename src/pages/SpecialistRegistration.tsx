@@ -45,7 +45,7 @@ const SpecialistRegistration: React.FC = () => {
   }
 
   function handleChange(
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -66,7 +66,10 @@ const SpecialistRegistration: React.FC = () => {
         name === "confirmarSenha" ? value : formData.confirmarSenha;
 
       if (senhaAtual && confirmaAtual && senhaAtual !== confirmaAtual) {
-        setErrors((prev) => ({ ...prev, confirmarSenha: "As senhas não coincidem" }));
+        setErrors((prev) => ({
+          ...prev,
+          confirmarSenha: "As senhas não coincidem",
+        }));
       } else {
         setErrors((prev) => {
           const newErrors = { ...prev };
@@ -77,7 +80,10 @@ const SpecialistRegistration: React.FC = () => {
 
       if (name === "senha") {
         if (value.length > 0 && value.length < 6) {
-          setErrors((prev) => ({ ...prev, senha: "Senha deve ter pelo menos 6 caracteres" }));
+          setErrors((prev) => ({
+            ...prev,
+            senha: "Senha deve ter pelo menos 6 caracteres",
+          }));
         } else {
           setErrors((prev) => {
             const newErrors = { ...prev };
@@ -99,8 +105,10 @@ const SpecialistRegistration: React.FC = () => {
     const v: Record<string, string> = {};
     if (!formData.nome.trim()) v.nome = "Nome é obrigatório";
     if (!formData.email.trim()) v.email = "Email é obrigatório";
-    if (!formData.especialidade.trim()) v.especialidade = "Especialidade é obrigatória";
-    if (!formData.numeroConselho.trim()) v.numeroConselho = "Número do conselho é obrigatório";
+    if (!formData.especialidade.trim())
+      v.especialidade = "Especialidade é obrigatória";
+    if (!formData.numeroConselho.trim())
+      v.numeroConselho = "Número do conselho é obrigatório";
     if (!formData.senha) v.senha = "Senha é obrigatória";
     if (formData.senha && formData.senha.length < 6)
       v.senha = "Senha deve ter pelo menos 6 caracteres";
@@ -118,10 +126,9 @@ const SpecialistRegistration: React.FC = () => {
       return;
     }
 
-    
     setErrors({});
     setSuccess(true);
-    resetForm(); 
+    resetForm();
     setTimeout(() => navigate("/contents"), 1500);
   }
 
@@ -136,7 +143,11 @@ const SpecialistRegistration: React.FC = () => {
         <CircleGreenHeartIcon className={styles.bottomRightIcon} />
 
         <div className={styles.leftSide}>
-          <img src={CoraGroupImage} alt="Crianças" className={styles.groupImg} />
+          <img
+            src={CoraGroupImage}
+            alt="Crianças"
+            className={styles.groupImg}
+          />
         </div>
 
         <div className={styles.rightSide}>
@@ -175,14 +186,35 @@ const SpecialistRegistration: React.FC = () => {
             }}
           >
             {[
-              { name: "nome", label: "Nome completo", type: "text", placeholder: "Nome completo" },
-              { name: "email", label: "Email", type: "email", placeholder: "Email" },
-              { name: "especialidade", label: "Especialidade", type: "text", placeholder: "Especialidade" },
-              { name: "numeroConselho", label: "Número do Conselho", type: "text", placeholder: "Número do Conselho" },
+              {
+                name: "nome",
+                label: "Nome completo",
+                type: "text",
+                placeholder: "Nome completo",
+              },
+              {
+                name: "email",
+                label: "Email",
+                type: "email",
+                placeholder: "Email",
+              },
+              {
+                name: "especialidade",
+                label: "Especialidade",
+                type: "text",
+                placeholder: "Especialidade",
+              },
+              {
+                name: "numeroConselho",
+                label: "Número do Conselho",
+                type: "text",
+                placeholder: "Número do Conselho",
+              },
             ].map((f) => (
               <div key={f.name} className={styles.formGroup}>
                 <label className={styles.label}>
-                  {f.label}<span className={styles.required}>*</span>
+                  {f.label}
+                  <span className={styles.required}>*</span>
                 </label>
                 <input
                   name={f.name}
@@ -192,7 +224,9 @@ const SpecialistRegistration: React.FC = () => {
                   className={errors[f.name] ? styles.errorInput : ""}
                   placeholder={f.placeholder}
                 />
-                {errors[f.name] && <span className={styles.error}>{errors[f.name]}</span>}
+                {errors[f.name] && (
+                  <span className={styles.error}>{errors[f.name]}</span>
+                )}
               </div>
             ))}
 
@@ -218,7 +252,9 @@ const SpecialistRegistration: React.FC = () => {
                   {showPassword ? <VisibilityOff /> : <Visibility />}
                 </button>
               </div>
-              {errors.senha && <span className={styles.error}>{errors.senha}</span>}
+              {errors.senha && (
+                <span className={styles.error}>{errors.senha}</span>
+              )}
             </div>
 
             {/* Confirmar senha */}

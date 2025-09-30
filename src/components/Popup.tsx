@@ -14,15 +14,18 @@ function Popup({ ageFilters, onAgeFilterChange, onClose }: PopupProps) {
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (popupRef.current && !popupRef.current.contains(event.target as Node)) {
+      if (
+        popupRef.current &&
+        !popupRef.current.contains(event.target as Node)
+      ) {
         if (onClose) onClose();
       }
     }
 
-    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener("mousedown", handleClickOutside);
 
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [onClose]);
 
@@ -31,7 +34,7 @@ function Popup({ ageFilters, onAgeFilterChange, onClose }: PopupProps) {
   return (
     <div className="popup-container" ref={popupRef}>
       <div className="popup-dropdown">
-        <AgeRange 
+        <AgeRange
           ageFilters={ageFilters}
           onAgeFilterChange={onAgeFilterChange}
         />

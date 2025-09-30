@@ -40,8 +40,11 @@ const CardModule: FC<CardModuleProps> = ({
   };
 
   return (
-    <div className={styles.card} onClick={handleCardClick}
-      style={{ cursor: moduleId ? "pointer" : "default" }}>
+    <div
+      className={styles.card}
+      onClick={handleCardClick}
+      style={{ cursor: moduleId ? "pointer" : "default" }}
+    >
       <div className={styles.card_inner}>
         <div
           className={styles.card_thumbnail}

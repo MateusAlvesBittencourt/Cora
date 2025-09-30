@@ -37,7 +37,7 @@ export default function ViewModule() {
       } catch (err) {
         console.error("Erro ao carregar módulo:", err);
         setError("Erro ao carregar módulo. Usando dados de exemplo.");
-        
+
         // Dados de exemplo em caso de erro (fallback)
         const fallbackModule: ModuleResponseDto = {
           title: "Módulo Exemplo",
@@ -146,12 +146,8 @@ export default function ViewModule() {
       </div>
 
       <div className="content-section">
-        {error && (
-          <div className="error-message">
-            {error}
-          </div>
-        )}
-        
+        {error && <div className="error-message">{error}</div>}
+
         {moduleData ? (
           <>
             <div className="container-title">

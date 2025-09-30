@@ -39,7 +39,8 @@ function App() {
         <Route path="/registration" element={<Registration />} />
         <Route path="/create-module" element={<Module />} />
         <Route path="/view-module/:id" element={<ViewModule />} />
-        <Route path="/module" element={<ViewModule />} /> {/* Rota de fallback */}
+        <Route path="/module" element={<ViewModule />} />{" "}
+        {/* Rota de fallback */}
         <Route
           path="/card-module"
           element={
@@ -51,7 +52,6 @@ function App() {
             />
           }
         />
-
         <Route element={<Layout />}>
           <Route
             path="/account"
@@ -79,8 +79,11 @@ function App() {
             }
           />
         </Route>
-         <Route element={<AdminLayout />}>
-          <Route path="/admin/specialist-registration" element={<SpecialistRegistration />} />
+        <Route element={<AdminLayout />}>
+          <Route
+            path="/admin/specialist-registration"
+            element={<SpecialistRegistration />}
+          />
           <Route
             path="/admin/specialists"
             element={
@@ -106,7 +109,6 @@ function App() {
             }
           />
         </Route>
-
         <Route
           path="*"
           element={

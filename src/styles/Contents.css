@@ -248,7 +248,42 @@
   }
 }
 
-/* Loading, error and empty states */
+.filter-age-row {
+  width: 100%;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  margin-top: 0.5rem;
+  max-width: 70rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.filter-age-btn {
+  background: none;
+  border: none;
+  color: #777;
+  font-size: 1.5rem;
+  cursor: pointer;
+  padding: 0;
+  text-align: left;
+  transition: color 0.2s;
+}
+
+.filter-age-btn:hover {
+  color: #df3841;
+}
+
+@media (max-width: 576px) {
+  .filter-age-row {
+    max-width: 450px;
+  }
+  .filter-age-btn {
+    font-size: 1.1rem;
+    max-width: 450px;
+    padding: 0.5rem 0.8rem;
+  }
+
 .loading-message {
   text-align: center;
   padding: 2rem;

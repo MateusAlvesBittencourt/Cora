@@ -17,6 +17,7 @@ const Contents: React.FC = () => {
     "9-12 anos": true,
     "13-15 anos": true,
   });
+  const [showPopup, setShowPopup] = useState(false);
 
   const [modules, setModules] = useState<ModuleCardResponseDto[]>([]);
   const [loading, setLoading] = useState(true);
@@ -137,6 +138,22 @@ const Contents: React.FC = () => {
 
           <div className="search-container">
             <SearchBar onSearch={setSearchTerm} />
+          </div>
+          <div className="filter-age-row">
+            <button
+              className="filter-age-btn"
+              onClick={() => setShowPopup(true)}
+              type="button"
+            >
+              Filtrar por idade
+            </button>
+            {showPopup && (
+              <Popup
+                ageFilters={ageFilters}
+                onAgeFilterChange={handleAgeFilterChange}
+                onClose={() => setShowPopup(false)}
+              />
+            )}
           </div>
         </div>
 

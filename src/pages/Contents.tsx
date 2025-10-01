@@ -126,10 +126,6 @@ const Contents: React.FC = () => {
         <div className="header-search-section">
           <div className="header-row">
             <h1 className="contents-greeting">Olá, Maria!</h1>
-            <Popup
-              ageFilters={ageFilters}
-              onAgeFilterChange={handleAgeFilterChange}
-            />
           </div>
 
           <p className="contents-question">

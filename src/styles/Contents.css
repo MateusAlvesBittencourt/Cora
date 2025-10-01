@@ -24,7 +24,7 @@
 
 .bg-circle {
   position: absolute;
-  opacity: 0.8;
+  opacity: 1;
 }
 
 .bg-heart {
@@ -39,7 +39,7 @@
 }
 
 .top-left {
-  top: -10rem;
+  top: -2.5rem;
   left: -15rem;
 }
 
@@ -128,73 +128,67 @@
   align-self: flex-start;
   margin-top: 0.5rem;
   margin-bottom: 1rem;
-  padding: 0 4rem;
+  padding: 0 10rem;
 }
 
 .card-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 4rem;
+  gap: 2rem;
   margin-top: 1rem;
-  width: calc(100vw - 8rem);
-  margin-left: 4rem;
-  margin-right: 4rem;
   transition: all 0.3s ease-in-out;
+  justify-items: center;
 }
 
 @media (min-width: 1400px) {
   .card-grid {
     grid-template-columns: repeat(2, 1fr);
-    gap: 5rem;
-    width: calc(100vw - 8rem);
-    margin-left: 2rem;
-    margin-right: 8rem;
+    gap: 2rem;
+    width: 100%;
+    align-self: center;
   }
 
   .categories-wrapper {
-    padding: 0 3rem;
+    padding: 0 0rem;
   }
 }
 
 @media (max-width: 1200px) {
   .card-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 4rem;
-    width: calc(100vw - 8rem);
-    margin-left: 4rem;
-    margin-right: 4rem;
+    grid-template-columns: repeat(1, 1fr);
+    gap: 2rem;
+    width: 100%;
+    align-self: center;
   }
 
   .categories-wrapper {
-    padding: 0 4rem;
+    padding: 0 0rem;
   }
 }
 
 @media (max-width: 992px) {
   .card-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 3rem;
-    width: calc(100vw - 6rem);
-    margin-left: 3rem;
-    margin-right: 3rem;
-  }
+    grid-template-columns: repeat(1, 1fr);
+    gap: 2rem;
+    width: 100%;
+    align-self: center;
+}
 
   .categories-wrapper {
-    padding: 0 3rem;
+    padding: 0 0rem;
   }
 }
 
 @media (max-width: 768px) {
   .card-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(1, 1fr);
     gap: 2rem;
-    width: calc(100vw - 4rem);
-    margin-left: 2rem;
-    margin-right: 2rem;
+    width: 100%;
+    align-self: center;
   }
 
   .categories-wrapper {
-    padding: 0 2rem;
+    padding: 0 0rem;
   }
 }
 
@@ -202,10 +196,9 @@
   .card-grid {
     grid-template-columns: 1fr;
     gap: 1.5rem;
-    width: calc(100vw - 4rem);
-    margin-left: 2rem;
-    margin-right: 2rem;
-  }
+    width: 100%;
+    align-self: center;
+}
 
   .contents-greeting {
     font-size: 2.2rem;
@@ -253,4 +246,53 @@
     margin-left: -1rem;
     margin-right: -1rem;
   }
+}
+
+.filter-age-row {
+  width: 100%;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  margin-top: 0.5rem;
+  max-width: 70rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.filter-age-btn {
+  background: none;
+  border: none;
+  color: #777;
+  font-size: 1.5rem;
+  cursor: pointer;
+  padding: 0;
+  text-align: left;
+  transition: color 0.2s;
+}
+
+.filter-age-btn:hover {
+  color: #df3841;
+}
+
+@media (max-width: 576px) {
+  .filter-age-row {
+    max-width: 450px;
+  }
+  .filter-age-btn {
+    font-size: 1.1rem;
+    max-width: 450px;
+    padding: 0.5rem 0.8rem;
+  }
+
+.loading-message {
+  text-align: center;
+  padding: 2rem;
+  margin: 2rem auto;
+  max-width: 600px;
+  border-radius: 12px;
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: #7abbd7;
+  background-color: rgba(122, 187, 215, 0.1);
+  border: 2px solid rgba(122, 187, 215, 0.3);
 }

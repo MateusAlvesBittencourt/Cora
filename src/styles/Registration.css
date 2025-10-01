@@ -6,7 +6,7 @@
   height: 100vh;
   width: 100vw;
   display: flex;
-  overflow: hidden;
+  overflow: auto;
   position: relative;
   background-color: white;
   padding-top: 40px;
@@ -164,16 +164,20 @@
   padding: 14px 16px;
   border: 1px solid #ccc;
   border-radius: 4px;
+  font-size: 14px; 
 }
 
 .form-group input:invalid,
 .form-group input.error {
-  border-color: #df3841;
-  border: 1px solid #ddd;
   border-radius: 6px;
-  font-size: 16px;
   background-color: #f9f9f9;
   font-family: "Alexandria", sans-serif;
+  font-size: 14px; 
+}
+
+.required {
+  color: #df3841;
+  font-weight: bold;
 }
 
 .child-form-container .form-group input {
@@ -260,26 +264,26 @@
 }
 
 .clara {
-  top: 33rem;
-  left: -60rem;
+  top: 30%;
+  left: -45%;
   transform: rotate(90deg);
 }
 
 .rafa {
-  bottom: -15.5rem;
-  left: 100rem;
+  bottom: -10%;
+  left: 62%;
   transform: none;
 }
 
 .vitor {
-  bottom: 55rem;
-  right: 133rem;
+  bottom: 70%;
+  right: 100%;
   transform: none;
 }
 
 .cora {
-  top: 20rem;
-  right: -60rem;
+  top: 20%;
+  right: -45%;
   transform: rotate(-90deg);
 }
 
@@ -362,6 +366,14 @@
   width: 48%;
   font-weight: normal;
   text-align: center;
+}
+
+.finalizar-button:disabled {
+  background-color: #ccc;
+  color: #777;
+  cursor: not-allowed;
+  opacity: 0.7;
+  box-shadow: none;
 }
 
 .add-child-button:hover {

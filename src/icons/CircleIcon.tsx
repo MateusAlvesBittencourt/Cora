@@ -23,13 +23,7 @@ const CircleIcon = ({
       preserveAspectRatio="xMidYMid meet"
       {...props}
     >
-      <circle
-        cx="204.5"
-        cy="204.5"
-        r="157.5"
-        stroke={color}
-        stroke-width="94"
-      />
+      <circle cx="204.5" cy="204.5" r="157.5" stroke={color} strokeWidth="94" />
     </svg>
   );
 };

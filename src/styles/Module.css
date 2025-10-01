@@ -58,7 +58,10 @@ body {
   font-family: "Cherry Bomb One", cursive;
   color: #ed67a3;
   font-size: 36px;
-  text-shadow: -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff,
+  text-shadow:
+    -2px -2px 0 #fff,
+    2px -2px 0 #fff,
+    -2px 2px 0 #fff,
     2px 2px 0 #fff;
 
   border: none;
@@ -71,7 +74,10 @@ body {
   font-family: "Cherry Bomb One", cursive;
   color: #ed67a3;
   font-size: 24px;
-  text-shadow: -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff,
+  text-shadow:
+    -2px -2px 0 #fff,
+    2px -2px 0 #fff,
+    -2px 2px 0 #fff,
     2px 2px 0 #fff;
 }
 
@@ -169,7 +175,10 @@ body {
   font-family: "Cherry Bomb One", cursive;
   color: #ed67a3;
   font-size: 24px;
-  text-shadow: -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff,
+  text-shadow:
+    -2px -2px 0 #fff,
+    2px -2px 0 #fff,
+    -2px 2px 0 #fff,
     2px 2px 0 #fff;
 }
 

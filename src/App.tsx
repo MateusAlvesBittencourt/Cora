@@ -1,4 +1,5 @@
 import { Navbar } from "./components/Navbar/Navbar";
+import { AdminNavbar } from "./components/Navbar/AdminNavbar";
 import {
   BrowserRouter as Router,
   Routes,
@@ -11,6 +12,8 @@ import Module from "./pages/Module";
 import ViewModule from "./pages/ViewModule";
 import CardModule from "./components/CardModule";
 import Contents from "./pages/Contents";
+import SpecialistRegistration from "./pages/SpecialistRegistration";
+import AdminContents from "./pages/AdminContents";
 
 const Layout = () => {
   return (
@@ -21,6 +24,13 @@ const Layout = () => {
   );
 };
 
+const AdminLayout = () => (
+  <>
+    <AdminNavbar />
+    <Outlet />
+  </>
+);
+
 function App() {
   return (
     <Router>
@@ -29,7 +39,9 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/registration" element={<Registration />} />
         <Route path="/create-module" element={<Module />} />
-        <Route path="/module" element={<ViewModule />} />
+        <Route path="/view-module/:id" element={<ViewModule />} />
+        <Route path="/module" element={<ViewModule />} />{" "}
+        {/* Rota de fallback */}
         <Route
           path="/card-module"
           element={
@@ -41,7 +53,6 @@ function App() {
             />
           }
         />
-
         <Route element={<Layout />}>
           <Route
             path="/account"
@@ -69,7 +80,31 @@ function App() {
             }
           />
         </Route>
+        <Route element={<AdminLayout />}>
+          <Route
+            path="/admin/specialist-registration"
+            element={<SpecialistRegistration />}
+          />
+          <Route
+            path="/admin/specialists"
+            element={
+              <div style={{ padding: "2rem", textAlign: "center" }}>
+                Página dos Especialistas
+              </div>
+            }
+          />
+          <Route
+            path="/admin/forum"
+            element={
+              <div style={{ padding: "2rem", textAlign: "center" }}>
+                Página do Fórum
+              </div>
+            }
+          />
+          <Route
+            path="/admin/contents"  element={<AdminContents />} />
 
+        </Route>
         <Route
           path="*"
           element={

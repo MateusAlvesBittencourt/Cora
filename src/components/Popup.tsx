@@ -1,48 +1,56 @@
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
+import ReactDOM from "react-dom";
 import "../styles/popup.css";
 import AgeRange from "./AgeRange";
-import FilterIcon from "../icons/FilterIcon";
 
 interface PopupProps {
   ageFilters: { [key: string]: boolean };
   onAgeFilterChange: (ageGroup: string, checked: boolean) => void;
+  onClose?: () => void;
+  position?: { top: number; left: number };
 }
 
-function Popup({ ageFilters, onAgeFilterChange }: PopupProps) {
-  const [isOpen, setIsOpen] = useState(false);
+function Popup({ ageFilters, onAgeFilterChange, onClose, position }: PopupProps) {
   const popupRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (popupRef.current && !popupRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
+      if (
+        popupRef.current &&
+        !popupRef.current.contains(event.target as Node)
+      ) {
+        setTimeout(() => {
+          if (onClose) onClose();
+        }, 50);
       }
     }
 
-    if (isOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-    }
+    document.addEventListener("mousedown", handleClickOutside);
 
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [isOpen]);
+  }, [onClose]);
 
-  return (
-    <div className="popup-container" ref={popupRef}>
-      <button className="popup-icon" onClick={() => setIsOpen(!isOpen)}>
-        <FilterIcon />
-      </button>
+  const style: React.CSSProperties = position
+    ? {
+        position: "absolute" as React.CSSProperties["position"],
+        top: position.top,
+        left: position.left,
+        zIndex: 1001,
+      }
+    : {};
 
-      {isOpen && (
-        <div className="popup-dropdown">
-          <AgeRange 
-            ageFilters={ageFilters}
-            onAgeFilterChange={onAgeFilterChange}
-          />
-        </div>
-      )}
-    </div>
+  return ReactDOM.createPortal(
+    <div className="popup-container" ref={popupRef} style={style}>
+      <div className="popup-dropdown">
+        <AgeRange
+          ageFilters={ageFilters}
+          onAgeFilterChange={onAgeFilterChange}
+        />
+      </div>
+    </div>,
+    document.body
   );
 }
 

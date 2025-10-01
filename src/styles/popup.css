@@ -1,20 +1,21 @@
-/* Container do Popup */
 .popup-container {
-  position: relative;
-  display: inline-block;
+  display: flex;
+  justify-content: center;
+  width: auto;
+  z-index: 1001;
 }
 
-/* Dropdown que aparece ao lado */
 .popup-dropdown {
-  position: absolute;
-  top: 0;
-  left: calc(100% + 1rem);
+  position: static;
   background: #fff;
   border-radius: 2.1rem;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
   z-index: 1000;
   min-width: 300px;
   animation: slideInRight 0.3s ease-out;
+  margin-top: 0; 
+  left: unset;
+  top: unset;
 }
 
 @keyframes slideInRight {
@@ -52,7 +53,6 @@
   transform: scale(0.95);
 }
 
-/* Responsivo */
 @media (max-width: 768px) {
   .popup-dropdown {
     left: calc(100% + 1rem);
@@ -61,12 +61,20 @@
 }
 
 @media (max-width: 576px) {
+  .popup-container {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    width: 90vw;
+    max-width: 350px;
+  }
   .popup-icon {
     width: 2.8rem;
     height: 2.8rem;
     margin-top: 2rem;
   }
-  
+
   .popup-dropdown {
     position: fixed;
     top: 50%;
@@ -78,9 +86,9 @@
     animation: slideInUp 0.3s ease-out;
     z-index: 1001;
   }
-  
+
   .popup-dropdown::before {
-    content: '';
+    content: "";
     position: fixed;
     top: 0;
     left: 0;

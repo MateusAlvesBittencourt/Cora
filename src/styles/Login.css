@@ -10,7 +10,8 @@
   position: relative;
 }
 
-.bg-circle svg, .bg-heart svg {
+.bg-circle svg,
+.bg-heart svg {
   width: 100%;
   height: 100%;
   filter: saturate(1.2);
@@ -120,17 +121,66 @@
   .top-left {
     transform: translate(-10%, -10%);
   }
-  
+
   .top-right {
     transform: translate(10%, -10%);
   }
-  
+
   .bottom-left {
     transform: translate(-20%, 20%);
   }
-  
+
   .bottom-right {
     transform: translate(20%, 20%);
+  }
+}
+
+/* Novo breakpoint específico para tablets */
+@media (max-width: 1024px) {
+  .login-content {
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem;
+  }
+
+  .logo-section {
+    width: 100%;
+    justify-content: center;
+    padding: 2rem 2rem 1rem;
+    padding-right: 2rem;
+  }
+
+  .logo-section .logo {
+    justify-content: center;
+    transform: scale(0.9);
+  }
+
+  .form-section {
+    width: 100%;
+    max-width: 400px;
+    padding: 1rem 2rem;
+  }
+
+  .bg-circle,
+  .bg-heart {
+    transform: scale(0.8);
+  }
+
+  .top-left {
+    transform: translate(-15%, -15%);
+  }
+
+  .top-right {
+    transform: translate(15%, -15%);
+  }
+
+  .bottom-left {
+    transform: translate(-15%, 15%);
+  }
+
+  .bottom-right {
+    transform: translate(15%, 15%);
   }
 }
 
@@ -138,17 +188,49 @@
   .top-left {
     transform: translate(-5%, -5%);
   }
-  
+
   .top-right {
     transform: translate(5%, -5%);
   }
-  
+
   .bottom-left {
     transform: translate(-5%, 5%);
   }
-  
+
   .bottom-right {
     transform: translate(5%, 5%);
+  }
+
+  .login-content {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .logo-section {
+    width: 100%;
+    justify-content: center;
+    padding: 2rem;
+    margin-bottom: 0;
+  }
+
+  .logo-section .logo {
+    justify-content: center;
+  }
+
+  .desktop-logo {
+    display: none;
+  }
+
+  .mobile-logo {
+    display: block;
+  }
+
+  .form-section {
+    padding: 0 4rem 2rem;
+    width: 100%;
+    max-width: 100%;
+    text-align: center;
   }
 }
 
@@ -156,7 +238,7 @@
   .logo-section {
     padding-right: 5rem;
   }
-  
+
   .form-section {
     padding: 0 2rem;
   }
@@ -164,22 +246,23 @@
 
 /* Ajustes para garantir compatibilidade com dispositivos móveis */
 @media (orientation: portrait) and (max-width: 480px) {
-  .bg-circle, .bg-heart {
+  .bg-circle,
+  .bg-heart {
     transform: scale(0.7);
   }
-  
+
   .top-left {
     transform: translate(0%, 0%);
   }
-  
+
   .top-right {
     transform: translate(0%, 0%);
   }
-  
+
   .bottom-left {
     transform: translate(0%, 0%);
   }
-  
+
   .bottom-right {
     transform: translate(0%, 0%);
   }
@@ -221,6 +304,12 @@ h1 {
   font-weight: 400;
 }
 
+.input-field.error {
+  border-color: #e53935;
+  background-color: rgba(229, 57, 53, 0.05);
+  box-shadow: 0 0 0 2px rgba(229, 57, 53, 0.1);
+}
+
 .input-field::placeholder {
   color: #999;
   font-family: "Alexandria", sans-serif;
@@ -232,6 +321,28 @@ h1 {
   border-color: #3f96df;
   background-color: #fff;
   box-shadow: 0 0 0 2px rgba(63, 150, 223, 0.1);
+}
+
+.input-field.error:focus {
+  border-color: #3f96df;
+  background-color: #fff;
+  box-shadow: 0 0 0 2px rgba(63, 150, 223, 0.1);
+}
+
+.input-error-message {
+  color: #e53935;
+  font-size: 12px;
+  margin-top: 5px;
+  font-family: "Alexandria", sans-serif;
+  font-weight: 400;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.input-error-message::before {
+  content: "⚠";
+  font-size: 14px;
 }
 
 .password-input {
@@ -449,40 +560,6 @@ h1 {
   }
 }
 
-@media (max-width: 768px) {
-  .login-content {
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .logo-section {
-    width: 100%;
-    justify-content: center;
-    padding: 2rem;
-    margin-bottom: 0;
-  }
-
-  .logo-section .logo {
-    justify-content: center;
-  }
-
-  .desktop-logo {
-    display: none;
-  }
-
-  .mobile-logo {
-    display: block;
-  }
-
-  .form-section {
-    padding: 0 4rem 2rem;
-    width: 100%;
-    max-width: 100%;
-    text-align: center;
-  }
-}
-
 @media (max-width: 576px) {
   .login-container {
     min-height: 100vh;
@@ -543,5 +620,9 @@ h1 {
   .login-btn {
     padding: 1rem 1.5rem;
     font-size: 1.6rem;
+  }
+
+  .input-error-message {
+    font-size: 11px;
   }
 }

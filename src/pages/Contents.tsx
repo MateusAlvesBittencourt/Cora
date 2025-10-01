@@ -1,17 +1,9 @@
-import React, { useState, useEffect } from "react";
-import "../styles/Contents.css";
-import SearchBar from "../components/SearchBar";
-import { Categories } from "../components/Categories/Categories";
-import Popup from "../components/Popup";
-import CardModule from "../components/CardModule";
-import EmptyState from "../components/EmptyState";
-import CircleIcon from "../icons/CircleIcon";
-import FatCircleIcon from "../icons/FatCircleIcon";
-import RedHeartIcon from "../icons/RedHeartIcon";
-import CircleGreenHeartIcon from "../icons/CircleGreenHeartIcon";
-import moduleService from "../services/moduleService";
-import type { ModuleCardResponseDto } from "../types/module";
+import Contents from "../components/Contents";
 
+const UserHome: React.FC = () => <Contents />;
+
+export default UserHome;
+  
 const Contents: React.FC = () => {
   const [ageFilters, setAgeFilters] = useState({
     "9-12 anos": true,

@@ -32,9 +32,9 @@ function Popup({ ageFilters, onAgeFilterChange, onClose, position }: PopupProps)
     };
   }, [onClose]);
 
-  const style = position
+  const style: React.CSSProperties = position
     ? {
-        position: "absolute",
+        position: "absolute" as React.CSSProperties["position"],
         top: position.top,
         left: position.left,
         zIndex: 1001,

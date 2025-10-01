@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import "../styles/Contents.css";
 import SearchBar from "../components/SearchBar";
 import { Categories } from "../components/Categories/Categories";
@@ -17,6 +17,9 @@ const Contents: React.FC = () => {
     "9-12 anos": true,
     "13-15 anos": true,
   });
+  const [showPopup, setShowPopup] = useState(false);
+  const filterBtnRef = useRef<HTMLButtonElement>(null);
+  const [popupPosition, setPopupPosition] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
 
   const [modules, setModules] = useState<ModuleCardResponseDto[]>([]);
   const [loading, setLoading] = useState(true);
@@ -30,6 +33,17 @@ const Contents: React.FC = () => {
       ...prev,
       [ageGroup]: checked,
     }));
+  };
+
+  const openPopup = () => {
+    if (filterBtnRef.current) {
+      const rect = filterBtnRef.current.getBoundingClientRect();
+      setPopupPosition({
+        top: rect.bottom + window.scrollY + 8, 
+        left: rect.left + window.scrollX,
+      });
+    }
+    setShowPopup(true);
   };
 
   useEffect(() => {
@@ -125,10 +139,6 @@ const Contents: React.FC = () => {
         <div className="header-search-section">
           <div className="header-row">
             <h1 className="contents-greeting">Olá, Maria!</h1>
-            <Popup
-              ageFilters={ageFilters}
-              onAgeFilterChange={handleAgeFilterChange}
-            />
           </div>
 
           <p className="contents-question">
@@ -137,6 +147,24 @@ const Contents: React.FC = () => {
 
           <div className="search-container">
             <SearchBar onSearch={setSearchTerm} />
+          </div>
+          <div className="filter-age-row">
+            <button
+              ref={filterBtnRef}
+              className="filter-age-btn"
+              onClick={openPopup}
+              type="button"
+            >
+              Filtrar por idade
+            </button>
+            {showPopup && (
+              <Popup
+                ageFilters={ageFilters}
+                onAgeFilterChange={handleAgeFilterChange}
+                onClose={() => setShowPopup(false)}
+                position={popupPosition}
+              />
+            )}
           </div>
         </div>
 

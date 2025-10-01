@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700&display=swap");
 
 * {
   margin: 0;
@@ -9,12 +9,12 @@
 .container {
   display: flex;
   min-height: 100vh;
-  font-family: 'Alexandria', sans-serif;
-  background: #fff; 
+  font-family: "Alexandria", sans-serif;
+  background: #fff;
   position: relative;
   overflow: hidden;
   padding-top: 70px;
-  border-radius: 2rem 2rem 0 0; 
+  border-radius: 2rem 2rem 0 0;
 }
 
 /* ===== Icons ===== */
@@ -88,7 +88,7 @@
 .title {
   font-weight: 700;
   font-size: 40px;
-  color: #4B4B4B;
+  color: #4b4b4b;
   margin-bottom: 20px;
   text-align: center;
 }
@@ -146,13 +146,13 @@
   border-radius: 18px;
   background: #f5f5f5;
   font-size: 15px;
-  font-family: 'Alexandria', sans-serif;
+  font-family: "Alexandria", sans-serif;
 }
 
 .form input::placeholder,
 .form textarea::placeholder {
   color: #999;
-  font-family: 'Alexandria', sans-serif;
+  font-family: "Alexandria", sans-serif;
 }
 
 .form textarea {
@@ -163,14 +163,14 @@
 .confirmButton {
   width: 100%;
   padding: 14px;
-  background: #F06CA2;
+  background: #f06ca2;
   color: white;
   border: none;
   border-radius: 22px;
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
-  font-family: 'Alexandria', sans-serif;
+  font-family: "Alexandria", sans-serif;
   margin-top: 10px;
   transition: background 0.3s ease;
 }
@@ -213,7 +213,7 @@
 }
 
 .modalContent h3 {
-  color: #4B4B4B;
+  color: #4b4b4b;
   margin-bottom: 10px;
   font-size: 20px;
 }
@@ -224,13 +224,13 @@
 }
 
 .modalContent button {
-  background: #F06CA2;
+  background: #f06ca2;
   color: white;
   border: none;
   padding: 10px 20px;
   border-radius: 20px;
   cursor: pointer;
-  font-family: 'Alexandria', sans-serif;
+  font-family: "Alexandria", sans-serif;
 }
 
 .modalOverlay {
@@ -256,7 +256,7 @@
 }
 
 .modal h3 {
-  color: #4B4B4B;
+  color: #4b4b4b;
   margin-bottom: 10px;
   font-size: 20px;
 }
@@ -275,8 +275,8 @@
 .modalButtons button {
   padding: 8px 20px;
   border-radius: 20px;
-  border: 1px solid #F06CA2;
-  font-family: 'Alexandria', sans-serif;
+  border: 1px solid #f06ca2;
+  font-family: "Alexandria", sans-serif;
   cursor: pointer;
   min-width: 80px;
   transition: all 0.3s ease;
@@ -284,7 +284,7 @@
 
 .modalButtons button:first-child {
   background: white;
-  color: #F06CA2;
+  color: #f06ca2;
 }
 
 .modalButtons button:first-child:hover {
@@ -292,7 +292,7 @@
 }
 
 .modalButtons button:last-child {
-  background: #F06CA2;
+  background: #f06ca2;
   color: white;
 }
 
@@ -346,16 +346,16 @@
   .groupImg {
     margin-left: 150px;
   }
-  
+
   .title {
     font-size: 34px;
   }
-  
+
   .topLeftIcon {
     width: 400px;
     height: 400px;
   }
-  
+
   .topRightIcon {
     width: 320px;
     height: 320px;
@@ -366,35 +366,35 @@
 @media (max-width: 1023px) {
   .container {
     flex-direction: column;
-    padding-top: 60px; 
+    padding-top: 60px;
   }
-  
+
   .leftSide {
     flex: none;
     padding: 20px 0;
   }
-  
+
   .groupImg {
     margin-left: 0;
     max-width: 70%;
     margin-bottom: 20px;
   }
-  
+
   .rightSide {
     flex: none;
     width: 100%;
     padding: 20px 10px;
   }
-  
+
   .title {
     font-size: 30px;
     margin-bottom: 15px;
   }
-  
+
   .form {
     max-width: 100%;
   }
-  
+
   .topLeftIcon,
   .topRightIcon,
   .bottomLeftIcon,
@@ -410,36 +410,36 @@
     padding: 10px;
     padding-top: 60px;
   }
-  
+
   .title {
     font-size: 22px;
   }
-  
+
   .avatarCircle {
     width: 70px;
     height: 70px;
   }
-  
+
   .rightSide {
     padding: 15px 5px;
   }
-  
+
   .formGroup {
     margin-bottom: 12px;
   }
-  
+
   .form input,
   .form textarea {
     padding: 8px 12px;
     border-radius: 15px;
   }
-  
+
   .confirmButton {
     padding: 10px;
     font-size: 14px;
     border-radius: 20px;
   }
-  
+
   .topLeftIcon,
   .topRightIcon,
   .bottomLeftIcon,

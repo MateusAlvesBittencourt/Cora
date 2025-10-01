@@ -69,7 +69,7 @@ const Registration: React.FC = () => {
 
   const validateConfirmPassword = (
     password: string,
-    confirmPassword: string
+    confirmPassword: string,
   ): string => {
     if (password !== confirmPassword) {
       return "As senhas não coincidem";
@@ -105,7 +105,7 @@ const Registration: React.FC = () => {
       return "Nome completo é obrigatório";
     }
     return "";
-  }
+  };
 
   const handleUserDataChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -147,7 +147,7 @@ const Registration: React.FC = () => {
         updatedUserData.email &&
         updatedUserData.birthDate &&
         updatedUserData.password &&
-        updatedUserData.confirmPassword
+        updatedUserData.confirmPassword,
     );
 
     const hasNoErrors = Object.values(newErrors).every((error) => !error);
@@ -186,7 +186,6 @@ const Registration: React.FC = () => {
 
     if (!childData.birthDate) {
       newErrors.childDateError = "Data de nascimento é obrigatória";
-
     } else {
       const dateError = validateDate(childData.birthDate);
       if (dateError) {
@@ -363,7 +362,7 @@ const Registration: React.FC = () => {
                 } else {
                   const confirmError = validateConfirmPassword(
                     userData.password,
-                    userData.confirmPassword
+                    userData.confirmPassword,
                   );
                   if (confirmError) newErrors.confirmPassword = confirmError;
                 }
@@ -376,7 +375,9 @@ const Registration: React.FC = () => {
               }}
             >
               <div className="form-group">
-                <label htmlFor="fullName">Nome Completo*</label>
+                <label htmlFor="fullName">
+                  Nome Completo<span className="required">*</span>
+                </label>
                 <input
                   type="text"
                   id="fullName"
@@ -392,7 +393,9 @@ const Registration: React.FC = () => {
               </div>
 
               <div className="form-group">
-                <label htmlFor="phone">Telefone*</label>
+                <label htmlFor="phone">
+                  Telefone<span className="required">*</span>
+                </label>
                 <input
                   type="tel"
                   id="phone"
@@ -408,7 +411,9 @@ const Registration: React.FC = () => {
               </div>
 
               <div className="form-group">
-                <label htmlFor="email">Email*</label>
+                <label htmlFor="email">
+                  Email<span className="required">*</span>
+                </label>
                 <input
                   type="email"
                   id="email"
@@ -424,7 +429,9 @@ const Registration: React.FC = () => {
               </div>
 
               <div className="form-group">
-                <label htmlFor="birthDate">Data de Nascimento*</label>
+                <label htmlFor="birthDate">
+                  Data de Nascimento<span className="required">*</span>
+                </label>
                 <input
                   type="date"
                   id="birthDate"
@@ -439,7 +446,9 @@ const Registration: React.FC = () => {
               </div>
 
               <div className="form-group">
-                <label htmlFor="password">Senha*</label>
+                <label htmlFor="password">
+                  Senha<span className="required">*</span>
+                </label>
                 <input
                   type="password"
                   id="password"
@@ -455,7 +464,9 @@ const Registration: React.FC = () => {
               </div>
 
               <div className="form-group">
-                <label htmlFor="confirmPassword">Confirmar Senha*</label>
+                <label htmlFor="confirmPassword">
+                  Confirmar Senha<span className="required">*</span>
+                </label>
                 <input
                   type="password"
                   id="confirmPassword"
@@ -497,7 +508,9 @@ const Registration: React.FC = () => {
 
             <form>
               <div className="form-group">
-                <label htmlFor="childFullName">Nome Completo<span className="required">*</span></label>
+                <label htmlFor="childFullName">
+                  Nome Completo<span className="required">*</span>
+                </label>
                 <input
                   type="text"
                   id="childFullName"
@@ -513,7 +526,9 @@ const Registration: React.FC = () => {
               </div>
 
               <div className="form-group">
-                <label htmlFor="childBirthDate">Data de Nascimento<span className="required">*</span></label>
+                <label htmlFor="childBirthDate">
+                  Data de Nascimento<span className="required">*</span>
+                </label>
                 <input
                   type="date"
                   id="childBirthDate"

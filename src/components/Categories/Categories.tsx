@@ -6,16 +6,23 @@ interface CategoriesProps {
   onCategoryChange?: (category: "Para você" | "Recentes" | "Populares") => void;
 }
 
-export const Categories: React.FC<CategoriesProps> = ({ 
+export const Categories: React.FC<CategoriesProps> = ({
   selectedCategory: propSelectedCategory,
-  onCategoryChange 
+  onCategoryChange,
 }) => {
-  const [localSelectedCategory, setLocalSelectedCategory] = useState("Populares");
+  const [localSelectedCategory, setLocalSelectedCategory] =
+    useState("Populares");
   const abaSelecionada = propSelectedCategory || localSelectedCategory;
 
-  const abas: Array<"Para você" | "Recentes" | "Populares"> = ["Para você", "Recentes", "Populares"];
+  const abas: Array<"Para você" | "Recentes" | "Populares"> = [
+    "Para você",
+    "Recentes",
+    "Populares",
+  ];
 
-  const handleCategorySelect = (aba: "Para você" | "Recentes" | "Populares") => {
+  const handleCategorySelect = (
+    aba: "Para você" | "Recentes" | "Populares",
+  ) => {
     if (onCategoryChange) {
       onCategoryChange(aba);
     } else {

@@ -58,7 +58,10 @@ body {
   font-family: "Cherry Bomb One", cursive;
   color: #ed67a3;
   font-size: 36px;
-  text-shadow: -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff,
+  text-shadow:
+    -2px -2px 0 #fff,
+    2px -2px 0 #fff,
+    -2px 2px 0 #fff,
     2px 2px 0 #fff;
 
   border: none;
@@ -71,7 +74,10 @@ body {
   font-family: "Cherry Bomb One", cursive;
   color: #ed67a3;
   font-size: 24px;
-  text-shadow: -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff,
+  text-shadow:
+    -2px -2px 0 #fff,
+    2px -2px 0 #fff,
+    -2px 2px 0 #fff,
     2px 2px 0 #fff;
 }
 
@@ -169,7 +175,10 @@ body {
   font-family: "Cherry Bomb One", cursive;
   color: #ed67a3;
   font-size: 24px;
-  text-shadow: -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff,
+  text-shadow:
+    -2px -2px 0 #fff,
+    2px -2px 0 #fff,
+    -2px 2px 0 #fff,
     2px 2px 0 #fff;
 }
 
@@ -374,20 +383,20 @@ body {
 
 .loading-container p {
   font-size: 1.2rem;
-  color: #7ABBD7;
+  color: #7abbd7;
   font-weight: 500;
   margin: 0;
 }
 
 .error-container p {
   font-size: 1.2rem;
-  color: #DF3841;
+  color: #df3841;
   font-weight: 500;
   margin-bottom: 1rem;
 }
 
 .error-container button {
-  background-color: #7ABBD7;
+  background-color: #7abbd7;
   color: white;
   border: none;
   border-radius: 8px;
@@ -405,7 +414,7 @@ body {
 .error-message {
   background-color: rgba(223, 56, 65, 0.1);
   border: 2px solid rgba(223, 56, 65, 0.3);
-  color: #DF3841;
+  color: #df3841;
   padding: 1rem;
   margin: 1rem 0;
   border-radius: 8px;

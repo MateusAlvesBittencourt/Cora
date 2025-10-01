@@ -13,14 +13,11 @@ export const Navbar: React.FC = () => {
 
   return (
     <AppBar
-      
       elevation={0}
       sx={{
         backgroundColor: "#7ABBD7",
         position: "fixed",
         top: 0,
-        
-        
       }}
     >
       <Container maxWidth="lg">

@@ -71,7 +71,7 @@ const Login: React.FC = () => {
     setError("");
     setEmailError("");
     setPasswordError("");
-    
+
     let hasErrors = false;
     
     // Validações do frontend
@@ -79,7 +79,7 @@ const Login: React.FC = () => {
       setEmailError("Digite seu email!");
       hasErrors = true;
     }
-    
+
     if (!password.trim()) {
       setPasswordError("Digite sua senha!");
       hasErrors = true;
@@ -125,15 +125,15 @@ const Login: React.FC = () => {
       setLoading(false);
     }
   };
-  
+
   const handleEmailFocus = () => {
     setEmailError("");
   };
-  
+
   const handlePasswordFocus = () => {
     setPasswordError("");
   };
-  
+
   const togglePassword = () => {
     setShowPassword(!showPassword);
   };
@@ -199,9 +199,11 @@ const Login: React.FC = () => {
                   setError("");
                 }}
                 onFocus={handleEmailFocus}
-                className={`input-field ${emailError ? 'error' : ''}`}
+                className={`input-field ${emailError ? "error" : ""}`}
               />
-              {emailError && <div className="input-error-message">{emailError}</div>} 
+              {emailError && (
+                <div className="input-error-message">{emailError}</div>
+              )}
             </div>
             <div className="form-group">
               <div className="password-input">
@@ -214,9 +216,11 @@ const Login: React.FC = () => {
                     setError("");
                   }}
                   onFocus={handlePasswordFocus}
-                  className={`input-field ${passwordError ? 'error' : ''}`}
+                  className={`input-field ${passwordError ? "error" : ""}`}
                 />
-                {passwordError && <div className="input-error-message">{passwordError}</div>}
+                {passwordError && (
+                  <div className="input-error-message">{passwordError}</div>
+                )}
                 <button
                   type="button"
                   className="eye-button"

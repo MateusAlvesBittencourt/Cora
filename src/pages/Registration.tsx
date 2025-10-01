@@ -375,7 +375,9 @@ const Registration: React.FC = () => {
               }}
             >
               <div className="form-group">
-                <label htmlFor="fullName">Nome Completo*</label>
+                <label htmlFor="fullName">
+                  Nome Completo<span className="required">*</span>
+                </label>
                 <input
                   type="text"
                   id="fullName"
@@ -391,7 +393,9 @@ const Registration: React.FC = () => {
               </div>
 
               <div className="form-group">
-                <label htmlFor="phone">Telefone*</label>
+                <label htmlFor="phone">
+                  Telefone<span className="required">*</span>
+                </label>
                 <input
                   type="tel"
                   id="phone"
@@ -407,7 +411,9 @@ const Registration: React.FC = () => {
               </div>
 
               <div className="form-group">
-                <label htmlFor="email">Email*</label>
+                <label htmlFor="email">
+                  Email<span className="required">*</span>
+                </label>
                 <input
                   type="email"
                   id="email"
@@ -423,7 +429,9 @@ const Registration: React.FC = () => {
               </div>
 
               <div className="form-group">
-                <label htmlFor="birthDate">Data de Nascimento*</label>
+                <label htmlFor="birthDate">
+                  Data de Nascimento<span className="required">*</span>
+                </label>
                 <input
                   type="date"
                   id="birthDate"
@@ -438,7 +446,9 @@ const Registration: React.FC = () => {
               </div>
 
               <div className="form-group">
-                <label htmlFor="password">Senha*</label>
+                <label htmlFor="password">
+                  Senha<span className="required">*</span>
+                </label>
                 <input
                   type="password"
                   id="password"
@@ -454,7 +464,9 @@ const Registration: React.FC = () => {
               </div>
 
               <div className="form-group">
-                <label htmlFor="confirmPassword">Confirmar Senha*</label>
+                <label htmlFor="confirmPassword">
+                  Confirmar Senha<span className="required">*</span>
+                </label>
                 <input
                   type="password"
                   id="confirmPassword"

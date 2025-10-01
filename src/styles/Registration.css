@@ -164,20 +164,20 @@
   padding: 14px 16px;
   border: 1px solid #ccc;
   border-radius: 4px;
+  font-size: 14px; 
 }
 
 .form-group input:invalid,
 .form-group input.error {
-  border-color: #df3841;
-  border: 1px solid #ddd;
   border-radius: 6px;
-  font-size: 16px;
   background-color: #f9f9f9;
   font-family: "Alexandria", sans-serif;
+  font-size: 14px; 
 }
 
 .required {
-  color: red;
+  color: #df3841;
+  font-weight: bold;
 }
 
 .child-form-container .form-group input {

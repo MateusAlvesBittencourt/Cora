@@ -1,5 +1,3 @@
-// Tipos para Auth (baseados nos DTOs do backend NestJS)
-
 export interface LoginDto {
   email: string;
   password: string;

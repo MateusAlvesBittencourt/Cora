@@ -66,7 +66,7 @@ export default function Module() {
     if (step === 2) {
       setStep(1);
     } else {
-      navigate("/contents");
+      navigate("/admin/contents");
     }
   };
 

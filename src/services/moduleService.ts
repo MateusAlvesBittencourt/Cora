@@ -3,6 +3,7 @@ import type { ModuleCardResponseDto, ModuleResponseDto } from "../types/module";
 const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
 class ModuleService {
+  
   private async fetchData<T>(url: string): Promise<T> {
     try {
       const token = this.getAuthToken();
@@ -34,6 +35,27 @@ class ModuleService {
   // Helper para obter token de autenticação
   private getAuthToken(): string | null {
     return localStorage.getItem('accessToken');
+  }
+
+  async createModule(formData: FormData): Promise<ModuleResponseDto> {
+    const token = this.getAuthToken();
+    if (!token) throw new Error("Authentication required");
+
+    const res = await fetch(`${API_BASE_URL}/module`, {
+      method: "POST",
+      headers: {
+        // DO NOT set Content-Type for FormData (let the browser set boundary)
+        Authorization: `Bearer ${token}`,
+      },
+      body: formData,
+      mode: "cors",
+    });
+
+    if (!res.ok) {
+      const msg = await res.text().catch(() => "");
+      throw new Error(`Create module failed: ${res.status} ${msg}`);
+    }
+    return (await res.json()) as ModuleResponseDto;
   }
 
   async getRecentModules(ageGroups?: string[]): Promise<ModuleCardResponseDto[]> {

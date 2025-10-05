@@ -16,9 +16,9 @@ import PlusIcon from "../icons/PlusIcon";
 import { IconButton } from "@mui/material";
 import ArrowIcon from "../icons/ArrowIcon";
 import { useNavigate } from "react-router-dom";
-import { MoreHorizontal } from "lucide-react";
 import { TemplateGallery } from "../components/Module/TemplateGallery";
 import ModuleImageText from "../components/Module/ModuleImageText";
+import ModuleService from "../services/moduleService";
 
 type ImageVariant = "left-image" | "right-image";
 
@@ -53,20 +53,54 @@ export default function Module() {
     setContents((prev) => prev.filter((c) => c.id_content !== id_content));
   };
 
-  const handleSave = () => {
-    const moduleWithContents = {
-      id_module: null,
-      title,
-      sinopsys: synopsis,
-      thumbnail: thumbnail || null,
-      creation_date: new Date().toISOString(),
-      views: 0,
-      age_group: ageGroups,
-      user_id: 1,
-      contents,
-    };
-    console.log(moduleWithContents);
-    alert("Módulo salvo! Veja o console para detalhes.");
+  // helper: map -> selected array
+  const selectedAgeGroups = (m: Record<string, boolean>) =>
+    Object.entries(m)
+      .filter(([, v]) => v)
+      .map(([k]) => k);
+
+  const handleSave = async () => {
+    try {
+      const contentImages: File[] = [];
+
+      const normalizedContents = contents.map((c) => {
+        if (c.type === "TEXT") return { type: "TEXT" as const, text: c.text };
+        const imageIndex = c.image ? contentImages.push(c.image) - 1 : null;
+        return {
+          type: "IMAGE_TEXT" as const,
+          text: c.text,
+          variant: c.variant,
+          imageIndex,
+        };
+      });
+
+      const data = {
+        title,
+        synopsis,
+        age_group: selectedAgeGroups(ageGroups),
+        contents: normalizedContents,
+        views: 0,
+        creation_date: new Date().toISOString(),
+        user_id: 1,
+      };
+
+      const form = new FormData();
+      form.append(
+        "data",
+        new Blob([JSON.stringify(data)], { type: "application/json" })
+      );
+      if (thumbnail) form.append("thumbnail", thumbnail, thumbnail.name);
+      contentImages.forEach((f, i) =>
+        form.append(`contentImages[${i}]`, f, f.name)
+      );
+
+      const created = await ModuleService.createModule(form);
+      console.log("✅ Module created:", created);
+      alert("Módulo salvo com sucesso.");
+    } catch (err) {
+      console.error(err);
+      alert("Falha ao salvar módulo.");
+    }
   };
 
   const handleVoltar = () => {

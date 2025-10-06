@@ -7,10 +7,6 @@ import CircleGreenHeartIcon from "../icons/CircleGreenHeartIcon";
 import ArrowIcon from "../icons/ArrowIcon";
 import "../styles/Registration.css";
 import CoraGroupImage from "../assets/CoraGroup.png";
-import Clara from "../assets/Clara.png";
-import Vitor from "../assets/Vitor.png";
-import Rafa from "../assets/Rafa.png";
-import Cora from "../assets/Cora.png";
 
 const Registration: React.FC = () => {
   const navigate = useNavigate();
@@ -496,12 +492,6 @@ const Registration: React.FC = () => {
         </div>
       ) : (
         <div className="registration-content child-info">
-          <div className="child-background">
-            <img src={Vitor} alt="Vitor" className="child-avatar vitor" />
-            <img src={Clara} alt="Clara" className="child-avatar clara" />
-            <img src={Rafa} alt="Rafa" className="child-avatar rafa" />
-            <img src={Cora} alt="Cora" className="child-avatar cora" />
-          </div>
 
           <div className="child-form-container">
             <h1 className="child-title">Informações da criança!</h1>

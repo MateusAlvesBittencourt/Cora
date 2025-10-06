@@ -12,6 +12,7 @@ import RedHeartIcon from "../icons/RedHeartIcon";
 import CircleGreenHeartIcon from "../icons/CircleGreenHeartIcon";
 import ArrowIcon from "../icons/ArrowIcon";
 import CircleHeartIcon from "../icons/CircleHeartIcon";
+import authService from "../services/authService";
 
 export default function ViewModule() {
   const { id } = useParams<{ id: string }>();
@@ -75,10 +76,14 @@ export default function ViewModule() {
   }, [id]);
 
   const handleVoltar = () => {
-    if (step === 2) {
-      setStep(1);
-    } else {
-      navigate("/contents");
+    if (step === 2) setStep(1);
+    else {
+      const userType = authService.getCurrentUserType();
+      if (userType === "admin") {
+        navigate("/admin/contents");
+      } else {
+        navigate("/contents");
+      }
     }
   };
 

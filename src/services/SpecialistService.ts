@@ -19,15 +19,14 @@ class SpecialistService {
   }
 
   async createSpecialist(data: CreateSpecialistPayload) {
-    console.log("CAIU NA SERVICE DA CHAMADA DA API");
 
     const token = this.getAuthToken();
-    console.log("Token:", token);
+    
     if (!token) {
       throw new Error("Authentication required");
     }
 
-    const response = await fetch(`${API_URL}/users/create`, {
+    const response = await fetch(`${API_URL}/user/create`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -41,7 +40,6 @@ class SpecialistService {
       console.error("Erro ao criar especialista:", errorText);
       throw new Error(`Erro ao criar especialista: ${response.status}`);
     }
-
     return response.json();
   }
 }

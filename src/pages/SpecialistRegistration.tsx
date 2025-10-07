@@ -109,44 +109,11 @@ const SpecialistRegistration: React.FC = () => {
     return v;
   }
 
-  // async function handleSubmit(e?: React.FormEvent) {
-  //   console.log(formData);
-  //   if (e) e.preventDefault();
-  //   const v = validate();
-  //   if (Object.keys(v).length) {
-  //     setErrors(v);
-  //     return;
-  //   }
-
-  //   try {
-  //     await createSpecialist({
-  //       name: formData.nome,
-  //       email: formData.email,
-  //       password: formData.senha,
-  //       user_type: "specialist",
-  //       profile_picture: profilePictureName,
-  //       specialist_profile: {
-  //         specialty: formData.especialidade,
-  //         description: formData.biografia,
-  //         council_number: formData.numeroConselho,
-  //       },
-  //     });
-  //     console.log("Submitting specialist:", formData);
-  //     resetForm();
-  //     setSuccess(true);
-  //     setTimeout(() => navigate("/contents"), 1500);
-  //   } catch (error) {
-  //     console.error("Erro ao cadastrar especialista", error);
-  //     setErrors({ geral: "Falha ao cadastrar especialista" });
-  //   }
-  // }
-
   async function handleSubmit(e?: React.FormEvent) {
   if (e) e.preventDefault();
 
-  console.log(" Dados do formulário:", formData);
-
   const validationErrors = validate();
+  
   if (Object.keys(validationErrors).length > 0) {
     setErrors(validationErrors);
     return;
@@ -166,11 +133,7 @@ const SpecialistRegistration: React.FC = () => {
       },
     };
 
-    console.log("🚀 Enviando especialista para API:", payload);
-
     await SpecialistService.createSpecialist(payload);
-
-    console.log("Especialista cadastrado com sucesso!");
     resetForm();
     setSuccess(true);
 

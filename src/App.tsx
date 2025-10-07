@@ -13,6 +13,7 @@ import ViewModule from "./pages/ViewModule";
 import CardModule from "./components/CardModule";
 import Contents from "./pages/Contents";
 import SpecialistRegistration from "./pages/SpecialistRegistration";
+import AdminContents from "./pages/AdminContents";
 
 const Layout = () => {
   return (
@@ -39,7 +40,8 @@ function App() {
         <Route path="/registration" element={<Registration />} />
         <Route path="/create-module" element={<Module />} />
         <Route path="/view-module/:id" element={<ViewModule />} />
-        <Route path="/module" element={<ViewModule />} /> {/* Rota de fallback */}
+        <Route path="/module" element={<ViewModule />} />{" "}
+        {/* Rota de fallback */}
         <Route
           path="/card-module"
           element={
@@ -51,7 +53,6 @@ function App() {
             />
           }
         />
-
         <Route element={<Layout />}>
           <Route
             path="/account"
@@ -79,8 +80,11 @@ function App() {
             }
           />
         </Route>
-         <Route element={<AdminLayout />}>
-          <Route path="/admin/specialist-registration" element={<SpecialistRegistration />} />
+        <Route element={<AdminLayout />}>
+          <Route
+            path="/admin/specialist-registration"
+            element={<SpecialistRegistration />}
+          />
           <Route
             path="/admin/specialists"
             element={
@@ -98,15 +102,9 @@ function App() {
             }
           />
           <Route
-            path="/admin/contents"
-            element={
-              <div style={{ padding: "2rem", textAlign: "center" }}>
-                Página de conteúdos
-              </div>
-            }
-          />
-        </Route>
+            path="/admin/contents"  element={<AdminContents />} />
 
+        </Route>
         <Route
           path="*"
           element={

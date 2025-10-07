@@ -1,10 +1,11 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import CoraLogoIcon from "../icons/CoraLogoIcon";
 import CircleIcon from "../icons/CircleIcon";
 import FatCircleIcon from "../icons/FatCircleIcon";
 import RedHeartIcon from "../icons/RedHeartIcon";
 import CircleGreenHeartIcon from "../icons/CircleGreenHeartIcon";
+import authService from "../services/authService";
 import "../styles/Login.css";
 
 const Login: React.FC = () => {
@@ -12,45 +13,127 @@ const Login: React.FC = () => {
   const [password, setPassword] = useState("");
   const [rememberPassword, setRememberPassword] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const [emailError, setEmailError] = useState("");
   const [passwordError, setPasswordError] = useState("");
-
-
   const [error, setError] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  // Reset automático apenas ao inicializar a aplicação (desenvolvimento)
+  useEffect(() => {
+    if (import.meta.env.DEV) {
+      // Verificar se é um reload/restart da aplicação
+      const isAppRestart = !sessionStorage.getItem('appStarted');
+      
+      if (isAppRestart) {
+        console.log("🔄 Primeira inicialização - resetando login (modo desenvolvimento)");
+        authService.logout();
+        sessionStorage.setItem('appStarted', 'true');
+      }
+    }
+  }, []);
+
+  // Verificar se usuário já está logado (seguindo padrão dos outros componentes)
+  useEffect(() => {
+    const checkExistingAuth = async () => {
+      if (authService.isAuthenticated()) {
+        try {
+          // Validar se o token ainda é válido
+          await authService.validateToken();
+          
+          // Se chegou aqui, token é válido, redirecionar baseado no tipo
+          const userType = authService.getCurrentUserType();
+          switch (userType) {
+            case 'admin':
+              navigate("/contents"); // TODO: trocar para "/admin/dashboard"
+              break;
+            case 'specialist':
+              navigate("/contents"); // TODO: trocar para "/admin/specialist-registration"
+              break;
+            case 'parent':
+            default:
+              navigate("/contents");
+              break;
+          }
+        } catch {
+          // Token inválido, fazer logout e permitir novo login
+          console.log("Token inválido, fazendo logout automático");
+          authService.logout();
+        }
+      }
+    };
+
+    checkExistingAuth();
+  }, [navigate]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    
     setEmailError("");
     setPasswordError("");
-    
+
     let hasErrors = false;
     
+    // Validações do frontend
     if (!email.trim()) {
       setEmailError("Digite seu email!");
       hasErrors = true;
     }
-    
+
     if (!password.trim()) {
       setPasswordError("Digite sua senha!");
       hasErrors = true;
     }
     
-    if (!hasErrors) {
-      navigate("/contents");
+    if (hasErrors) {
+      return;
+    }
+
+    try {
+      setLoading(true);
+      
+      // Chamada para o authService (seguindo padrão do moduleService)
+      const response = await authService.loginAndStore({
+        email: email.trim(),
+        password: password.trim(),
+      });
+
+      console.log("✅ Login realizado com sucesso:", {
+        userType: response.userType,
+        hasToken: !!response.accessToken
+      });
+
+      // Navegação baseada no tipo de usuário
+      // TODO: Trocar os navigates quando as telas estiverem implementadas
+      switch (response.userType) {
+        case 'admin':
+          navigate("/contents"); // TODO: trocar para "/admin/dashboard"
+          break;
+        case 'specialist':
+          navigate("/contents"); // TODO: trocar para "/admin/specialist-registration"
+          break;
+        case 'parent':
+        default:
+          navigate("/contents");
+          break;
+      }
+
+    } catch (err) {
+      console.error("❌ Erro no login:", err);
+      setError("Email ou senha incorretos. Tente novamente.");
+    } finally {
+      setLoading(false);
     }
   };
-  
+
   const handleEmailFocus = () => {
     setEmailError("");
   };
-  
+
   const handlePasswordFocus = () => {
     setPasswordError("");
   };
-  
+
   const togglePassword = () => {
     setShowPassword(!showPassword);
   };
@@ -116,9 +199,11 @@ const Login: React.FC = () => {
                   setError("");
                 }}
                 onFocus={handleEmailFocus}
-                className={`input-field ${emailError ? 'error' : ''}`}
+                className={`input-field ${emailError ? "error" : ""}`}
               />
-              {emailError && <div className="input-error-message">{emailError}</div>} 
+              {emailError && (
+                <div className="input-error-message">{emailError}</div>
+              )}
             </div>
             <div className="form-group">
               <div className="password-input">
@@ -131,9 +216,11 @@ const Login: React.FC = () => {
                     setError("");
                   }}
                   onFocus={handlePasswordFocus}
-                  className={`input-field ${passwordError ? 'error' : ''}`}
+                  className={`input-field ${passwordError ? "error" : ""}`}
                 />
-                {passwordError && <div className="input-error-message">{passwordError}</div>}
+                {passwordError && (
+                  <div className="input-error-message">{passwordError}</div>
+                )}
                 <button
                   type="button"
                   className="eye-button"
@@ -181,8 +268,8 @@ const Login: React.FC = () => {
               </a>
             </div>
 
-            <button type="submit" className="login-button">
-              Entrar
+            <button type="submit" className="login-button" disabled={loading}>
+              {loading ? "Entrando..." : "Entrar"}
             </button>
 
             <div className="register-option">

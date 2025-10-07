@@ -8,7 +8,7 @@ import FatCircleIcon from "../icons/FatCircleIcon";
 import CircleIcon from "../icons/CircleIcon";
 import RedHeartIcon from "../icons/RedHeartIcon";
 import CircleGreenHeartIcon from "../icons/CircleGreenHeartIcon";
-import { createSpecialist } from "../Api/Sapecialist/SpecialistApi";
+import SpecialistService from "../services/SpecialistService";
 
 const SpecialistRegistration: React.FC = () => {
   const navigate = useNavigate();
@@ -109,37 +109,83 @@ const SpecialistRegistration: React.FC = () => {
     return v;
   }
 
-  async function handleSubmit(e?: React.FormEvent) {
-    console.log(formData);
-    if (e) e.preventDefault();
-    const v = validate();
-    if (Object.keys(v).length) {
-      setErrors(v);
-      return;
-    }
+  // async function handleSubmit(e?: React.FormEvent) {
+  //   console.log(formData);
+  //   if (e) e.preventDefault();
+  //   const v = validate();
+  //   if (Object.keys(v).length) {
+  //     setErrors(v);
+  //     return;
+  //   }
 
-    try {
-      await createSpecialist({
-        name: formData.nome,
-        email: formData.email,
-        password: formData.senha,
-        user_type: "specialist",
-        profile_picture: profilePictureName,
-        specialist_profile: {
-          specialty: formData.especialidade,
-          description: formData.biografia,
-          council_number: formData.numeroConselho,
-        },
-      });
-      console.log("Submitting specialist:", formData);
-      resetForm();
-      setSuccess(true);
-      setTimeout(() => navigate("/contents"), 1500);
-    } catch (error) {
-      console.error("Erro ao cadastrar especialista", error);
-      setErrors({ geral: "Falha ao cadastrar especialista" });
-    }
+  //   try {
+  //     await createSpecialist({
+  //       name: formData.nome,
+  //       email: formData.email,
+  //       password: formData.senha,
+  //       user_type: "specialist",
+  //       profile_picture: profilePictureName,
+  //       specialist_profile: {
+  //         specialty: formData.especialidade,
+  //         description: formData.biografia,
+  //         council_number: formData.numeroConselho,
+  //       },
+  //     });
+  //     console.log("Submitting specialist:", formData);
+  //     resetForm();
+  //     setSuccess(true);
+  //     setTimeout(() => navigate("/contents"), 1500);
+  //   } catch (error) {
+  //     console.error("Erro ao cadastrar especialista", error);
+  //     setErrors({ geral: "Falha ao cadastrar especialista" });
+  //   }
+  // }
+
+  async function handleSubmit(e?: React.FormEvent) {
+  if (e) e.preventDefault();
+
+  console.log(" Dados do formulário:", formData);
+
+  const validationErrors = validate();
+  if (Object.keys(validationErrors).length > 0) {
+    setErrors(validationErrors);
+    return;
   }
+
+  try {
+    const payload = {
+      name: formData.nome,
+      email: formData.email,
+      password: formData.senha,
+      user_type: "specialist" as const,
+      profile_picture: profilePictureName,
+      specialist_profile: {
+        specialty: formData.especialidade,
+        description: formData.biografia,
+        council_number: formData.numeroConselho,
+      },
+    };
+
+    console.log("🚀 Enviando especialista para API:", payload);
+
+    await SpecialistService.createSpecialist(payload);
+
+    console.log("Especialista cadastrado com sucesso!");
+    resetForm();
+    setSuccess(true);
+
+    setTimeout(() => navigate("/contents"), 1500);
+  } catch (error: unknown) {
+    console.error("Erro ao cadastrar especialista:", error);
+
+    setErrors({
+      geral:
+        error instanceof Error
+          ? error.message
+          : "Falha ao cadastrar especialista",
+    });
+  }
+}
 
   const isFormValid = () => Object.keys(validate()).length === 0;
 

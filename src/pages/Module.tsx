@@ -16,6 +16,21 @@ import PlusIcon from "../icons/PlusIcon";
 import { IconButton } from "@mui/material";
 import ArrowIcon from "../icons/ArrowIcon";
 import { useNavigate } from "react-router-dom";
+import { MoreHorizontal } from "lucide-react";
+import { TemplateGallery } from "../components/Module/TemplateGallery";
+import ModuleImageText from "../components/Module/ModuleImageText";
+
+type ImageVariant = "left-image" | "right-image";
+
+type ContentItem =
+  | { id_content: number; type: "TEXT"; text: string }
+  | {
+      id_content: number;
+      type: "IMAGE_TEXT";
+      text: string;
+      image: File | null;
+      variant: ImageVariant;
+    };
 
 export default function Module() {
   const navigate = useNavigate();
@@ -23,6 +38,7 @@ export default function Module() {
   const [synopsis, setSynopsis] = useState("");
   const [thumbnail, setThumbnail] = useState<File | null>(null);
   const [step, setStep] = useState(1);
+  const [isGalleryOpen, setIsGalleryOpen] = useState(false);
 
   const [ageGroups, setAgeGroups] = useState({
     "até 3 anos": false,
@@ -31,19 +47,10 @@ export default function Module() {
     "13 a 17 anos": false,
   });
 
-  const [contents, setContents] = useState([
-    { id_content: Date.now(), text: "" },
-  ]);
-
-  const handleAddContent = () => {
-    setContents([...contents, { id_content: Date.now(), text: "" }]);
-  };
+  const [contents, setContents] = useState<ContentItem[]>([]);
 
   const handleRemoveContent = (id_content: number) => {
-    const updatedContents = contents.filter(
-      (content) => content.id_content !== id_content,
-    );
-    setContents(updatedContents);
+    setContents((prev) => prev.filter((c) => c.id_content !== id_content));
   };
 
   const handleSave = () => {
@@ -58,30 +65,81 @@ export default function Module() {
       user_id: 1,
       contents,
     };
-    console.log("Módulo a ser salvo:", moduleWithContents);
-    // TODO: Implementar salvamento do módulo
+    console.log(moduleWithContents);
+    alert("Módulo salvo! Veja o console para detalhes.");
   };
 
   const handleVoltar = () => {
-    if (step === 2) {
-      setStep(1);
-    } else {
-      navigate("/contents");
+    if (step === 2) setStep(1);
+    else navigate("/contents");
+  };
+
+  const handleTemplateSelect = (templateId: string, variantId?: string) => {
+    const id = Date.now();
+
+    switch (templateId) {
+      case "text-simple":
+        setContents((prev) => [
+          ...prev,
+          { id_content: id, type: "TEXT", text: "Digite seu texto aqui..." },
+        ]);
+        break;
+
+      case "text-heading":
+        setContents((prev) => [
+          ...prev,
+          {
+            id_content: id,
+            type: "TEXT",
+            text: "# Digite seu título aqui\n\nDigite seu texto aqui...",
+          },
+        ]);
+        break;
+
+      case "image-text-lr": {
+        const variant: ImageVariant =
+          variantId === "right-image" ? "right-image" : "left-image";
+        setContents((prev) => [
+          ...prev,
+          {
+            id_content: id,
+            type: "IMAGE_TEXT",
+            text: "Adicione seu texto aqui...",
+            image: null,
+            variant,
+          },
+        ]);
+        break;
+      }
+
+      default:
+        if (templateId.startsWith("text-")) {
+          setContents((prev) => [
+            ...prev,
+            { id_content: id, type: "TEXT", text: "Digite seu texto aqui..." },
+          ]);
+        }
+        break;
     }
+
+    setIsGalleryOpen(false);
   };
 
   return (
     <div className="container">
-      <div className="top-bar">
-        <button className="voltar-button" onClick={handleVoltar}>
-          <ArrowIcon
-            className="voltar-icon"
-            color="#FFFFFF"
-            circleColor="transparent"
-          />{" "}
-          Voltar
-        </button>
-      </div>
+      {!isGalleryOpen && (
+        <div className="top-bar">
+          <button className="voltar-button" onClick={handleVoltar}>
+            <ArrowIcon
+              className="voltar-icon"
+              color="#FFFFFF"
+              circleColor="transparent"
+            />{" "}
+            Voltar
+          </button>
+        </div>
+      )}
+
       <div className="background-elements">
         <FatCircleIcon
           className="bg-circle top-left"
@@ -119,30 +177,98 @@ export default function Module() {
         <ModuleAge ageGroups={ageGroups} setAgeGroups={setAgeGroups} />
         <ModuleThumb thumbnail={thumbnail} setThumbnail={setThumbnail} />
 
-        {contents.map((content, index) => (
-          <div
-            key={content.id_content}
-            style={{ position: "relative", marginBottom: "16px" }}
-          >
-            <ModuleText
-              text={content.text}
-              setText={(newText: string) => {
-                const updatedContents = [...contents];
-                updatedContents[index].text = newText;
-                setContents(updatedContents);
-              }}
-            />
-            <button
-              className="remove-btn"
-              style={{ position: "absolute", top: 5, right: 5 }}
-              onClick={() => handleRemoveContent(content.id_content)}
-            >
-              ✕
-            </button>
-          </div>
-        ))}
+        {contents.map((content, index) => {
+          if (content.type === "TEXT") {
+            return (
+              <div
+                key={content.id_content}
+                style={{ position: "relative", marginBottom: 16 }}
+              >
+                <ModuleText
+                  text={content.text}
+                  setText={(newText) =>
+                    setContents((prev) => {
+                      const copy = [...prev];
+                      const cur = copy[index] as Extract<
+                        ContentItem,
+                        { type: "TEXT" }
+                      >;
+                      copy[index] = { ...cur, text: newText };
+                      return copy;
+                    })
+                  }
+                />
+                <button
+                  className="remove-btn"
+                  style={{ position: "absolute", top: 5, right: 5 }}
+                  onClick={() => handleRemoveContent(content.id_content)}
+                >
+                  ✕
+                </button>
+              </div>
+            );
+          }
 
-        <IconButton className="plus-btn" onClick={handleAddContent}>
+          const c = content as Extract<ContentItem, { type: "IMAGE_TEXT" }>;
+          return (
+            <div
+              key={c.id_content}
+              style={{ position: "relative", marginBottom: 16 }}
+            >
+              <ModuleImageText
+                text={c.text}
+                image={c.image}
+                variant={c.variant}
+                setText={(newText) =>
+                  setContents((prev) => {
+                    const copy = [...prev];
+                    const cur = copy[index] as Extract<
+                      ContentItem,
+                      { type: "IMAGE_TEXT" }
+                    >;
+                    copy[index] = { ...cur, text: newText };
+                    return copy;
+                  })
+                }
+                setImage={(file) =>
+                  setContents((prev) => {
+                    const copy = [...prev];
+                    const cur = copy[index] as Extract<
+                      ContentItem,
+                      { type: "IMAGE_TEXT" }
+                    >;
+                    copy[index] = { ...cur, image: file };
+                    return copy;
+                  })
+                }
+                setVariant={(v) =>
+                  setContents((prev) => {
+                    const copy = [...prev];
+                    const cur = copy[index] as Extract<
+                      ContentItem,
+                      { type: "IMAGE_TEXT" }
+                    >;
+                    copy[index] = { ...cur, variant: v };
+                    return copy;
+                  })
+                }
+              />
+              <button
+                className="remove-btn"
+                style={{ position: "absolute", top: 5, right: 5 }}
+                onClick={() => handleRemoveContent(c.id_content)}
+              >
+                ✕
+              </button>
+            </div>
+          );
+        })}
+
+        <IconButton
+          className="plus-btn"
+          onClick={() => setIsGalleryOpen(true)}
+          title="Adicionar via Template"
+        >
           <PlusIcon color="#76BCD7" width="3rem" height="3rem" />
         </IconButton>
 
@@ -150,6 +276,12 @@ export default function Module() {
           Salvar
         </button>
       </div>
+
+      <TemplateGallery
+        isOpen={isGalleryOpen}
+        onClose={() => setIsGalleryOpen(false)}
+        onTemplateSelect={handleTemplateSelect}
+      />
     </div>
   );
 }

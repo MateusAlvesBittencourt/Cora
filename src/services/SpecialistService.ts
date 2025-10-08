@@ -1,17 +1,6 @@
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
+import type { CreateSpecialistPayload } from "../types/specialistPayload";
 
-export interface CreateSpecialistPayload {
-  name: string;
-  email: string;
-  password: string;
-  user_type: "specialist";
-  profile_picture?: string;
-  specialist_profile: {
-    specialty: string;
-    description: string;
-    council_number: string;
-  };
-}
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
 class SpecialistService {
   private getAuthToken(): string | null {
@@ -35,12 +24,17 @@ class SpecialistService {
       body: JSON.stringify(data),
     });
 
+    const result = await response.json().catch(() => null);
+
     if (!response.ok) {
-      const errorText = await response.text();
-      console.error("Erro ao criar especialista:", errorText);
-      throw new Error(`Erro ao criar especialista: ${response.status}`);
+        const message =
+        result?.message ||
+        result?.error ||
+        `Erro ${response.status}: ${response.statusText}`;
+        console.error("Erro ao criar especialista:", message);
+        throw new Error(message);
     }
-    return response.json();
+     return result;
   }
 }
 

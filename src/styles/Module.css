@@ -369,66 +369,140 @@ body {
   }
 }
 
-/* Loading and error states */
-.loading-container,
-.error-container {
+/* ---- Image + Text (ModuleImageText) ---- */
+
+.mit-container {
+  box-shadow: 0px 2px 6px rgba(0,0,0,0.1);
+  background: #d9d9d959;
+  margin: 20px auto;
+  padding: 20px;
+  border-radius: 12px;
+}
+
+.mit-row {
   display: flex;
-  flex-direction: column;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.mit-media {
+  position: relative;
+  width: 180px;
+  height: 120px;
+  border-radius: 12px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+/* input cobre toda a área */
+.mit-file {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 3;
+}
+
+.mit-preview,
+.mit-upload-placeholder {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.mit-upload-placeholder {
+  background: #bdbdbd;
+  border: 2px dashed rgba(255,255,255,0.35);
+}
+
+.mit-upload-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 50vh;
-  text-align: center;
-  padding: 2rem;
+  background: rgba(0,0,0,0);
+  opacity: 0;
+  transition: opacity .2s ease, background .2s ease;
+  pointer-events: none; /* não bloqueia o clique */
+  z-index: 2;
 }
 
-.loading-container p {
-  font-size: 1.2rem;
-  color: #7abbd7;
-  font-weight: 500;
-  margin: 0;
+.mit-media:hover .mit-upload-overlay {
+  opacity: 1;
+  background: rgba(0,0,0,0.55);
 }
 
-.error-container p {
-  font-size: 1.2rem;
-  color: #df3841;
-  font-weight: 500;
-  margin-bottom: 1rem;
+.mit-upload-icon {
+  width: 40px;
+  height: 40px;
+  color: #fff;
 }
 
-.error-container button {
-  background-color: #7abbd7;
-  color: white;
+.mit-textarea {
+  flex: 1;
+  min-height: 110px;
+  border: 1px solid #e0e0e0;
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 18px;
+  font-family: "Alexandria", sans-serif;
+}
+
+.mit-text-display {
   border: none;
-  border-radius: 8px;
-  padding: 0.8rem 1.5rem;
-  font-size: 1rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
+  background: transparent;
+  margin: 0;
+  padding: 0;
 }
 
-.error-container button:hover {
-  background-color: #6aa9cc;
+.mit-footer {
+  margin-top: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
-.error-message {
-  background-color: rgba(223, 56, 65, 0.1);
-  border: 2px solid rgba(223, 56, 65, 0.3);
-  color: #df3841;
-  padding: 1rem;
-  margin: 1rem 0;
-  border-radius: 8px;
-  text-align: center;
-  font-weight: 500;
+.mit-layout-label {
+  font-size: 14px;
+  color: #777;
 }
 
-.no-content-message {
-  text-align: center;
-  color: #666;
-  font-size: 1.1rem;
-  font-weight: 500;
-  padding: 2rem;
-  margin: 2rem 0;
-  background-color: rgba(0, 0, 0, 0.05);
-  border-radius: 8px;
+/* switch simples */
+.mit-switch {
+  position: relative;
+  width: 48px;
+  height: 28px;
+  display: inline-block;
+}
+
+.mit-switch input { display: none; }
+
+.mit-slider {
+  position: absolute;
+  inset: 0;
+  background: #e6e6e6;
+  border-radius: 28px;
+  transition: 0.2s;
+}
+
+.mit-slider:before {
+  content: "";
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  left: 3px;
+  top: 3px;
+  background: #fff;
+  border-radius: 50%;
+  transition: 0.2s;
+}
+
+.mit-switch input:checked + .mit-slider {
+  background: #76bcd7;
+}
+
+.mit-switch input:checked + .mit-slider:before {
+  transform: translateX(20px);
 }

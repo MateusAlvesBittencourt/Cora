@@ -27,7 +27,7 @@ class AuthService {
   }
 
   async login(credentials: LoginDto): Promise<AccessTokenDto> {
-    return this.fetchData<AccessTokenDto>('/auth/login', {
+    return this.fetchData<AccessTokenDto>('/auth/login/', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

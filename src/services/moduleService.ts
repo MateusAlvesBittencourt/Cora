@@ -1,0 +1,82 @@
+import type { ModuleCardResponseDto, ModuleResponseDto } from "../types/module";
+
+const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
+
+class ModuleService {
+  private async fetchData<T>(url: string): Promise<T> {
+    try {
+      const token = this.getAuthToken();
+      if (!token) {
+        throw new Error('Authentication required');
+      }
+
+      const response = await fetch(`${API_BASE_URL}${url}`, {
+        method: "GET",
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        mode: "cors",
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const data = await response.json();
+      return data;
+    } catch (error) {
+      console.error("❌ API call failed:", error);
+      throw error;
+    }
+  }
+
+  // Helper para obter token de autenticação
+  private getAuthToken(): string | null {
+    return localStorage.getItem('accessToken');
+  }
+
+  async getRecentModules(ageGroups?: string[]): Promise<ModuleCardResponseDto[]> {
+    let url = '/module/recents';
+    if (ageGroups && ageGroups.length > 0) {
+      const ageGroupsParam = ageGroups.join(',');
+      url += `?age_group=${encodeURIComponent(ageGroupsParam)}`;
+    }
+    return this.fetchData<ModuleCardResponseDto[]>(url);
+  }
+
+  async getPopularModules(ageGroups?: string[]): Promise<ModuleCardResponseDto[]> {
+    let url = '/module/popular';
+    if (ageGroups && ageGroups.length > 0) {
+      const ageGroupsParam = ageGroups.join(',');
+      url += `?age_group=${encodeURIComponent(ageGroupsParam)}`;
+    }
+    return this.fetchData<ModuleCardResponseDto[]>(url);
+  }
+
+  async getRecommendedModules(ageGroups?: string[]): Promise<ModuleCardResponseDto[]> {
+    let url = '/module/recommended';
+    if (ageGroups && ageGroups.length > 0) {
+      const ageGroupsParam = ageGroups.join(',');
+      url += `?age_group=${encodeURIComponent(ageGroupsParam)}`;
+    }
+    return this.fetchData<ModuleCardResponseDto[]>(url);
+  }
+
+  async searchModules(keyword: string, ageGroups?: string[]): Promise<ModuleCardResponseDto[]> {
+    const params = new URLSearchParams();
+    params.append('keyword', keyword);
+    
+    if (ageGroups && ageGroups.length > 0) {
+      params.append('age_group', ageGroups.join(','));
+    }
+    
+    return this.fetchData<ModuleCardResponseDto[]>(`/module/search?${params.toString()}`);
+  }
+
+  async getModuleById(id: string): Promise<ModuleResponseDto> {
+    return this.fetchData<ModuleResponseDto>(`/module/id/${id}`);
+  }
+}
+
+export default new ModuleService();

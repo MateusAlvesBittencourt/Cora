@@ -1,0 +1,158 @@
+import type { LoginDto, AccessTokenDto, AuthenticatedUserDto } from '../types/auth';
+
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+
+class AuthService {
+  private async fetchData<T>(url: string, options?: RequestInit): Promise<T> {
+    try {
+      const response = await fetch(`${API_BASE_URL}${url}`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        mode: 'cors',
+        ...options,
+      });
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      
+      const data = await response.json();
+      return data;
+    } catch (error) {
+      console.error('❌ Auth API call failed:', error);
+      throw error;
+    }
+  }
+
+  async login(credentials: LoginDto): Promise<AccessTokenDto> {
+    return this.fetchData<AccessTokenDto>('/auth/login/', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(credentials),
+    });
+  }
+
+  async validateToken(): Promise<AuthenticatedUserDto> {
+    const token = this.getStoredToken();
+    if (!token) {
+      throw new Error('No authentication token found');
+    }
+
+    return this.fetchData<AuthenticatedUserDto>('/auth/token', {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+    });
+  }
+
+  async testAuth(): Promise<string> {
+    const token = this.getStoredToken();
+    if (!token) {
+      throw new Error('No authentication token found');
+    }
+
+    return this.fetchData<string>('/auth/testAuth', {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+    });
+  }
+
+  storeToken(token: string): void {
+    localStorage.setItem('accessToken', token);
+  }
+
+  getStoredToken(): string | null {
+    return localStorage.getItem('accessToken');
+  }
+
+  removeToken(): void {
+    localStorage.removeItem('accessToken');
+  }
+
+  storeUserType(userType: string): void {
+    localStorage.setItem('userType', userType);
+  }
+
+  getStoredUserType(): string | null {
+    return localStorage.getItem('userType');
+  }
+
+  removeUserType(): void {
+    localStorage.removeItem('userType');
+  }
+
+  storeAuthData(token: string, userType: string): void {
+    this.storeToken(token);
+    this.storeUserType(userType);
+  }
+
+  getStoredAuthData(): { token: string | null; userType: string | null } {
+    return {
+      token: this.getStoredToken(),
+      userType: this.getStoredUserType(),
+    };
+  }
+
+  removeAllAuthData(): void {
+    this.removeToken();
+    this.removeUserType();
+  }
+
+  async loginAndStore(credentials: LoginDto): Promise<AccessTokenDto> {
+    const response = await this.login(credentials);
+    this.storeAuthData(response.accessToken, response.userType);
+    return response;
+  }
+
+  logout(): void {
+    this.removeAllAuthData();
+  }
+
+  isAuthenticated(): boolean {
+    const { token } = this.getStoredAuthData();
+    return !!token;
+  }
+
+  getCurrentUserType(): string | null {
+    return this.getStoredUserType();
+  }
+
+  isUserType(expectedType: string): boolean {
+    const userType = this.getStoredUserType();
+    return userType === expectedType;
+  }
+
+  isParent(): boolean {
+    return this.isUserType('parent');
+  }
+
+  isSpecialist(): boolean {
+    return this.isUserType('specialist');
+  }
+
+  isAdmin(): boolean {
+    return this.isUserType('admin');
+  }
+
+  hasPermission(requiredType: string | string[]): boolean {
+    const currentType = this.getCurrentUserType();
+    if (!currentType) return false;
+
+    if (Array.isArray(requiredType)) {
+      return requiredType.includes(currentType);
+    }
+    
+    return currentType === requiredType;
+  }
+}
+
+export default new AuthService();

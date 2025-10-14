@@ -1,0 +1,298 @@
+.contents-page {
+  padding: 4rem 3rem;
+  max-width: none;
+  width: 100%;
+  margin: 0 auto;
+  position: relative;
+  min-height: 100vh;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Background elements */
+.background-elements {
+  position: fixed;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  z-index: -1;
+  pointer-events: none;
+  top: 0;
+  left: 0;
+}
+
+.bg-circle {
+  position: absolute;
+  opacity: 1;
+}
+
+.bg-heart {
+  position: absolute;
+  opacity: 0.9;
+}
+
+.red-heart {
+  opacity: 1;
+  filter: drop-shadow(0 0 5px rgba(223, 56, 65, 0.4));
+  transform: scale(1);
+}
+
+.top-left {
+  top: -2.5rem;
+  left: -15rem;
+}
+
+.top-right {
+  top: -5rem;
+  right: -5rem;
+}
+
+.bottom-left {
+  bottom: -5rem;
+  left: -5rem;
+  z-index: -1;
+}
+
+.bottom-right {
+  bottom: -5rem;
+  right: -5rem;
+}
+
+.header-search-section {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin-bottom: 2rem;
+  position: relative;
+  z-index: 1;
+  align-items: center;
+}
+
+.header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  width: 100%;
+  max-width: 70rem;
+  margin: 0 auto 0.2rem auto;
+}
+
+.contents-greeting {
+  font-family: "Alexandria", sans-serif;
+  font-size: 3.8rem;
+  font-weight: 500;
+  color: #777777;
+  margin: 4rem 0 0 0;
+  text-align: left;
+  width: 100%;
+  max-width: 70rem;
+  align-self: center;
+}
+
+.contents-question {
+  font-family: "Alexandria", sans-serif;
+  font-size: 2.2rem;
+  color: #777777;
+  margin: 0rem 0 2rem 0;
+  display: block;
+  width: 100%;
+  max-width: 70rem;
+  text-align: left;
+  align-self: center;
+}
+
+.search-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+  position: relative;
+  width: 100%;
+  align-self: center;
+}
+
+.filter-popup {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 10;
+  margin-top: 0.5rem;
+}
+
+.categories-wrapper {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  overflow-x: auto;
+  align-self: flex-start;
+  margin-top: 0.5rem;
+  margin-bottom: 1rem;
+  padding: 0 10rem;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2rem;
+  margin-top: 1rem;
+  transition: all 0.3s ease-in-out;
+  justify-items: center;
+}
+
+@media (min-width: 1400px) {
+  .card-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2rem;
+    width: 100%;
+    align-self: center;
+  }
+
+  .categories-wrapper {
+    padding: 0 0rem;
+  }
+}
+
+@media (max-width: 1200px) {
+  .card-grid {
+    grid-template-columns: repeat(1, 1fr);
+    gap: 2rem;
+    width: 100%;
+    align-self: center;
+  }
+
+  .categories-wrapper {
+    padding: 0 0rem;
+  }
+}
+
+@media (max-width: 992px) {
+  .card-grid {
+    grid-template-columns: repeat(1, 1fr);
+    gap: 2rem;
+    width: 100%;
+    align-self: center;
+}
+
+  .categories-wrapper {
+    padding: 0 0rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .card-grid {
+    grid-template-columns: repeat(1, 1fr);
+    gap: 2rem;
+    width: 100%;
+    align-self: center;
+  }
+
+  .categories-wrapper {
+    padding: 0 0rem;
+  }
+}
+
+@media (max-width: 576px) {
+  .card-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    width: 100%;
+    align-self: center;
+}
+
+  .contents-greeting {
+    font-size: 2.2rem;
+  }
+
+  .header-row {
+    max-width: 450px;
+  }
+
+  .contents-question {
+    font-size: 1.5rem;
+    margin: 0rem 0 1.5rem 0;
+    max-width: 450px;
+  }
+
+  .header-search-section {
+    margin-bottom: 0.5rem;
+    align-items: center;
+  }
+
+  .search-container {
+    margin-bottom: 0rem;
+    align-self: center;
+  }
+
+  .contents-page {
+    padding: 1rem;
+  }
+
+  .header-row {
+    max-width: 400px;
+  }
+
+  .contents-greeting {
+    font-size: 2rem;
+  }
+
+  .contents-question {
+    max-width: 400px;
+  }
+
+  .categories-wrapper {
+    padding: 0.5rem 2rem;
+    width: 100vw;
+    margin-left: -1rem;
+    margin-right: -1rem;
+  }
+}
+
+.filter-age-row {
+  width: 100%;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  margin-top: 0.5rem;
+  max-width: 70rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.filter-age-btn {
+  background: none;
+  border: none;
+  color: #777;
+  font-size: 1.5rem;
+  cursor: pointer;
+  padding: 0;
+  text-align: left;
+  transition: color 0.2s;
+}
+
+.filter-age-btn:hover {
+  color: #df3841;
+}
+
+@media (max-width: 576px) {
+  .filter-age-row {
+    max-width: 450px;
+  }
+  .filter-age-btn {
+    font-size: 1.1rem;
+    max-width: 450px;
+    padding: 0.5rem 0.8rem;
+  }
+
+.loading-message {
+  text-align: center;
+  padding: 2rem;
+  margin: 2rem auto;
+  max-width: 600px;
+  border-radius: 12px;
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: #7abbd7;
+  background-color: rgba(122, 187, 215, 0.1);
+  border: 2px solid rgba(122, 187, 215, 0.3);
+}

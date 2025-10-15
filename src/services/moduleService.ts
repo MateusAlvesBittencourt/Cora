@@ -1,9 +1,9 @@
-import type { ModuleCardResponseDto, ModuleResponseDto } from "../types/module";
+import type { CreateModulePayload, ModuleCardResponseDto, ModuleResponseDto } from "../types/module";
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
 class ModuleService {
-  
+
   private async fetchData<T>(url: string): Promise<T> {
     try {
       const token = this.getAuthToken();
@@ -37,17 +37,17 @@ class ModuleService {
     return localStorage.getItem('accessToken');
   }
 
-  async createModule(formData: FormData): Promise<ModuleResponseDto> {
+ async createModule(payload: CreateModulePayload): Promise<ModuleResponseDto> {
     const token = this.getAuthToken();
     if (!token) throw new Error("Authentication required");
 
-    const res = await fetch(`${API_BASE_URL}/module`, {
+    const res = await fetch(`${API_BASE_URL}/module/create`, {
       method: "POST",
       headers: {
-        // DO NOT set Content-Type for FormData (let the browser set boundary)
-        Authorization: `Bearer ${token}`,
+        "Authorization": `Bearer ${token}`,
+        "Content-Type": "application/json",
       },
-      body: formData,
+      body: JSON.stringify(payload),
       mode: "cors",
     });
 
@@ -55,9 +55,10 @@ class ModuleService {
       const msg = await res.text().catch(() => "");
       throw new Error(`Create module failed: ${res.status} ${msg}`);
     }
+
     return (await res.json()) as ModuleResponseDto;
   }
-
+  
   async getRecentModules(ageGroups?: string[]): Promise<ModuleCardResponseDto[]> {
     let url = '/module/recents';
     if (ageGroups && ageGroups.length > 0) {
@@ -88,11 +89,11 @@ class ModuleService {
   async searchModules(keyword: string, ageGroups?: string[]): Promise<ModuleCardResponseDto[]> {
     const params = new URLSearchParams();
     params.append('keyword', keyword);
-    
+
     if (ageGroups && ageGroups.length > 0) {
       params.append('age_group', ageGroups.join(','));
     }
-    
+
     return this.fetchData<ModuleCardResponseDto[]>(`/module/search?${params.toString()}`);
   }
 

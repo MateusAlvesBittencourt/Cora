@@ -19,3 +19,15 @@ export interface ModuleCardResponseDto {
   thumbnail: string;
   age_group: string;
 }
+
+type ImageVariant = "left-image" | "right-image";
+export interface CreateModulePayload {
+  title: string;
+  synopsis: string;
+  age_group: string[];
+  contents: (
+    | { type: "TEXT"; text: string }
+    | { type: "IMAGE_TEXT"; text: string; variant: ImageVariant; imageUrl: string }
+  )[];
+  thumbnail: string;
+}

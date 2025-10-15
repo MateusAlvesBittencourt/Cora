@@ -32,6 +32,24 @@ type ContentItem =
       variant: ImageVariant;
     };
 
+// payload usado para JSON (sem campos do servidor)
+type CreateContent =
+  | { type: "TEXT"; text: string }
+  | {
+      type: "IMAGE_TEXT";
+      text: string;
+      variant: ImageVariant;
+      imageUrl: string;
+    };
+
+type CreateModulePayload = {
+  title: string;
+  synopsis: string;
+  age_group: string[];
+  contents: CreateContent[];
+  thumbnail: string; // URL
+};
+
 export default function Module() {
   const navigate = useNavigate();
   const [title, setTitle] = useState("TÍTULO");
@@ -39,6 +57,7 @@ export default function Module() {
   const [thumbnail, setThumbnail] = useState<File | null>(null);
   const [step, setStep] = useState(1);
   const [isGalleryOpen, setIsGalleryOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const [ageGroups, setAgeGroups] = useState({
     "até 3 anos": false,
@@ -59,47 +78,59 @@ export default function Module() {
       .filter(([, v]) => v)
       .map(([k]) => k);
 
+  const MOCK_IMG = () =>
+    `https://picsum.photos/seed/${crypto.randomUUID()}/800/600`;
+
   const handleSave = async () => {
+    if (saving) return;
+
+    const age_group = selectedAgeGroups(ageGroups);
+    if (!title.trim()) return alert("Título é obrigatório.");
+    if (!synopsis.trim()) return alert("Sinopse é obrigatória.");
+    if (age_group.length === 0)
+      return alert("Selecione ao menos uma faixa etária.");
+
+    const normalizedContents: CreateContent[] = contents
+      .map(
+        (c): CreateContent =>
+          c.type === "TEXT"
+            ? {
+                type: "TEXT",
+                text: (c.text ?? "").trim(),
+              }
+            : {
+                type: "IMAGE_TEXT",
+                text: (c.text ?? "").trim(),
+                variant: c.variant,
+                imageUrl: MOCK_IMG(),
+              }
+      )
+      .filter((c) => c.text.length > 0);
+
+    if (normalizedContents.length === 0)
+      return alert("Adicione ao menos um conteúdo.");
+
+    // você guarda File no estado; como está salvando via JSON, envie URL mock
+    const thumbnailUrl = MOCK_IMG();
+
+    const payload: CreateModulePayload = {
+      title: title.trim(),
+      synopsis: synopsis.trim(),
+      age_group,
+      contents: normalizedContents,
+      thumbnail: thumbnailUrl,
+    };
+
     try {
-      const contentImages: File[] = [];
-
-      const normalizedContents = contents.map((c) => {
-        if (c.type === "TEXT") return { type: "TEXT" as const, text: c.text };
-        const imageIndex = c.image ? contentImages.push(c.image) - 1 : null;
-        return {
-          type: "IMAGE_TEXT" as const,
-          text: c.text,
-          variant: c.variant,
-          imageIndex,
-        };
-      });
-
-      const data = {
-        title,
-        synopsis,
-        age_group: selectedAgeGroups(ageGroups),
-        contents: normalizedContents,
-        views: 0,
-        creation_date: new Date().toISOString(),
-        user_id: 1,
-      };
-
-      const form = new FormData();
-      form.append(
-        "data",
-        new Blob([JSON.stringify(data)], { type: "application/json" })
-      );
-      if (thumbnail) form.append("thumbnail", thumbnail, thumbnail.name);
-      contentImages.forEach((f, i) =>
-        form.append(`contentImages[${i}]`, f, f.name)
-      );
-
-      const created = await ModuleService.createModule(form);
+      setSaving(true);
+      const created = await ModuleService.createModule(payload);
       console.log("✅ Module created:", created);
       alert("Módulo salvo com sucesso.");
     } catch (err) {
       console.error(err);
       alert("Falha ao salvar módulo.");
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -306,8 +337,8 @@ export default function Module() {
           <PlusIcon color="#76BCD7" width="3rem" height="3rem" />
         </IconButton>
 
-        <button className="save-btn" onClick={handleSave}>
-          Salvar
+        <button className="save-btn" onClick={handleSave} disabled={saving}>
+          {saving ? "Salvando..." : "Salvar"}
         </button>
       </div>
 

@@ -49,7 +49,7 @@ function App() {
               title={"teste"}
               sinopsys={"teste"}
               thumbnail={"teste"}
-              ageGroup={"teste"}
+              ageGroups={["teste"]}
             />
           }
         />

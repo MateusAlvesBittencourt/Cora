@@ -12,8 +12,16 @@ import CircleGreenHeartIcon from "../icons/CircleGreenHeartIcon";
 import moduleService from "../services/moduleService";
 import type { ModuleCardResponseDto } from "../types/module";
 
+type AgeBucket = "9-12 anos" | "13-15 anos";
+type AgeFilters = Record<AgeBucket, boolean>;
+
+// Força age_group a string[] no front
+type UIModuleCard = Omit<ModuleCardResponseDto, "age_group"> & {
+  age_group: string[];
+};
+
 const Contents: React.FC = () => {
-  const [ageFilters, setAgeFilters] = useState({
+  const [ageFilters, setAgeFilters] = useState<AgeFilters>({
     "9-12 anos": true,
     "13-15 anos": true,
   });
@@ -21,7 +29,7 @@ const Contents: React.FC = () => {
   const filterBtnRef = useRef<HTMLButtonElement>(null);
   const [popupPosition, setPopupPosition] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
 
-  const [modules, setModules] = useState<ModuleCardResponseDto[]>([]);
+  const [modules, setModules] = useState<UIModuleCard[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState<
     "Para você" | "Recentes" | "Populares"
@@ -31,7 +39,7 @@ const Contents: React.FC = () => {
   const handleAgeFilterChange = (ageGroup: string, checked: boolean) => {
     setAgeFilters((prev) => ({
       ...prev,
-      [ageGroup]: checked,
+      [ageGroup as AgeBucket]: checked,
     }));
   };
 
@@ -39,11 +47,31 @@ const Contents: React.FC = () => {
     if (filterBtnRef.current) {
       const rect = filterBtnRef.current.getBoundingClientRect();
       setPopupPosition({
-        top: rect.bottom + window.scrollY + 8, 
+        top: rect.bottom + window.scrollY + 8,
         left: rect.left + window.scrollX,
       });
     }
     setShowPopup(true);
+  };
+
+  const mapToBucket = (age: string): AgeBucket | null => {
+    const a = age.toLowerCase();
+    if (
+      a.includes("até 3") ||
+      a.includes("4 a 6") ||
+      a.includes("5-7") ||
+      a.includes("8-10") ||
+      a.includes("9-12") ||
+      a.includes("7 a 12") ||
+      a.includes("crian")
+    ) return "9-12 anos";
+    if (
+      a.includes("13-15") ||
+      a.includes("13 a 15") ||
+      a.includes("13 a 17") ||
+      a.includes("adolesc")
+    ) return "13-15 anos";
+    return null;
   };
 
   useEffect(() => {
@@ -69,8 +97,17 @@ const Contents: React.FC = () => {
           }
         }
 
-        console.log("📊 Módulos carregados da API:", moduleData);
-        setModules(moduleData || []);
+        // Normaliza age_group -> string[]
+        const normalized: UIModuleCard[] = (moduleData || []).map((m) => ({
+          ...m,
+          age_group: Array.isArray(m.age_group)
+            ? (m.age_group as string[])
+            : m.age_group
+            ? [m.age_group as unknown as string]
+            : [],
+        }));
+
+        setModules(normalized);
       } catch (err) {
         console.error("❌ Erro ao carregar módulos:", err);
         setModules([]);
@@ -80,59 +117,29 @@ const Contents: React.FC = () => {
     };
 
     if (searchTerm.trim()) {
-      const debounceTimeout = setTimeout(() => {
-        loadModules();
-      }, 500);
-      return () => clearTimeout(debounceTimeout);
+      const t = setTimeout(loadModules, 500);
+      return () => clearTimeout(t);
     } else {
       loadModules();
     }
   }, [selectedCategory, searchTerm]);
 
   const filteredModules = modules.filter((module) => {
-    const ageGroupMap: { [key: string]: string } = {
-      "5-7": "9-12 anos",
-      "8-10": "9-12 anos",
-      "9-12": "9-12 anos",
-      "13-15": "13-15 anos",
-      "9-12 anos": "9-12 anos",
-      "13-15 anos": "13-15 anos",
-      crianca: "9-12 anos",
-      adolescente: "13-15 anos",
-    };
-
-    const mappedAgeGroup = ageGroupMap[module.age_group] || "9-12 anos";
-
-    return ageFilters[mappedAgeGroup as keyof typeof ageFilters];
+    const buckets = new Set(
+      module.age_group
+        .map(mapToBucket)
+        .filter((b): b is AgeBucket => b !== null)
+    );
+    return Array.from(buckets).some((b) => ageFilters[b]);
   });
 
   return (
     <>
       <div className="background-elements">
-        <FatCircleIcon
-          className="bg-circle top-left"
-          color="#7ABBD7"
-          width="30rem"
-          height="30rem"
-        />
-        <CircleIcon
-          className="bg-circle top-right"
-          color="#FDC647"
-          width="25rem"
-          height="25rem"
-        />
-        <RedHeartIcon
-          className="bg-heart red-heart bottom-left"
-          color="#DF3841"
-          width="25rem"
-          height="25rem"
-        />
-        <CircleGreenHeartIcon
-          className="bg-circle bottom-right"
-          color="#61BC55"
-          width="25rem"
-          height="25rem"
-        />
+        <FatCircleIcon className="bg-circle top-left" color="#7ABBD7" width="30rem" height="30rem" />
+        <CircleIcon className="bg-circle top-right" color="#FDC647" width="25rem" height="25rem" />
+        <RedHeartIcon className="bg-heart red-heart bottom-left" color="#DF3841" width="25rem" height="25rem" />
+        <CircleGreenHeartIcon className="bg-circle bottom-right" color="#61BC55" width="25rem" height="25rem" />
       </div>
 
       <div className="contents-page">
@@ -141,77 +148,69 @@ const Contents: React.FC = () => {
             <h1 className="contents-greeting">Olá, Maria!</h1>
           </div>
 
-          <p className="contents-question">
-            O que você gostaria de aprender hoje?
-          </p>
+        <p className="contents-question">O que você gostaria de aprender hoje?</p>
 
-          <div className="search-container">
-            <SearchBar onSearch={setSearchTerm} />
-          </div>
-          <div className="filter-age-row">
-            <button
-              ref={filterBtnRef}
-              className="filter-age-btn"
-              onClick={openPopup}
-              type="button"
-            >
-              Filtrar por idade
-            </button>
-            {showPopup && (
-              <Popup
-                ageFilters={ageFilters}
-                onAgeFilterChange={handleAgeFilterChange}
-                onClose={() => setShowPopup(false)}
-                position={popupPosition}
-              />
-            )}
-          </div>
+        <div className="search-container">
+          <SearchBar onSearch={setSearchTerm} />
         </div>
 
-        <div className="categories-wrapper">
-          <Categories
-            selectedCategory={selectedCategory}
-            onCategoryChange={setSelectedCategory}
-          />
+        <div className="filter-age-row">
+          <button
+            ref={filterBtnRef}
+            className="filter-age-btn"
+            onClick={openPopup}
+            type="button"
+          >
+            Filtrar por idade
+          </button>
+          {showPopup && (
+            <Popup
+              ageFilters={ageFilters}
+              onAgeFilterChange={handleAgeFilterChange}
+              onClose={() => setShowPopup(false)}
+              position={popupPosition}
+            />
+          )}
         </div>
-
-        {loading ? (
-          <div className="loading-message">Carregando módulos...</div>
-        ) : filteredModules.length === 0 ? (
-          <EmptyState
-            icon="📚"
-            title="Nenhum módulo disponível no momento"
-            suggestions={
-              searchTerm.trim()
-                ? [
-                    "Verificar se digitou corretamente",
-                    "Tentar palavras mais simples",
-                    "Modificar os filtros de idade",
-                  ]
-                : [
-                    "Experimentar outras faixas etárias",
-                    "Navegar pelas diferentes categorias",
-                    "Aguardar novos conteúdos em breve",
-                  ]
-            }
-            type={searchTerm.trim() ? "search" : "empty"}
-          />
-        ) : (
-          <div className="card-grid">
-            {filteredModules.map((module) => (
-              <CardModule
-                key={module.module_id}
-                moduleId={module.module_id}
-                title={module.title}
-                sinopsys={module.synopsis}
-                thumbnail={module.thumbnail}
-                ageGroup={module.age_group}
-              />
-            ))}
-          </div>
-        )}
       </div>
-    </>
+
+      <div className="categories-wrapper">
+        <Categories
+          selectedCategory={selectedCategory}
+          onCategoryChange={setSelectedCategory}
+        />
+      </div>
+
+      {loading ? (
+        <div className="loading-message">Carregando módulos...</div>
+      ) : filteredModules.length === 0 ? (
+        <EmptyState
+          description="Nenhum módulo disponível no momento"
+          icon="📚"
+          title="Nenhum módulo disponível no momento"
+          suggestions={
+            searchTerm.trim()
+              ? ["Verificar se digitou corretamente", "Tentar palavras mais simples", "Modificar os filtros de idade"]
+              : ["Experimentar outras faixas etárias", "Navegar pelas diferentes categorias", "Aguardar novos conteúdos em breve"]
+          }
+          type={searchTerm.trim() ? "search" : "empty"}
+        />
+      ) : (
+        <div className="card-grid">
+          {filteredModules.map((module) => (
+            <CardModule
+              key={module.module_id}
+              moduleId={module.module_id}
+              title={module.title}
+              sinopsys={module.synopsis}
+              thumbnail={module.thumbnail}
+              ageGroups={module.age_group} // string[]
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  </>
   );
 };
 

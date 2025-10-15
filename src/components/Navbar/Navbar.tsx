@@ -15,7 +15,8 @@ export const Navbar: React.FC = () => {
     <AppBar
       elevation={0}
       sx={{
-        backgroundColor: "#7ABBD7",
+        backgroundColor: "#ED67A3",
+        color: "#FFFFFF",
         position: "fixed",
         top: 0,
       }}
@@ -38,18 +39,22 @@ export const Navbar: React.FC = () => {
                 color="inherit"
                 sx={{
                   textTransform: "none",
-                  fontWeight:
-                    location.pathname === item.path ? "bold" : "normal",
-                  borderBottom:
-                    location.pathname === item.path ? "2px solid #fff" : "none",
-                  padding: "1rem 0.5rem",
+                  fontWeight: location.pathname === item.path ? 700 : 500,
                   fontSize: "16px",
                   fontFamily: "'Alexandria', sans-serif",
-                  borderRadius: 0,
+                  borderRadius: "9999px",
+                  px: "1.25rem",
+                  py: "0.35rem",
+                  backgroundColor:
+                    location.pathname === item.path
+                      ? "rgba(255,255,255,0.35)"
+                      : "transparent",
+                  color: "#FFFFFF",
                   "&:hover": {
-                    backgroundColor: "transparent",
-                    opacity: 0.9,
-                    borderBottom: "2px solid rgba(255,255,255,0.5)",
+                    backgroundColor:
+                      location.pathname === item.path
+                        ? "rgba(255,255,255,0.45)"
+                        : "rgba(255,255,255,0.2)",
                   },
                 }}
               >

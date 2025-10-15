@@ -16,10 +16,9 @@ import PlusIcon from "../icons/PlusIcon";
 import { IconButton } from "@mui/material";
 import ArrowIcon from "../icons/ArrowIcon";
 import { useNavigate } from "react-router-dom";
+import { MoreHorizontal } from "lucide-react";
 import { TemplateGallery } from "../components/Module/TemplateGallery";
 import ModuleImageText from "../components/Module/ModuleImageText";
-
-import authService from "../services/authService";
 
 type ImageVariant = "left-image" | "right-image";
 
@@ -72,14 +71,7 @@ export default function Module() {
 
   const handleVoltar = () => {
     if (step === 2) setStep(1);
-    else {
-      const userType = authService.getCurrentUserType();
-      if (userType === "admin") {
-        navigate("/admin/contents");
-      } else {
-        navigate("/contents");
-      }
-    }
+    else navigate("/contents");
   };
 
   const handleTemplateSelect = (templateId: string, variantId?: string) => {

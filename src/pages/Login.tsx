@@ -45,10 +45,10 @@ const Login: React.FC = () => {
           const userType = authService.getCurrentUserType();
           switch (userType) {
             case 'admin':
-              navigate("/admin/contents");
+              navigate("/contents"); // TODO: trocar para "/admin/dashboard"
               break;
             case 'specialist':
-              navigate("/contents");
+              navigate("/contents"); // TODO: trocar para "/admin/specialist-registration"
               break;
             case 'parent':
             default:
@@ -104,12 +104,13 @@ const Login: React.FC = () => {
       });
 
       // Navegação baseada no tipo de usuário
+      // TODO: Trocar os navigates quando as telas estiverem implementadas
       switch (response.userType) {
         case 'admin':
-          navigate("/admin/contents");
+          navigate("/contents"); // TODO: trocar para "/admin/dashboard"
           break;
         case 'specialist':
-          navigate("/admin/specialist-registration");
+          navigate("/contents"); // TODO: trocar para "/admin/specialist-registration"
           break;
         case 'parent':
         default:

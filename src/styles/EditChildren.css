@@ -147,6 +147,7 @@
   display: flex;
   flex-direction: column;
   margin-bottom: 12px;
+  overflow: hidden;
 }
 
 .form-group label {
@@ -216,16 +217,7 @@
 
 .editChildren-container .buttons button:last-child:hover {
   background-color: #dcdcdc;
-  transform: scale(1.03);
-}
-
-.editChildren-container::-webkit-scrollbar {
-  width: 8px;
-}
-
-.editChildren-container::-webkit-scrollbar-thumb {
-  background-color: rgba(0, 0, 0, 0.1);
-  border-radius: 10px;
+  
 }
 
 @media (max-width: 900px) {
@@ -247,5 +239,10 @@
   .buttons {
     margin-top: 24px;
     margin-right: 20px;
+  }
+
+  .buttons .confirm-modal{
+    gap: 1px;
+    padding: 1px;
   }
 }

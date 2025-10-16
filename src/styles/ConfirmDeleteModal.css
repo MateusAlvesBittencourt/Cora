@@ -78,3 +78,18 @@ body .modal-content {
 .modal-buttons .cancel:hover {
   transform: scale(1.05);
 }
+
+@media (max-width: 900px){
+  
+  .modal-buttons{
+    gap: 25px;
+    margin-top: 60px;
+  }
+
+  .modal-buttons .confirm,
+  .modal-buttons .cancel {
+    width: 3px;
+    height: 50px;
+    font-size: 12px;
+  }
+}

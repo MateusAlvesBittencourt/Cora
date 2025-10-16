@@ -4,12 +4,10 @@ import "../styles/EditChildren.css";
 import ConfirmDeleteModal from "../components/ConfirmDeleteModal";
 import SaveSuccessModal from "../components/SaveSuccessModal";
 import DownCoraLogoIcon from "../icons/DownCoraLogoIcon";
-import Cora from "../assets/Cora.png"
+import Cora from "../assets/Cora.png";
 import FatCircleIcon from "../icons/FatCircleIcon";
 import RedHeartIcon from "../icons/RedHeartIcon";
 import ArrowIcon from "../icons/ArrowIcon";
-
-
 
 interface Child {
   name: string;
@@ -28,10 +26,9 @@ const EditChildren: React.FC = () => {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showSaveModal, setShowSaveModal] = useState(false);
   const [deleteIndex, setDeleteIndex] = useState<number | null>(null);
-  
+
   const [errors, setErrors] = useState<string[]>([]);
   const [hasTriedSave, setHasTriedSave] = useState(false);
-
 
   const handleVoltar = () => {
     if (step === 2) {
@@ -42,11 +39,7 @@ const EditChildren: React.FC = () => {
   };
 
   // Atualiza o nome ou data de um filho específico
-  const handleChange = (
-    index: number,
-    field: keyof Child,
-    value: string
-  ) => {
+  const handleChange = (index: number, field: keyof Child, value: string) => {
     const updated = [...children];
     updated[index][field] = value;
     setChildren(updated);
@@ -87,24 +80,23 @@ const EditChildren: React.FC = () => {
     const hasError = newErrors.some((error) => error !== "");
     if (hasError) return;
 
-    console.log(children)
-    setShowSaveModal;
-};
+    console.log(children);
+    setShowSaveModal(true);
+  };
 
   return (
-    
     <div className="editChildren-container">
       <div className="background-elements">
-        <FatCircleIcon className="fatCircleIcon"/>
-        <DownCoraLogoIcon className="coraLogoIcon"/>
-        <RedHeartIcon className="redHeartIcon"/>
+        <FatCircleIcon className="fatCircleIcon" />
+        <DownCoraLogoIcon className="coraLogoIcon" />
+        <RedHeartIcon className="redHeartIcon" />
         <img src={Cora} alt="Cora" className="coraImg" />
       </div>
 
       <div className="top-bar">
         <button onClick={handleVoltar} className="back-button">
           <div className="Arrow-icon">
-            <ArrowIcon color="#ED67A3"/>
+            <ArrowIcon color="#ED67A3" />
           </div>
           Voltar
         </button>
@@ -123,42 +115,50 @@ const EditChildren: React.FC = () => {
               id={`name-${index}`}
               type="text"
               value={child.name}
-              onChange={(e) =>
-                handleChange(index, "name", e.target.value)
-              }
+              onChange={(e) => handleChange(index, "name", e.target.value)}
               placeholder="Insira um nome"
             />
-            {errors[index] && <p className="error-message">{errors[index]}</p>}
+            {errors[index] ? (
+              <p className="error-message">{errors[index]}</p>
+            ) : (
+              <p className="error-message" style={{ visibility: "hidden" }}>
+                placeholder
+              </p>
+            )}
           </div>
 
           <div className="form-group">
-            <label htmlFor={`birthday-${index}`}>
-              Data de Nascimento
-            </label>
+            <label htmlFor={`birthday-${index}`}>Data de Nascimento</label>
             <input
               id={`birthday-${index}`}
               type="date"
               value={child.birthday}
-              onChange={(e) =>
-                handleChange(index, "birthday", e.target.value)
-              }
+              onChange={(e) => handleChange(index, "birthday", e.target.value)}
             />
           </div>
         </div>
-        
       ))}
 
       <div className="buttons">
         <button onClick={handleAddChild}>+</button>
-        <button onClick={() => {
-          handleSave();}}
-          >Salvar</button>
+        <button
+          onClick={() => {
+            handleSave();
+          }}
+        >
+          Salvar
+        </button>
 
         <ConfirmDeleteModal
           isOpen={showDeleteModal}
           onConfirm={confirmDelete}
           onCancel={cancelDelete}
-          childName={deleteIndex !== null ? children[deleteIndex].name || "este filho" : "este filho"}
+          childName={
+            deleteIndex !== null
+              ? children[deleteIndex].name || "este filho"
+              : "este filho"
+          }
+          className="confirm-delete"
         />
 
         <SaveSuccessModal
@@ -167,9 +167,6 @@ const EditChildren: React.FC = () => {
         />
       </div>
     </div>
-
-    
-      
   );
 };
 

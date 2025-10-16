@@ -22,7 +22,7 @@ const SaveSuccessModal: React.FC<SaveSuccessModalProps> = ({
         </button>
       </div>
     </div>,
-    document.body // <-- isola o modal fora da hierarquia principal
+    document.body
   );
 };
 

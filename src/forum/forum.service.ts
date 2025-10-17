@@ -1,0 +1,90 @@
+import { Injectable } from '@nestjs/common';
+import { PrismaService } from 'src/prisma/prisma.service';
+import { GetForumPostsDto } from './dtos/forum.dto';
+import { Question } from '@prisma/client';
+
+export interface ForumPostsResponse {
+  data: Question[];
+  nextCursor: string | null;
+}
+
+@Injectable()
+export class ForumService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async getForumPosts(
+    query: GetForumPostsDto,
+    userId?: string,
+  ): Promise<ForumPostsResponse> {
+    const {
+      search,
+      filter = 'all',
+      keywords,
+      orderBy = 'date',
+      cursor,
+      take = 10,
+    } = query;
+
+    // Construindo filtro de forma tipada
+    const andConditions: Record<string, unknown>[] = [];
+
+    // Busca por título ou texto
+    if (search) {
+      andConditions.push({
+        OR: [
+          { title: { contains: search, mode: 'insensitive' } },
+          { text: { contains: search, mode: 'insensitive' } },
+        ],
+      });
+    }
+
+    // Filtro "minhas publicações"
+    if (filter === 'mine' && userId) {
+      andConditions.push({ user_id: userId });
+    }
+
+    // Filtro por keywords
+    if (keywords && keywords.length > 0) {
+      andConditions.push({
+        OR: keywords.map((keyword) => ({ keywords: { has: keyword } })),
+      });
+    }
+
+    const where = andConditions.length > 0 ? { AND: andConditions } : {};
+
+    // Ordenação
+    const order =
+      orderBy === 'title'
+        ? { title: 'asc' as const }
+        : { creation_date: 'desc' as const };
+
+    // Paginação por cursor
+    const posts = await this.prisma.question.findMany({
+      where,
+      orderBy: order,
+      take: take + 1,
+      skip: cursor ? 1 : 0,
+      ...(cursor && { cursor: { question_id: cursor } }),
+      include: {
+        user: {
+          select: {
+            user_id: true,
+            name: true,
+            profile_picture: true,
+          },
+        },
+        _count: {
+          select: { replies: true },
+        },
+      },
+    });
+
+    const hasNextPage = posts.length > take;
+    const nextCursor = hasNextPage ? posts[take].question_id : null;
+
+    return {
+      data: posts.slice(0, take),
+      nextCursor,
+    };
+  }
+}

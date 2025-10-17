@@ -5,6 +5,8 @@ import {
   IsString,
   IsInt,
   Min,
+  IsNotEmpty,
+  IsBoolean,
 } from 'class-validator';
 import { Transform, Type } from 'class-transformer';
 
@@ -41,4 +43,14 @@ export class GetForumPostsDto {
   @IsInt()
   @Min(1)
   take?: number;
+}
+
+export class CreateReplyDto {
+  @IsString()
+  @IsNotEmpty()
+  text: string;
+
+  @IsBoolean()
+  @IsOptional()
+  is_anonymous?: boolean;
 }

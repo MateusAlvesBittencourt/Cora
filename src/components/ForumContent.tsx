@@ -11,54 +11,71 @@ import ClaraImg from "../assets/Clara.png";
 import CoraImg from "../assets/Cora.png";
 import RafaImg from "../assets/Rafa.png";
 import VitorImg from "../assets/Vitor.png";
+import forumService from "../services/forumService";
+import type { Question } from "../types/forum";
 
-interface ForumPost {
+type ForumPost = {
   id: string;
   author: string;
   question: string;
   timestamp: string;
   isAnonymous?: boolean;
-}
-
-const allMockPosts: ForumPost[] = Array.from({ length: 30 }, (_, i) => ({
-  id: `${i + 1}`,
-  author: i % 4 === 0 ? "Anônimo" : "João Vitor",
-  question: `Pergunta de exemplo número ${i + 1}: Qual é a idade certa para começar a falar sobre educação sexual?`,
-  timestamp: `${i + 2} horas atrás`,
-  isAnonymous: i % 4 === 0,
-}));
-
-const POSTS_PER_PAGE = 8;
-
-const fetchPostsFromApi = async (
-  cursor: string | null = null,
-  searchTerm: string = ""
-): Promise<{ posts: ForumPost[]; nextCursor: string | null; hasMore: boolean }> => {
-  await new Promise(resolve => setTimeout(resolve, 1000));
-
-  if (Math.random() > 0.90) {
-    throw new Error("Falha simulada na API");
-  }
-
-  const filteredData = allMockPosts.filter(post => 
-    post.question.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    post.author.toLowerCase().includes(searchTerm.toLowerCase())
-  );
-
-  const startIndex = cursor ? filteredData.findIndex(p => p.id === cursor) + 1 : 0;
-  
-  if (startIndex === -1 || (startIndex === 0 && cursor !== null)) {
-      return { posts: [], nextCursor: null, hasMore: false };
-  }
-
-  const paginatedPosts = filteredData.slice(startIndex, startIndex + POSTS_PER_PAGE);
-  const lastPost = paginatedPosts[paginatedPosts.length - 1];
-  const nextCursor = lastPost ? lastPost.id : null;
-  const hasMore = startIndex + POSTS_PER_PAGE < filteredData.length;
-  
-  return { posts: paginatedPosts, nextCursor, hasMore };
+  replies?: number;
+  avatarUrl?: string | null;
 };
 
+const POSTS_PER_PAGE = 10;
+
+const mapQuestionToForumPost = (q: Question): ForumPost => {
+  const author = q.is_anonymous ? 'Anônimo' : q.user?.name || 'Usuário';
+  const questionText = q.title && q.title.trim().length > 0 ? q.title : q.text;
+  const timestamp = formatRelativeTime(q.creation_date);
+  return {
+    id: q.question_id,
+    author,
+    question: questionText,
+    timestamp,
+    isAnonymous: q.is_anonymous,
+    replies: q._count?.replies ?? 0,
+    avatarUrl: q.user?.profile_picture ?? null,
+  };
+};
+
+const formatRelativeTime = (isoDate?: string) => {
+  if (!isoDate) return '';
+  const rtf = new Intl.RelativeTimeFormat('pt-BR', { numeric: 'auto' });
+  const date = new Date(isoDate);
+  const now = new Date();
+  const seconds = Math.round((date.getTime() - now.getTime()) / 1000);
+
+  const divisions: [number, Intl.RelativeTimeFormatUnit][] = [
+    [60, 'second'],
+    [60, 'minute'],
+    [24, 'hour'],
+    [7, 'day'],
+    [4.34524, 'week'],
+    [12, 'month'],
+    [Number.POSITIVE_INFINITY, 'year'],
+  ];
+
+  let duration = seconds;
+  for (let i = 0; i < divisions.length; i++) {
+    const [limit, unit] = divisions[i];
+    if (Math.abs(duration) < limit) {
+      const value = Math.round(duration);
+      return rtf.format(value, unit as Intl.RelativeTimeFormatUnit);
+    }
+    duration = Math.round(duration / limit);
+  }
+
+  return '';
+};
+
+const truncateName = (fullName: string, maxChars = 30) => {
+  if (!fullName) return fullName;
+  if (fullName.length <= maxChars) return fullName;
+  return fullName.slice(0, maxChars - 1) + '…';
+};
 
 const ForumContent: React.FC = () => {
   const [posts, setPosts] = useState<ForumPost[]>([]);
@@ -69,15 +86,31 @@ const ForumContent: React.FC = () => {
   const [loadingMore, setLoadingMore] = useState(false);
   const [cursor, setCursor] = useState<string | null>(null);
   const [hasMore, setHasMore] = useState(true);
+  const [isSmallScreen, setIsSmallScreen] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return window.innerWidth <= 840;
+  });
+  const [isExtraSmall, setIsExtraSmall] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return window.innerWidth <= 400;
+  });
 
   const loadMorePosts = useCallback(async () => {
     if (loadingMore || !hasMore) return;
     setLoadingMore(true);
     try {
-      const response = await fetchPostsFromApi(cursor, searchTerm);
-      setPosts(prevPosts => [...prevPosts, ...response.posts]);
+      const apiFilter = selectedCategory === 'Suas perguntas' ? 'mine' : selectedCategory === 'Recentes' ? 'recent' : 'all';
+      const response = await forumService.getPosts({
+        search: searchTerm || undefined,
+        filter: apiFilter as 'all' | 'recent' | 'mine',
+        cursor: cursor || undefined,
+        take: POSTS_PER_PAGE,
+      });
+
+      const newPosts = response.data.map(mapQuestionToForumPost);
+      setPosts(prevPosts => [...prevPosts, ...newPosts]);
       setCursor(response.nextCursor);
-      setHasMore(response.hasMore);
+      setHasMore(Boolean(response.nextCursor));
     } catch (err) {
       setError(true);
     } finally {
@@ -103,27 +136,65 @@ const ForumContent: React.FC = () => {
     setLoading(true);
     setError(false);
     setPosts([]);
+    (async () => {
+      try {
+        const apiFilter = selectedCategory === 'Suas perguntas' ? 'mine' : selectedCategory === 'Recentes' ? 'recent' : 'all';
+        const response = await forumService.getPosts({
+          search: searchTerm || undefined,
+          filter: apiFilter as 'all' | 'recent' | 'mine',
+          cursor: null,
+          take: POSTS_PER_PAGE,
+        });
 
-    fetchPostsFromApi(null, searchTerm)
-      .then(response => {
-        setPosts(response.posts);
+        const mapped = response.data.map(mapQuestionToForumPost);
+        setPosts(mapped);
         setCursor(response.nextCursor);
-        setHasMore(response.hasMore);
-      })
-      .catch(() => {
+        setHasMore(Boolean(response.nextCursor));
+      } catch (err) {
         setError(true);
-      })
-      .finally(() => {
+      } finally {
         setLoading(false);
-      });
+      }
+    })();
   }, [searchTerm, selectedCategory]);
 
   useEffect(() => {
     handleInitialLoad();
   }, [handleInitialLoad]);
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onResize = () => {
+      const w = window.innerWidth;
+      setIsSmallScreen(w <= 840);
+      setIsExtraSmall(w <= 400);
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
   const handlePublishPost = () => console.log("Abrir modal de nova publicação");
   const handlePostClick = (postId: string) => console.log("Navegar para pergunta:", postId);
+
+  const AvatarImage: React.FC<{ src?: string | null; alt: string }> = ({ src, alt }) => {
+    const [loaded, setLoaded] = useState(false);
+    const [failed, setFailed] = useState(false);
+
+    if (!src || failed) {
+      return <>{"👤"}</>;
+    }
+
+    return (
+      <img
+        className={`${styles.avatarImg} ${loaded ? styles.loaded : ''}`}
+        src={src}
+        alt={alt}
+        loading="lazy"
+        onLoad={() => setLoaded(true)}
+        onError={() => setFailed(true)}
+      />
+    );
+  };
 
   return (
     <>
@@ -238,16 +309,26 @@ const ForumContent: React.FC = () => {
             {posts.map((post) => (
               <div key={post.id} className={styles.postWrapper}>
                   <div className={styles.authorAvatar}>
-                      {post.isAnonymous ? "🎭" : "👤"}
+                      {post.isAnonymous ? (
+                        "👤"
+                      ) : post.avatarUrl ? (
+                        <AvatarImage src={post.avatarUrl} alt={`${post.author} avatar`} />
+                      ) : (
+                        "👤"
+                      )}
                   </div>
                   <div 
                       className={`${styles.forumPost} ${styles.clickablePost}`} 
                       onClick={() => handlePostClick(post.id)}
                   >
                       <div className={styles.postHeader}>
-                          <span className={styles.authorName}>
-                              {post.isAnonymous ? "Anônimo" : post.author}
-                          </span>
+              <span
+                className={styles.authorName}
+                title={post.isAnonymous ? 'Anônimo' : post.author}
+                aria-label={post.isAnonymous ? 'Anônimo' : post.author}
+              >
+                     {post.isAnonymous ? "Anônimo" : (isSmallScreen ? truncateName(post.author, isExtraSmall ? 15 : 30) : post.author)}
+              </span>
                           <span className={styles.postTimestamp}>{post.timestamp}</span>
                       </div>
                       <div className={styles.postContent}>

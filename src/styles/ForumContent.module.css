@@ -141,6 +141,29 @@
   align-self: center;
 }
 
+.authorAvatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+
+.avatarImg {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  filter: blur(6px);
+  transition: filter 260ms ease-out, opacity 260ms ease-out;
+  opacity: 0.9;
+}
+
+.avatarImg.loaded {
+  filter: blur(0);
+  opacity: 1;
+}
+
 .forumPost {
   background: #E6E6E6;
   border-radius: 2rem;
@@ -177,6 +200,7 @@
   text-overflow: ellipsis;
   flex: 1;
   margin-right: 1rem;
+  min-width: 0;
 }
 
 .postTimestamp {

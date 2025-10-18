@@ -15,7 +15,7 @@ export const AdminNavbar: React.FC = () => {
   const routeColors: Record<string, string> = {
     "/admin/specialist-registration": "#ED67A3",
     "/admin/contents": "#7ABBD7",
-    "admin/forum": "#DF3841",
+    "/admin/forum": "#DF3841",
     "/admin/specialists": "#61BC55",
   };
 

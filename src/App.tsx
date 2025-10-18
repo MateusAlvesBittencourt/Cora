@@ -17,7 +17,7 @@ import AdminContents from "./pages/AdminContents";
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/auth/ProtectedRoute';
 import AdminRoute from './components/auth/AdminRoute';
-
+import Forum from "./pages/Forum";
 
 const Layout = () => {
   return (
@@ -70,11 +70,7 @@ function App() {
               <Route path="/contents" element={<Contents />} />
               <Route
                 path="/forum"
-                element={
-                  <div style={{ padding: "2rem", textAlign: "center" }}>
-                    Página do Fórum
-                  </div>
-                }
+                element={<Forum />}
               />
               <Route
                 path="/specialists"
@@ -102,11 +98,7 @@ function App() {
               />
               <Route
                 path="/admin/forum"
-                element={
-                  <div style={{ padding: "2rem", textAlign: "center" }}>
-                    Página do Fórum
-                  </div>
-                }
+                element={<Forum />}
               />
               <Route
                 path="/admin/contents"  element={<AdminContents />} />

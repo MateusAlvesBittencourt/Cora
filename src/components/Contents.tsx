@@ -171,7 +171,12 @@ const Contents: React.FC = () => {
         <div className="categories-wrapper">
           <Categories
             selectedCategory={selectedCategory}
-            onCategoryChange={setSelectedCategory}
+            onCategoryChange={(category) => {
+              if (category === "Para você" || category === "Recentes" || category === "Populares") {
+                setSelectedCategory(category);
+              }
+            }}
+            type="content"
           />
         </div>
 
@@ -181,6 +186,11 @@ const Contents: React.FC = () => {
           <EmptyState
             icon="📚"
             title="Nenhum módulo disponível no momento"
+            description={
+              searchTerm.trim()
+                ? "Não encontramos módulos com esse termo de busca."
+                : "Não há módulos disponíveis no momento para os filtros selecionados."
+            }
             suggestions={
               searchTerm.trim()
                 ? [

@@ -111,38 +111,34 @@ export class UserService {
       );
     }
 
-    try {
-      const user = await this.prisma.user.findUnique({
-        where: { user_id: id },
-        include: {
-          children: {
-            select: {
-              child_id: true,
-              name: true,
-              age_group: true,
-              birth_date: true,
-              parent_id: true,
-            },
+    const user = await this.prisma.user.findUnique({
+      where: { user_id: id },
+      include: {
+        children: {
+          select: {
+            child_id: true,
+            name: true,
+            age_group: true,
+            birth_date: true,
+            parent_id: true,
           },
-          profile: true,
         },
-      });
+        profile: true,
+      },
+    });
 
-      if (!user) {
-        throw new NotFoundException('User not found');
-      }
-
-      const { password, profile, ...rest } = user;
-
-      const response: UserResponseDto = {
-        ...rest,
-        children: rest.children ?? [],
-        specialist_profile: profile ?? null,
-      };
-
-      return response;
-    } catch (err) {
-      throw err;
+    if (!user) {
+      throw new NotFoundException('User not found');
     }
+
+    const { password, profile, ...rest } = user;
+
+    const response: UserResponseDto = {
+      ...rest,
+      children: rest.children ?? [],
+      specialist_profile: profile ?? null,
+    };
+
+    return response;
   }
 }

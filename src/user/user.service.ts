@@ -97,4 +97,52 @@ export class UserService {
 
     return result;
   }
+
+  async getUserById(id: string, requesterId: string): Promise<UserResponseDto> {
+    if (!id) {
+      throw new BadRequestException('User id is required.');
+    }
+
+    if (id !== requesterId) {
+      throw new BadRequestException('You are not allowed to access this resource.');
+    }
+
+    try {
+      const user = await this.prisma.user.findUnique({
+        where: { user_id: id },
+        include: {
+          children: {
+            select: {
+              name: true,
+              birth_date: true,
+            },
+          },
+          profile: true,
+        },
+      });
+
+      if (!user) {
+        throw new Error('User not found');
+      }
+
+      const { password, ...rest } = user as any;
+
+      const response: UserResponseDto = {
+        user_id: rest.user_id,
+        name: rest.name,
+        email: rest.email,
+        user_type: rest.user_type,
+        profile_picture: rest.profile_picture,
+        children: rest.children ?? [],
+        specialist_profile: rest.profile ?? null,
+      };
+
+      return response;
+    } catch (err) {
+      if ((err as Error).message === 'User not found') {
+        throw new Error('User not found');
+      }
+      throw err;
+    }
+  }
 }

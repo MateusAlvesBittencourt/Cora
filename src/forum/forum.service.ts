@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateReplyDto, GetForumPostsDto } from './dtos/forum.dto';
 import { Question } from '@prisma/client';
@@ -96,7 +96,10 @@ export class ForumService {
     });
 
     if (!questionExists) {
-      throw new Error('A pergunta informada não existe.');
+      throw new HttpException(
+        'A pergunta informada não existe.',
+        HttpStatus.NOT_FOUND,
+      );
     }
 
     const reply = await this.prisma.reply.create({
@@ -116,6 +119,18 @@ export class ForumService {
         },
       },
     });
+
+    if (data.is_anonymous) {
+      const anonymousReply = {
+        ...reply,
+        user: {
+          user_id: null,
+          name: 'Anônimo',
+          profile_picture: null,
+        },
+      };
+      return anonymousReply;
+    }
 
     return reply;
   }

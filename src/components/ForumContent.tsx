@@ -7,6 +7,7 @@ import CircleIcon from "../icons/CircleIcon";
 import FatCircleIcon from "../icons/FatCircleIcon";
 import RedHeartIcon from "../icons/RedHeartIcon";
 import CircleGreenHeartIcon from "../icons/CircleGreenHeartIcon";
+import CircleHeartIcon from "../icons/CircleHeartIcon";
 import ClaraImg from "../assets/Clara.png";
 import CoraImg from "../assets/Cora.png";
 import RafaImg from "../assets/Rafa.png";
@@ -258,7 +259,10 @@ const ForumContent: React.FC = () => {
               <button className={styles.publishBtn} onClick={handlePublishPost}>Fazer publicação</button>
             </div>
             <div className={styles.searchContainer}>
+              <div className={styles.searchBarWrap}>
                 <SearchBar onSearch={setSearchTerm} />
+                <CircleHeartIcon className={styles.searchIcon} />
+              </div>
             </div>
           <div className={styles.categoriesWrapper}>
               <Categories

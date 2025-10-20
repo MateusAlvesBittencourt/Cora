@@ -2,7 +2,7 @@
   --cora-bg: #ed67a3;
   --card-bg: #ffffff;
   --text-gray: #777777;
-  --input-bg: rgba(217, 217, 217, 0.35);
+  --input-bg: rgba(217, 217, 217, 0.15);
   --card-radius: 30px;
   --input-radius: 17px;
   --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
@@ -92,7 +92,7 @@
 }
 
 .cora-title {
-  width: 160px !important;
+  width: 160px;
   height: auto;
   max-width: none;
 }
@@ -121,14 +121,12 @@
 .avatar-wrapper {
   display: flex;
   justify-content: center;
-  margin-top: 1.25rem;
-  margin-bottom: 0.5rem;
 }
 
 .avatar-circle {
-  width: 98px !important;
-  height: 98px !important;
-  background: #d9d9d9 !important;
+  width: 8rem;
+  height: 8rem;
+  background: #d9d9d9;
 }
 
 .fields-fixed {
@@ -151,7 +149,7 @@
 .field-label {
   font-family: "ABeeZee", "Alexandria", sans-serif;
   font-weight: 400;
-  font-size: 12.8px;
+  font-size: 20px;
   line-height: 1.2;
   color: var(--text-gray);
   user-select: none;
@@ -178,10 +176,10 @@
   border: none;
   background: transparent;
   outline: none;
-  color: var(--text-gray);
+  color: black;
   font-family: "Alexandria", sans-serif;
-  font-weight: 400;
-  font-size: 12.8px;
+  font-weight: 300;
+  font-size: 15px;
   line-height: 1.22;
 }
 
@@ -194,9 +192,9 @@
 .action-buttons {
   display: flex;
   flex-direction: row;
-  gap: 2rem;
+  gap: 3rem;
   justify-content: center;
-  margin-top: 2rem;
+  margin-top: 3rem;
 }
 
 .action-button-group {
@@ -207,17 +205,20 @@
 }
 
 .action-button {
-  background: #fff !important;
-  width: 56px !important;
-  height: 56px !important;
-  border-radius: 8px !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+  background: #fff;
+  width: 5rem;
+  height: 5rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
 .action-button-label {
-  color: #666 !important;
-  text-align: center !important;
-  line-height: 1.2 !important;
+  color: #666;
+  font-family: "ABeeZee", "Alexandria", sans-serif;
+  font-weight: 400;
+  font-size: 22px;
+  text-align: center;
+  line-height: 1.2;
 }
 
 @media (max-width: 1024px) {
@@ -234,7 +235,6 @@
 
   .profile-content {
     order: 1;
-    width: 100%;
   }
 
   .blue-ring {
@@ -281,11 +281,6 @@
   .action-buttons {
     gap: 1.5rem;
   }
-
-  .avatar-circle {
-    width: 80px !important;
-    height: 80px !important;
-  }
 }
 
 @media (max-width: 480px) {
@@ -315,10 +310,5 @@
   .action-buttons {
     gap: 1rem;
     flex-wrap: wrap;
-  }
-
-  .avatar-circle {
-    width: 70px !important;
-    height: 70px !important;
   }
 }

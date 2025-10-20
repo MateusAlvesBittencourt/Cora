@@ -10,9 +10,9 @@ import HeartIcon from "../icons/RedHeartIcon";
 import "../styles/Account.css";
 
 export default function EditAccount(): React.ReactElement {
-  const [name, setName] = useState<string>("Fulano");
-  const [phone, setPhone] = useState<string>("(DDD) + Número");
-  const [email, setEmail] = useState<string>("Email");
+  const [name, setName] = useState<string>("");
+  const [phone, setPhone] = useState<string>("");
+  const [email, setEmail] = useState<string>("");
 
   return (
     <div className="profile-screen">
@@ -35,12 +35,15 @@ export default function EditAccount(): React.ReactElement {
 
           <div className="profile-content">
             <div className="avatar-wrapper">
-              <Avatar className="avatar-circle" />
+              <Avatar
+                className="avatar-circle"
+                sx={{ width: 128, height: 128 }}
+              />
             </div>
 
             <div className="fields-fixed">
               <div className="form-field">
-                <label className="field-label">Nome*</label>
+                <label className="field-label">Nome</label>
                 <div className="input-shell">
                   <input
                     type="text"
@@ -52,7 +55,7 @@ export default function EditAccount(): React.ReactElement {
               </div>
 
               <div className="form-field">
-                <label className="field-label">Telefone*</label>
+                <label className="field-label">Telefone</label>
                 <div className="input-shell">
                   <input
                     type="text"
@@ -64,7 +67,7 @@ export default function EditAccount(): React.ReactElement {
               </div>
 
               <div className="form-field">
-                <label className="field-label">Email*</label>
+                <label className="field-label">Email</label>
                 <div className="input-shell">
                   <input
                     type="email"
@@ -81,7 +84,11 @@ export default function EditAccount(): React.ReactElement {
                 <IconButton className="action-button">
                   <EditIcon />
                 </IconButton>
-                <Typography variant="caption" className="action-button-label">
+                <Typography
+                  variant="caption"
+                  className="action-button-label"
+                  sx={{ fontSize: "1.2rem" }}
+                >
                   Editar
                   <br />
                   Informações
@@ -92,7 +99,11 @@ export default function EditAccount(): React.ReactElement {
                 <IconButton className="action-button">
                   <PersonIcon />
                 </IconButton>
-                <Typography variant="caption" className="action-button-label">
+                <Typography
+                  variant="caption"
+                  className="action-button-label"
+                  sx={{ fontSize: "1.2rem" }}
+                >
                   Editar
                   <br />
                   Filhos
@@ -103,7 +114,11 @@ export default function EditAccount(): React.ReactElement {
                 <IconButton className="action-button">
                   <DeleteIcon />
                 </IconButton>
-                <Typography variant="caption" className="action-button-label">
+                <Typography
+                  variant="caption"
+                  className="action-button-label"
+                  sx={{ fontSize: "1.2rem" }}
+                >
                   Excluir
                   <br />
                   Conta
@@ -114,7 +129,11 @@ export default function EditAccount(): React.ReactElement {
                 <IconButton className="action-button">
                   <LogoutIcon />
                 </IconButton>
-                <Typography variant="caption" className="action-button-label">
+                <Typography
+                  variant="caption"
+                  className="action-button-label"
+                  sx={{ fontSize: "1.2rem" }}
+                >
                   Sair
                 </Typography>
               </div>

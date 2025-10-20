@@ -1,7 +1,9 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
+  NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import {
@@ -104,7 +106,9 @@ export class UserService {
     }
 
     if (id !== requesterId) {
-      throw new BadRequestException('You are not allowed to access this resource.');
+      throw new ForbiddenException(
+        'You are not allowed to access this resource.',
+      );
     }
 
     try {
@@ -113,8 +117,11 @@ export class UserService {
         include: {
           children: {
             select: {
+              child_id: true,
               name: true,
+              age_group: true,
               birth_date: true,
+              parent_id: true,
             },
           },
           profile: true,
@@ -122,26 +129,19 @@ export class UserService {
       });
 
       if (!user) {
-        throw new Error('User not found');
+        throw new NotFoundException('User not found');
       }
 
-      const { password, ...rest } = user as any;
+      const { password, profile, ...rest } = user;
 
       const response: UserResponseDto = {
-        user_id: rest.user_id,
-        name: rest.name,
-        email: rest.email,
-        user_type: rest.user_type,
-        profile_picture: rest.profile_picture,
+        ...rest,
         children: rest.children ?? [],
-        specialist_profile: rest.profile ?? null,
+        specialist_profile: profile ?? null,
       };
 
       return response;
     } catch (err) {
-      if ((err as Error).message === 'User not found') {
-        throw new Error('User not found');
-      }
       throw err;
     }
   }

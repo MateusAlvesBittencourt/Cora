@@ -48,6 +48,8 @@ describe('UserService.findById', () => {
 
   it('throws when user not found', async () => {
     prisma.user.findUnique.mockResolvedValue(null);
-    await expect(service.getUserById('not-exist', 'not-exist')).rejects.toThrow();
+    await expect(
+      service.getUserById('not-exist', 'not-exist'),
+    ).rejects.toThrow();
   });
 });

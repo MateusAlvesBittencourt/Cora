@@ -1,4 +1,12 @@
-import { Body, Controller, Get, Post, UseGuards, Param, Req } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Post,
+  UseGuards,
+  Param,
+  Req,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { UserService } from './user.service';
 import { CreateUserDto, UserResponseDto } from './dtos/user.dto';
@@ -28,5 +36,4 @@ export class UserController {
   ): Promise<UserResponseDto> {
     return await this.userService.getUserById(id, req.payload.userId);
   }
-
 }

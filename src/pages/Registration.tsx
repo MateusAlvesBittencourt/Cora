@@ -7,6 +7,7 @@ import CircleGreenHeartIcon from "../icons/CircleGreenHeartIcon";
 import ArrowIcon from "../icons/ArrowIcon";
 import "../styles/Registration.css";
 import CoraGroupImage from "../assets/CoraGroup.png";
+import AvatarSelectorModal from "../components/AvatarSelectorModal";
 
 const Registration: React.FC = () => {
   const navigate = useNavigate();
@@ -299,20 +300,22 @@ const Registration: React.FC = () => {
           width={350}
           height={350}
         />
-      </div>
 
-      {step === 1 ? (
-        <div className="registration-content">
-          <div className="illustration-section">
-            <img
+        <img
               src={CoraGroupImage}
               alt="Grupo Cora"
               className="cora-group-image"
             />
-          </div>
+      </div>
+
+      {step === 1 ? (
+        <div className="registration-content">
+          
 
           <div className="form-section">
             <h1 className="registration-title">Faça seu cadastro!</h1>
+            
+            <div className="AvatarSelectorModal"><AvatarSelectorModal/></div>
 
             <form
               onSubmit={(e) => {

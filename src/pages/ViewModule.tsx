@@ -13,6 +13,8 @@ import CircleGreenHeartIcon from "../icons/CircleGreenHeartIcon";
 import ArrowIcon from "../icons/ArrowIcon";
 import CircleHeartIcon from "../icons/CircleHeartIcon";
 
+import authService from "../services/authService";
+
 export default function ViewModule() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -78,7 +80,12 @@ export default function ViewModule() {
     if (step === 2) {
       setStep(1);
     } else {
-      navigate("/contents");
+      const userType = authService.getCurrentUserType();
+      if (userType === "admin") {
+        navigate("/admin/contents");
+      } else {
+        navigate("/contents");
+      }
     }
   };
 

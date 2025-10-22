@@ -8,6 +8,7 @@ import FatCircleIcon from "../icons/FatCircleIcon";
 import CircleIcon from "../icons/CircleIcon";
 import RedHeartIcon from "../icons/RedHeartIcon";
 import CircleGreenHeartIcon from "../icons/CircleGreenHeartIcon";
+import SpecialistService from "../services/SpecialistService";
 
 const SpecialistRegistration: React.FC = () => {
   const navigate = useNavigate();
@@ -26,6 +27,7 @@ const SpecialistRegistration: React.FC = () => {
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const profilePictureName = formData.foto?.name ?? "";
 
   /** ---------- Funções auxiliares ---------- */
   function resetForm() {
@@ -118,18 +120,43 @@ const SpecialistRegistration: React.FC = () => {
     return v;
   }
 
-  function handleSubmit(e?: React.FormEvent) {
+  async function handleSubmit(e?: React.FormEvent) {
     if (e) e.preventDefault();
-    const v = validate();
-    if (Object.keys(v).length) {
-      setErrors(v);
+
+    const validationErrors = validate();
+
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
       return;
     }
 
-    setErrors({});
-    setSuccess(true);
-    resetForm();
-    setTimeout(() => navigate("/contents"), 1500);
+    try {
+      const payload = {
+        name: formData.nome,
+        email: formData.email,
+        password: formData.senha,
+        user_type: "specialist" as const,
+        profile_picture: profilePictureName,
+        specialist_profile: {
+          specialty: formData.especialidade,
+          description: formData.biografia,
+          council_number: formData.numeroConselho,
+        },
+      };
+
+      await SpecialistService.createSpecialist(payload);
+      resetForm();
+      setSuccess(true);
+    } catch (error: unknown) {
+      console.error("Erro ao cadastrar especialista:", error);
+
+      setErrors({
+        geral:
+          error instanceof Error
+            ? error.message
+            : "Falha ao cadastrar especialista",
+      });
+    }
   }
 
   const isFormValid = () => Object.keys(validate()).length === 0;
@@ -219,7 +246,7 @@ const SpecialistRegistration: React.FC = () => {
                 <input
                   name={f.name}
                   type={f.type}
-                  value={(formData as any)[f.name]}
+                  value={(formData as never)[f.name]}
                   onChange={handleChange}
                   className={errors[f.name] ? styles.errorInput : ""}
                   placeholder={f.placeholder}

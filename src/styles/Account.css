@@ -147,7 +147,7 @@
 }
 
 .field-label {
-  font-family: "ABeeZee", "Alexandria", sans-serif;
+  font-family: "Alexandria", sans-serif;
   font-weight: 400;
   font-size: 20px;
   line-height: 1.2;
@@ -214,9 +214,9 @@
 
 .action-button-label {
   color: #666;
-  font-family: "ABeeZee", "Alexandria", sans-serif;
+  font-family: "Alexandria", sans-serif;
   font-weight: 400;
-  font-size: 22px;
+  font-size: 15px;
   text-align: center;
   line-height: 1.2;
 }

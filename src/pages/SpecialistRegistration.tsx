@@ -1,13 +1,13 @@
+import { CameraAlt, Visibility, VisibilityOff } from "@mui/icons-material";
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import styles from "../styles/SpecialistRegistration.module.css";
-import { CameraAlt, Visibility, VisibilityOff } from "@mui/icons-material";
 
 import CoraGroupImage from "../assets/CoraGroup.png";
-import FatCircleIcon from "../icons/FatCircleIcon";
-import CircleIcon from "../icons/CircleIcon";
-import RedHeartIcon from "../icons/RedHeartIcon";
 import CircleGreenHeartIcon from "../icons/CircleGreenHeartIcon";
+import CircleIcon from "../icons/CircleIcon";
+import FatCircleIcon from "../icons/FatCircleIcon";
+import RedHeartIcon from "../icons/RedHeartIcon";
 import SpecialistService from "../services/SpecialistService";
 
 const SpecialistRegistration: React.FC = () => {
@@ -110,45 +110,44 @@ const SpecialistRegistration: React.FC = () => {
   }
 
   async function handleSubmit(e?: React.FormEvent) {
-  if (e) e.preventDefault();
+    if (e) e.preventDefault();
 
-  const validationErrors = validate();
-  
-  if (Object.keys(validationErrors).length > 0) {
-    setErrors(validationErrors);
-    return;
+    const validationErrors = validate();
+
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
+      return;
+    }
+
+    try {
+      const payload = {
+        name: formData.nome,
+        email: formData.email,
+        password: formData.senha,
+        user_type: "specialist" as const,
+        profile_picture: profilePictureName,
+        specialist_profile: {
+          specialty: formData.especialidade,
+          description: formData.biografia,
+          council_number: formData.numeroConselho,
+        },
+      };
+
+      await SpecialistService.createSpecialist(payload);
+      resetForm();
+      setSuccess(true);
+
+    } catch (error: unknown) {
+      console.error("Erro ao cadastrar especialista:", error);
+
+      setErrors({
+        geral:
+          error instanceof Error
+            ? error.message
+            : "Falha ao cadastrar especialista",
+      });
+    }
   }
-
-  try {
-    const payload = {
-      name: formData.nome,
-      email: formData.email,
-      password: formData.senha,
-      user_type: "specialist" as const,
-      profile_picture: profilePictureName,
-      specialist_profile: {
-        specialty: formData.especialidade,
-        description: formData.biografia,
-        council_number: formData.numeroConselho,
-      },
-    };
-
-    await SpecialistService.createSpecialist(payload);
-    resetForm();
-    setSuccess(true);
-
-    setTimeout(() => navigate("/contents"), 1500);
-  } catch (error: unknown) {
-    console.error("Erro ao cadastrar especialista:", error);
-
-    setErrors({
-      geral:
-        error instanceof Error
-          ? error.message
-          : "Falha ao cadastrar especialista",
-    });
-  }
-}
 
   const isFormValid = () => Object.keys(validate()).length === 0;
 

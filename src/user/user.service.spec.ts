@@ -5,15 +5,13 @@ import { HashService } from '../auth/hash.service';
 
 describe('UserService.findById', () => {
   let service: UserService;
-  let prisma: Partial<Record<string, jest.Mock>> & any;
+  const prisma = {
+    user: {
+      findUnique: jest.fn(),
+    },
+  };
 
   beforeEach(async () => {
-    prisma = {
-      user: {
-        findUnique: jest.fn(),
-      },
-    };
-
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         UserService,

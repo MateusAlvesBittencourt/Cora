@@ -35,5 +35,5 @@ export class CreateForumDto {
       creation_date: string; 
       keywords: string[];
       is_anonymous: boolean;
-      userId: string;
+      user_id: string;
     }

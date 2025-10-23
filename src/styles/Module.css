@@ -506,3 +506,48 @@ body {
 .mit-switch input:checked + .mit-slider:before {
   transform: translateX(20px);
 }
+
+/* Icon action buttons */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  border: 0;
+  border-radius: 12px;
+  padding: .55rem .8rem;
+  font-weight: 800;
+  font-size: .95rem;
+  color: white;
+  cursor: pointer;
+  transition: transform .12s ease, filter .12s ease;
+  box-shadow: 0 6px 18px rgba(0,0,0,.08);
+  backdrop-filter: blur(6px);
+}
+.icon-btn:hover { transform: translateY(-1px); filter: brightness(1.05); }
+.icon-btn:active { transform: translateY(0); }
+
+.icon-btn--template { background: #3b82f6; } /* azul */
+.icon-btn--block { background: #10b981; }    /* verde */
+.icon-btn--danger { background: #ef4444; }   /* vermelho */
+
+.icon-btn .label { letter-spacing: .02em; }
+@media (max-width:640px) { .icon-btn .label { display: none; } }
+
+/* Floating Add Block (optional, nicer CTA) */
+.add-block-cta {
+  display:flex; align-items:center; gap:.6rem;
+  background:#10b981; color:#fff; border:0; cursor:pointer;
+  padding:.8rem 1rem; border-radius:9999px; font-weight:900;
+  box-shadow:0 10px 22px rgba(16,185,129,.28);
+  transition:transform .12s ease, filter .12s ease;
+}
+.add-block-cta:hover { transform: translateY(-1px); filter:brightness(1.05); }
+.add-block-cta:active { transform: translateY(0); }
+@media (max-width:640px){ .add-block-cta span{ display:none; } }
+
+/* Small ghost remove */
+.icon-ghost {
+  background: transparent; border: 0; cursor: pointer;
+  padding: .35rem; border-radius: 10px;
+}
+.icon-ghost:hover { background: rgba(0,0,0,.06); }

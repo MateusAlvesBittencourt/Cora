@@ -19,11 +19,18 @@ import { useNavigate } from "react-router-dom";
 import { TemplateGallery } from "../components/Module/TemplateGallery";
 import ModuleImageText from "../components/Module/ModuleImageText";
 import ModuleService from "../services/moduleService";
+import ModuleTextHeading from "../components/Module/ModuleTextHeading";
 
 type ImageVariant = "left-image" | "right-image";
 
 type ContentItem =
   | { id_content: number; type: "TEXT"; text: string }
+    | {
+      id_content: number;
+      type: "TEXT_HEADING";
+      title: string;
+      body: string;
+    }
   | {
       id_content: number;
       type: "IMAGE_TEXT";
@@ -90,22 +97,27 @@ export default function Module() {
     if (age_group.length === 0)
       return alert("Selecione ao menos uma faixa etária.");
 
-    const normalizedContents: CreateContent[] = contents
-      .map(
-        (c): CreateContent =>
-          c.type === "TEXT"
-            ? {
-                type: "TEXT",
-                text: (c.text ?? "").trim(),
-              }
-            : {
-                type: "IMAGE_TEXT",
-                text: (c.text ?? "").trim(),
-                variant: c.variant,
-                imageUrl: MOCK_IMG(),
-              }
-      )
-      .filter((c) => c.text.length > 0);
+   const normalizedContents: CreateContent[] = contents
+  .map((c): CreateContent => {
+    if (c.type === "TEXT") {
+      return { type: "TEXT", text: (c.text ?? "").trim() };
+    }
+    if (c.type === "TEXT_HEADING") {
+      const t = (c.title ?? "").trim();
+      const b = (c.body ?? "").trim();
+      return { type: "TEXT", text: t ? `# ${t}\n\n${b}` : b };
+    }
+    // IMAGE_TEXT
+    return {
+      type: "IMAGE_TEXT",
+      text: (c.text ?? "").trim(),
+      variant: c.variant,
+      imageUrl: MOCK_IMG(),
+    };
+  })
+  .filter((c) =>
+    c.type === "TEXT" ? c.text.length > 0 : (c as any).text.length > 0
+  );
 
     if (normalizedContents.length === 0)
       return alert("Adicione ao menos um conteúdo.");
@@ -149,6 +161,17 @@ export default function Module() {
           { id_content: id, type: "TEXT", text: "Digite seu texto aqui..." },
         ]);
         break;
+      case "text-heading":
+  setContents((prev) => [
+    ...prev,
+    {
+      id_content: id,
+      type: "TEXT_HEADING",
+      title: "Digite seu título aqui",
+      body: "Digite seu texto aqui...",
+    },
+  ]);
+  break;
 
       case "text-heading":
         setContents((prev) => [
@@ -242,92 +265,95 @@ export default function Module() {
         <ModuleAge ageGroups={ageGroups} setAgeGroups={setAgeGroups} />
         <ModuleThumb thumbnail={thumbnail} setThumbnail={setThumbnail} />
 
-        {contents.map((content, index) => {
-          if (content.type === "TEXT") {
-            return (
-              <div
-                key={content.id_content}
-                style={{ position: "relative", marginBottom: 16 }}
-              >
-                <ModuleText
-                  text={content.text}
-                  setText={(newText) =>
-                    setContents((prev) => {
-                      const copy = [...prev];
-                      const cur = copy[index] as Extract<
-                        ContentItem,
-                        { type: "TEXT" }
-                      >;
-                      copy[index] = { ...cur, text: newText };
-                      return copy;
-                    })
-                  }
-                />
-                <button
-                  className="remove-btn"
-                  style={{ position: "absolute", top: 5, right: 5 }}
-                  onClick={() => handleRemoveContent(content.id_content)}
-                >
-                  ✕
-                </button>
-              </div>
-            );
+      {contents.map((content, index) => {
+  if (content.type === "TEXT") {
+    return (
+      <div key={content.id_content} style={{ position: "relative", marginBottom: 16 }}>
+        <ModuleText
+          text={content.text}
+          setText={(newText) =>
+            setContents((prev) => {
+              const copy = [...prev];
+              const cur = copy[index] as Extract<ContentItem, { type: "TEXT" }>;
+              copy[index] = { ...cur, text: newText };
+              return copy;
+            })
           }
+        />
+        <button className="remove-btn" style={{ position: "absolute", top: 5, right: 5 }}
+          onClick={() => handleRemoveContent(content.id_content)}>✕</button>
+      </div>
+    );
+  }
 
-          const c = content as Extract<ContentItem, { type: "IMAGE_TEXT" }>;
-          return (
-            <div
-              key={c.id_content}
-              style={{ position: "relative", marginBottom: 16 }}
-            >
-              <ModuleImageText
-                text={c.text}
-                image={c.image}
-                variant={c.variant}
-                setText={(newText) =>
-                  setContents((prev) => {
-                    const copy = [...prev];
-                    const cur = copy[index] as Extract<
-                      ContentItem,
-                      { type: "IMAGE_TEXT" }
-                    >;
-                    copy[index] = { ...cur, text: newText };
-                    return copy;
-                  })
-                }
-                setImage={(file) =>
-                  setContents((prev) => {
-                    const copy = [...prev];
-                    const cur = copy[index] as Extract<
-                      ContentItem,
-                      { type: "IMAGE_TEXT" }
-                    >;
-                    copy[index] = { ...cur, image: file };
-                    return copy;
-                  })
-                }
-                setVariant={(v) =>
-                  setContents((prev) => {
-                    const copy = [...prev];
-                    const cur = copy[index] as Extract<
-                      ContentItem,
-                      { type: "IMAGE_TEXT" }
-                    >;
-                    copy[index] = { ...cur, variant: v };
-                    return copy;
-                  })
-                }
-              />
-              <button
-                className="remove-btn"
-                style={{ position: "absolute", top: 5, right: 5 }}
-                onClick={() => handleRemoveContent(c.id_content)}
-              >
-                ✕
-              </button>
-            </div>
-          );
-        })}
+  if (content.type === "TEXT_HEADING") {
+    return (
+      <div key={content.id_content} style={{ position: "relative", marginBottom: 16 }}>
+        <ModuleTextHeading
+          title={content.title}
+          body={content.body}
+          setTitle={(v) =>
+            setContents((prev) => {
+              const copy = [...prev];
+              const cur = copy[index] as Extract<ContentItem, { type: "TEXT_HEADING" }>;
+              copy[index] = { ...cur, title: v };
+              return copy;
+            })
+          }
+          setBody={(v) =>
+            setContents((prev) => {
+              const copy = [...prev];
+              const cur = copy[index] as Extract<ContentItem, { type: "TEXT_HEADING" }>;
+              copy[index] = { ...cur, body: v };
+              return copy;
+            })
+          }
+        />
+        <button className="remove-btn" style={{ position: "absolute", top: 5, right: 5 }}
+          onClick={() => handleRemoveContent(content.id_content)}>✕</button>
+      </div>
+    );
+  }
+
+  // IMAGE_TEXT permanece igual…
+  const c = content as Extract<ContentItem, { type: "IMAGE_TEXT" }>;
+  return (
+    <div key={c.id_content} style={{ position: "relative", marginBottom: 16 }}>
+      <ModuleImageText
+        text={c.text}
+        image={c.image}
+        variant={c.variant}
+        setText={(newText) =>
+          setContents((prev) => {
+            const copy = [...prev];
+            const cur = copy[index] as Extract<ContentItem, { type: "IMAGE_TEXT" }>;
+            copy[index] = { ...cur, text: newText };
+            return copy;
+          })
+        }
+        setImage={(file) =>
+          setContents((prev) => {
+            const copy = [...prev];
+            const cur = copy[index] as Extract<ContentItem, { type: "IMAGE_TEXT" }>;
+            copy[index] = { ...cur, image: file };
+            return copy;
+          })
+        }
+        setVariant={(v) =>
+          setContents((prev) => {
+            const copy = [...prev];
+            const cur = copy[index] as Extract<ContentItem, { type: "IMAGE_TEXT" }>;
+            copy[index] = { ...cur, variant: v };
+            return copy;
+          })
+        }
+      />
+      <button className="remove-btn" style={{ position: "absolute", top: 5, right: 5 }}
+        onClick={() => handleRemoveContent(c.id_content)}>✕</button>
+    </div>
+  );
+})}
+
 
         <IconButton
           className="plus-btn"

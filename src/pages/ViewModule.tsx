@@ -73,6 +73,7 @@ export default function ViewModule() {
 
       try {
         const res = await moduleService.getModuleById(id);
+        console.log('res', res)
         if (!mounted) return;
 
         // Normalização leve para manter compatibilidade
@@ -96,6 +97,7 @@ export default function ViewModule() {
       } catch (e: any) {
         // Detecta falta de autenticação (o service lança quando não há token)
         const message = String(e?.message || "");
+        console.log('msg', message)
         if (message.toLowerCase().includes("authentication")) {
           setAuthError(true);
           setErrMsg("Você precisa estar autenticado para ver este módulo.");

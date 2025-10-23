@@ -316,7 +316,7 @@ const CardDescription = styled.p`
 `;
 
 const CardContent = styled.div`
-  padding: 0 2rem 2rem;
+  padding: 2rem 2rem 2rem;
 `;
 
 const Preview = styled.div`
@@ -325,90 +325,6 @@ const Preview = styled.div`
   border-radius: 1.25rem;
   margin-bottom: 1.25rem;
   border: 3px solid #e2e8f0;
-`;
-
-const VariantsSection = styled.div`
-  margin-top: 1.25rem;
-`;
-
-const VariantsHeader = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 1rem;
-`;
-
-const VariantsLabel = styled.span`
-  font-size: 1rem;
-  font-weight: 800;
-  color: #374151;
-`;
-
-const VariantsList = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-`;
-
-const VariantItem = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 1rem;
-  background: #f8fafc;
-  border: 3px solid #e2e8f0;
-  border-radius: 0.9rem;
-  transition: all 0.2s;
-
-  &:hover {
-    background: #f1f5f9;
-    border-color: #cbd5e1;
-  }
-`;
-
-const VariantContent = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 1.25rem;
-  width: 100%;
-`;
-
-const SwitchComponent = styled.input`
-  width: 3.75rem;
-  height: 2rem;
-  background: #e2e8f0;
-  border-radius: 1.25rem;
-  position: relative;
-  appearance: none;
-  cursor: pointer;
-  transition: background-color 0.2s;
-
-  &:checked {
-    background: #ec4899;
-  }
-
-  &::before {
-    content: "";
-    position: absolute;
-    width: 1.75rem;
-    height: 1.75rem;
-    border-radius: 50%;
-    background: white;
-    top: 0.125rem;
-    left: 0.125rem;
-    transition: transform 0.2s;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  }
-
-  &:checked::before {
-    transform: translateX(1.5rem);
-  }
-`;
-
-const VariantName = styled.span`
-  font-size: 1rem;
-  font-weight: 800;
-  color: #374151;
 `;
 
 interface TemplateGalleryProps {
@@ -424,7 +340,7 @@ interface Template {
   category: "text" | "image-text" | "lists" | "tips" | "quotes";
   icon: React.ReactNode;
   preview: React.ReactNode;
-  variants?: { id: string; name: string; preview: React.ReactNode }[];
+  variants?: { id: string; name: string; preview?: React.ReactNode }[];
   available: boolean;
 }
 
@@ -627,84 +543,10 @@ export function TemplateGallery({
         {
           id: "left-image",
           name: "Imagem à Esquerda",
-          preview: (
-            <div style={{ display: "flex", gap: ".75rem" }}>
-              <div
-                style={{
-                  width: "2.25rem",
-                  height: "2.25rem",
-                  background: "#7dd3fc",
-                  borderRadius: ".45rem",
-                }}
-              />
-              <div
-                style={{
-                  flex: 1,
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: ".35rem",
-                }}
-              >
-                <div
-                  style={{
-                    height: ".5rem",
-                    background: "#cbd5e1",
-                    borderRadius: ".2rem",
-                    width: "100%",
-                  }}
-                />
-                <div
-                  style={{
-                    height: ".5rem",
-                    background: "#cbd5e1",
-                    borderRadius: ".2rem",
-                    width: "66%",
-                  }}
-                />
-              </div>
-            </div>
-          ),
         },
         {
           id: "right-image",
           name: "Imagem à Direita",
-          preview: (
-            <div style={{ display: "flex", gap: ".75rem" }}>
-              <div
-                style={{
-                  flex: 1,
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: ".35rem",
-                }}
-              >
-                <div
-                  style={{
-                    height: ".5rem",
-                    background: "#cbd5e1",
-                    borderRadius: ".2rem",
-                    width: "100%",
-                  }}
-                />
-                <div
-                  style={{
-                    height: ".5rem",
-                    background: "#cbd5e1",
-                    borderRadius: ".2rem",
-                    width: "66%",
-                  }}
-                />
-              </div>
-              <div
-                style={{
-                  width: "2.25rem",
-                  height: "2.25rem",
-                  background: "#7dd3fc",
-                  borderRadius: ".45rem",
-                }}
-              />
-            </div>
-          ),
         },
       ],
       available: true,
@@ -891,10 +733,6 @@ export function TemplateGallery({
       ? templates
       : templates.filter((template) => template.category === selectedCategory);
 
-  const handleVariantChange = (templateId: string, variantId: string) => {
-    setSelectedVariants((prev) => ({ ...prev, [templateId]: variantId }));
-  };
-
   const handleTemplateSelect = (template: Template) => {
     if (!template.available) return;
     const variantId =
@@ -982,41 +820,6 @@ export function TemplateGallery({
                 </CardHeader>
                 <CardContent>
                   <Preview>{template.preview}</Preview>
-
-                  {template.variants && template.available && (
-                    <VariantsSection>
-                      <VariantsHeader>
-                        <VariantsLabel>Variações:</VariantsLabel>
-                      </VariantsHeader>
-                      <VariantsList>
-                        {template.variants.map((variant) => (
-                          <VariantItem key={variant.id}>
-                            <VariantContent>
-                              <SwitchComponent
-                                type="checkbox"
-                                checked={
-                                  selectedVariants[template.id] === variant.id
-                                }
-                                onChange={(e) => {
-                                  if (e.target.checked)
-                                    handleVariantChange(
-                                      template.id,
-                                      variant.id
-                                    );
-                                }}
-                              />
-                              <div>
-                                <VariantName>{variant.name}</VariantName>
-                                <div style={{ marginTop: ".35rem" }}>
-                                  {variant.preview}
-                                </div>
-                              </div>
-                            </VariantContent>
-                          </VariantItem>
-                        ))}
-                      </VariantsList>
-                    </VariantsSection>
-                  )}
                 </CardContent>
               </TemplateCard>
             ))}

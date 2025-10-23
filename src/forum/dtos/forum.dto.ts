@@ -5,6 +5,7 @@ import {
   IsString,
   IsInt,
   Min,
+  Max,
 } from 'class-validator';
 import { Transform, Type } from 'class-transformer';
 import { Question } from '@prisma/client';
@@ -41,6 +42,7 @@ export class GetForumPostsDto {
   @Type(() => Number)
   @IsInt()
   @Min(1)
+  @Max(30)
   take?: number;
 }
 

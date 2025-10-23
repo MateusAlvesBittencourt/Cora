@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Layout, Layers, Trash2 } from "lucide-react";
+import { Layout, Layers, Trash2, CheckCircle2 } from "lucide-react";
 
 import ModuleHeader from "../components/Module/ModuleHeader";
 import ModuleAge from "../components/Module/ModuleAge";
@@ -417,13 +417,28 @@ export default function Module() {
           </div>
         ))}
 
-        <div style={{ display: "flex", justifyContent: "center", marginTop: 8 }}>
-          <button className="add-block-cta" onClick={addBlock} title="Adicionar bloco">
+        <div className="bottom-actions">
+          <button
+            className="fab-inline fab--success"
+            onClick={addBlock}
+            title="Novo bloco"
+            type="button"
+          >
             <Layers size={20} />
             <span>Novo bloco</span>
           </button>
-        </div>
 
+          <button
+            className="fab-inline fab--primary"
+            onClick={handleSave}
+            disabled={saving}
+            title="Salvar módulo"
+            type="button"
+          >
+            <CheckCircle2 size={20} />
+            <span>{saving ? "Salvando…" : "Salvar módulo"}</span>
+          </button>
+        </div>
       </div>
 
       <TemplateGallery

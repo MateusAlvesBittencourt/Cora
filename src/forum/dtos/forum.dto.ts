@@ -7,6 +7,7 @@ import {
   Min,
 } from 'class-validator';
 import { Transform, Type } from 'class-transformer';
+import { Question } from '@prisma/client';
 
 export class GetForumPostsDto {
   @IsOptional()
@@ -41,4 +42,9 @@ export class GetForumPostsDto {
   @IsInt()
   @Min(1)
   take?: number;
+}
+
+export class ForumPostsResponse {
+  data: Question[];
+  nextCursor: string | null;
 }

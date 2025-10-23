@@ -1,6 +1,6 @@
 import { Controller, Get, Query, Req, UseGuards } from '@nestjs/common';
-import { ForumService, ForumPostsResponse } from './forum.service';
-import { GetForumPostsDto } from './dtos/forum.dto';
+import { ForumService } from './forum.service';
+import { ForumPostsResponse, GetForumPostsDto } from './dtos/forum.dto';
 import { AuthGuard } from 'src/auth/auth.guard';
 import * as authDto from 'src/auth/dtos/auth.dto';
 

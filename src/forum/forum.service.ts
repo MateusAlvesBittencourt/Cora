@@ -1,12 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
-import { GetForumPostsDto } from './dtos/forum.dto';
-import { Question } from '@prisma/client';
-
-export interface ForumPostsResponse {
-  data: Question[];
-  nextCursor: string | null;
-}
+import { ForumPostsResponse, GetForumPostsDto } from './dtos/forum.dto';
 
 @Injectable()
 export class ForumService {

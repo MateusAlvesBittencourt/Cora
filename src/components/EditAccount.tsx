@@ -14,6 +14,36 @@ export default function EditAccount(): React.ReactElement {
   const [phone, setPhone] = useState<string>("");
   const [email, setEmail] = useState<string>("");
 
+  const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    const nameRegex = /^[A-Za-zÀ-ÖØ-öø-ÿ\s]*$/;
+
+    if (nameRegex.test(value)) {
+      setName(value);
+    }
+  };
+
+  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+
+    const numbersOnly = value.replace(/\D/g, "");
+
+    let formattedPhone = numbersOnly;
+    if (numbersOnly.length >= 2) {
+      formattedPhone = `(${numbersOnly.slice(0, 2)})`;
+      if (numbersOnly.length > 2) {
+        formattedPhone += ` ${numbersOnly.slice(2, 7)}`;
+        if (numbersOnly.length > 7) {
+          formattedPhone += `-${numbersOnly.slice(7, 11)}`;
+        }
+      }
+    }
+
+    if (numbersOnly.length <= 11) {
+      setPhone(formattedPhone);
+    }
+  };
+
   return (
     <div className="profile-screen">
       <div className="profile-card">
@@ -49,7 +79,7 @@ export default function EditAccount(): React.ReactElement {
                     type="text"
                     placeholder="Fulano"
                     value={name}
-                    onChange={(e) => setName(e.target.value)}
+                    onChange={handleNameChange}
                   />
                 </div>
               </div>
@@ -61,7 +91,7 @@ export default function EditAccount(): React.ReactElement {
                     type="text"
                     placeholder="(DDD) + Número"
                     value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
+                    onChange={handlePhoneChange}
                   />
                 </div>
               </div>

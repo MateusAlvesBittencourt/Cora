@@ -65,13 +65,13 @@
 }
 
 .error-message {
-  color: #e74c3c;      /* texto vermelho */
-  font-size: 0.9rem;   /* tamanho um pouco menor */
+  color: #e74c3c;      
+  font-size: 0.9rem;
   margin-top: 4px;
   margin-left: 2px;
-  background: none;    /* remove qualquer fundo */
-  border: none;        /* remove qualquer borda */
-  padding: 0; 
+  background: none;
+  border: none;
+  padding: 0;
 }
 
 .background-elements svg,
@@ -115,8 +115,6 @@
   padding: 24px;
   margin-bottom: 24px;
   position: relative;
-  margin: 30px;
-
 }
 
 .contents h2 {
@@ -179,7 +177,7 @@
   flex-direction: column;
   align-items: center;
   margin-top: 12px;
-  gap: 16px;
+  gap: 50px;
   margin-right: 200px;
 }
 

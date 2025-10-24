@@ -28,6 +28,7 @@ const EditChildren: React.FC = () => {
   const [deleteIndex, setDeleteIndex] = useState<number | null>(null);
 
   const [errors, setErrors] = useState<string[]>([]);
+  const [errorsYear, setErrorsYear] = useState<string[]>([]);
   const [hasTriedSave, setHasTriedSave] = useState(false);
 
   const handleVoltar = () => {
@@ -72,12 +73,27 @@ const EditChildren: React.FC = () => {
   const handleSave = () => {
     setHasTriedSave(true);
 
-    const newErrors = children.map((child) =>
-      child.name.trim() === "" ? "O nome é obrigatório" : ""
-    );
-    setErrors(newErrors);
+    const newErrors = children.map((child) =>{
+      return child.name.trim() === "" ? "Nome é obrigatório" : ""
+    });
 
-    const hasError = newErrors.some((error) => error !== "");
+    const newErrorsYear = children.map((child) =>{
+      if(!child.birthday){
+        return "Data de nascimento é obrigatória"
+      } else{
+          const year = parseInt(child.birthday.split("-") [0]);
+          if(year < 2000){
+            return "Data de nascimento inválida";
+          } else{
+            return "";
+          }
+      }
+    });
+    
+    setErrors(newErrors);
+    setErrorsYear(newErrorsYear);
+
+    const hasError = newErrors.some((error) => error !== "") || newErrorsYear.some((error) => error !== "");
     if (hasError) return;
 
     console.log(children);
@@ -135,6 +151,14 @@ const EditChildren: React.FC = () => {
               value={child.birthday}
               onChange={(e) => handleChange(index, "birthday", e.target.value)}
             />
+            {errorsYear[index] ? (
+              <p className="error-message">{errorsYear[index]}</p>
+            ) : (
+              <p className="error-message" style={{ visibility: "hidden" }}>
+                placeholder
+              </p>
+            )}
+            
           </div>
         </div>
       ))}

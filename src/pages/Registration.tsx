@@ -268,7 +268,7 @@ const Registration: React.FC = () => {
         <button className="voltar-button" onClick={handleVoltar}>
           <ArrowIcon
             className="voltar-icon"
-            color="#7ABBD7"
+            color="#ED67A3"
             circleColor="#FFFFFF"
           />{" "}
           Voltar
@@ -383,9 +383,13 @@ const Registration: React.FC = () => {
                   name="fullName"
                   value={userData.fullName}
                   onChange={handleUserDataChange}
+                  onKeyDown={(e) => {
+                    if(/[0-9]/.test(e.key)) e.preventDefault();
+                  }}
                   placeholder="Nome Completo"
                   required
                 />
+               
                 {errors.fullName && (
                   <span className="error-message">{errors.fullName}</span>
                 )}

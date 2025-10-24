@@ -1,0 +1,72 @@
+:root{
+  --bg:#F7F7F7;
+  --muted:#757575;
+  --accent:#DF3841;
+}
+
+.accountPage{
+  padding:3rem;
+  max-width:1000px;
+  margin:0 auto;
+  position:relative;
+  min-height:80vh;
+}
+
+.headerRow{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:1rem;
+  flex-wrap:wrap;
+}
+
+.headerText h1{ font-size:2.6rem; margin:0; color:#777}
+.headerText p{ margin:0; color:var(--muted)}
+
+.container{
+  background:transparent;
+  display:flex;
+  gap:2rem;
+  align-items:flex-start;
+}
+
+.leftDecor{ flex:0 0 220px; }
+
+.formCard{
+  flex:1;
+  background:#fff;
+  border-radius:16px;
+  padding:2.4rem;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+}
+
+.avatarWrap{ display:flex; justify-content:center; margin-bottom:1.2rem; }
+.avatarCircle{ width:96px; height:96px; border-radius:50%; background:#eee; }
+
+.field{ margin-bottom:1rem; }
+.label{ display:block; font-size:1rem; margin-bottom:0.4rem; color:var(--muted)}
+.input{
+  width:100%; padding:0.9rem 1rem; border-radius:12px; border:none; background:var(--bg); font-size:1rem; color:#333; outline:none;
+}
+.input[disabled]{ opacity:0.6 }
+.error{ color:#d9534f; font-size:0.9rem; margin-top:0.4rem }
+.success{ color:green; font-size:1rem; margin:0.6rem 0 }
+
+.actionsRow{ display:flex; gap:1rem; justify-content:center; margin-top:1.2rem; flex-wrap:wrap }
+.actionBtn{ display:flex; flex-direction:column; align-items:center; gap:0.6rem; border:none; background:transparent; cursor:pointer; }
+.actionIcon{ width:56px; height:56px; border-radius:50%; background:#f1f1f1; display:flex; align-items:center; justify-content:center }
+.actionLabel{ font-size:0.85rem; color:var(--muted) }
+
+.modalOverlay{ position:fixed; inset:0; background: rgba(0,0,0,0.35); display:flex; align-items:center; justify-content:center; z-index:2000 }
+.modalCard{ background:#fff; padding:1.6rem 2rem; border-radius:14px; width:320px; max-width:90%; }
+.modalButtons{ display:flex; gap:1rem; justify-content:flex-end; margin-top:1rem }
+.btn{ padding:0.6rem 1.2rem; border-radius:999px; border:none; cursor:pointer }
+.btnCancel{ background:transparent; border:1px solid #e6e6e6 }
+.btnConfirm{ background:var(--accent); color:#fff }
+
+@media (max-width:840px){
+  .accountPage{ padding:1.2rem }
+  .container{ flex-direction:column }
+  .leftDecor{ display:none }
+  .avatarCircle{ width:88px; height:88px }
+}

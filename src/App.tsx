@@ -12,6 +12,7 @@ import Module from "./pages/Module";
 import ViewModule from "./pages/ViewModule";
 import CardModule from "./components/CardModule";
 import Contents from "./pages/Contents";
+import Account from "./pages/Account";
 import SpecialistRegistration from "./pages/SpecialistRegistration";
 import AdminContents from "./pages/AdminContents";
 import { AuthProvider } from './context/AuthContext';
@@ -61,11 +62,7 @@ function App() {
             <Route element={<Layout />}>
               <Route
                 path="/account"
-                element={
-                  <div style={{ padding: "2rem", textAlign: "center" }}>
-                    Página da Conta
-                  </div>
-                }
+                element={<Account />}
               />
               <Route path="/contents" element={<Contents />} />
               <Route

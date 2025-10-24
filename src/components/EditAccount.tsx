@@ -13,34 +13,67 @@ export default function EditAccount(): React.ReactElement {
   const [name, setName] = useState<string>("");
   const [phone, setPhone] = useState<string>("");
   const [email, setEmail] = useState<string>("");
+  const phoneInputRef = React.useRef<HTMLInputElement>(null);
 
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
-    const nameRegex = /^[A-Za-zÀ-ÖØ-öø-ÿ\s]*$/;
+    const nameRegex = /^[a-zA-ZÀ-ÿ\u00C0-\u017F\s'.-]*$/;
 
     if (nameRegex.test(value)) {
       setName(value);
     }
   };
 
-  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
-
+  const applyPhoneMask = (value: string): string => {
     const numbersOnly = value.replace(/\D/g, "");
+    const limitedNumbers = numbersOnly.substring(0, 11);
 
-    let formattedPhone = numbersOnly;
-    if (numbersOnly.length >= 2) {
-      formattedPhone = `(${numbersOnly.slice(0, 2)})`;
-      if (numbersOnly.length > 2) {
-        formattedPhone += ` ${numbersOnly.slice(2, 7)}`;
-        if (numbersOnly.length > 7) {
-          formattedPhone += `-${numbersOnly.slice(7, 11)}`;
-        }
+    let masked = "";
+    const length = limitedNumbers.length;
+
+    for (let i = 0; i < length; i++) {
+      if (i === 0) {
+        masked += "(";
+      }
+      masked += limitedNumbers[i];
+
+      if (i === 1 && length > 2) {
+        masked += ") ";
+      }
+      if (i === 6 && length > 7) {
+        masked += "-";
       }
     }
 
-    if (numbersOnly.length <= 11) {
-      setPhone(formattedPhone);
+    return masked;
+  };
+
+  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    const formattedPhone = applyPhoneMask(value);
+    setPhone(formattedPhone);
+  };
+
+  const handlePhoneKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Backspace") {
+      const currentValue = phone;
+      const numbersOnly = currentValue.replace(/\D/g, "");
+      const input = e.currentTarget;
+      const cursorPos = input.selectionStart || 0;
+
+      if (numbersOnly.length === 2 && cursorPos >= 2) {
+        e.preventDefault();
+        const firstDigit = numbersOnly[0];
+        setPhone(`(${firstDigit}`);
+        setTimeout(() => {
+          if (phoneInputRef.current) {
+            phoneInputRef.current.setSelectionRange(2, 2);
+          }
+        }, 0);
+      } else if (numbersOnly.length === 1) {
+        e.preventDefault();
+        setPhone("");
+      }
     }
   };
 
@@ -88,10 +121,12 @@ export default function EditAccount(): React.ReactElement {
                 <label className="field-label">Telefone</label>
                 <div className="input-shell">
                   <input
+                    ref={phoneInputRef}
                     type="text"
                     placeholder="(DDD) + Número"
                     value={phone}
                     onChange={handlePhoneChange}
+                    onKeyDown={handlePhoneKeyDown}
                   />
                 </div>
               </div>

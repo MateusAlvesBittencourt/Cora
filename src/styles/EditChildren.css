@@ -15,7 +15,7 @@
   padding-right: 10%;
   overflow-y: auto;
   z-index: 1; 
-  margin: 30px;
+  margin:60px;
 }
 
 /*BOTÃO VOLTAR*/
@@ -102,7 +102,7 @@
 }
 
 .coraImg {
-  bottom: 150px;
+  bottom: 120px;
   left: 0;
   width: 400px;
   height: auto;
@@ -113,7 +113,7 @@
   width: 40%;
   border-radius: 16px;
   padding: 24px;
-  margin-bottom: 24px;
+  margin-bottom: 0px;
   position: relative;
 }
 

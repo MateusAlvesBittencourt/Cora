@@ -3,6 +3,10 @@ import styles from '../styles/PostYourQuestion.module.css';
 import RedHeartIcon from "../icons/RedHeartIcon";
 import ArrowIcon from "../icons/ArrowIcon";
 
+const TITLE_MAX = 100;
+const TEXT_MAX = 5000;
+const KEYWORDS_MAX = 20;
+
 const PostYourQuestion: React.FC = () => {
   const [title, setTitle] = useState('');
   const [text, setText] = useState('');
@@ -36,12 +40,29 @@ const PostYourQuestion: React.FC = () => {
   const isFormValid = title.trim() !== '' && text.trim() !== '';
 
   const handleChange = (field: 'title' | 'text', value: string) => {
-
     if (!touched[field]) setTouched(prev => ({ ...prev, [field]: true }));
-
-    if (field === 'title') setTitle(value);
-    if (field === 'text') setText(value);
+    if (field === 'title') setTitle(value.slice(0, TITLE_MAX));
+    if (field === 'text') setText(value.slice(0, TEXT_MAX));
   };
+
+  const handleKeywordsChange = (value: string) => {
+    const wordsArray = value
+      .split(',')
+      .map(k => k.trim())
+      .filter(k => k); 
+
+    if (wordsArray.length <= KEYWORDS_MAX) {
+      setKeywords(value);
+      
+    } else {
+      setKeywords(wordsArray.slice(0, KEYWORDS_MAX).join(', '));
+    }
+  };
+
+  const keywordsCount = keywords
+    .split(',')
+    .map(k => k.trim())
+    .filter(k => k !== '').length;
 
   return (
     <div className={styles.container}>
@@ -71,6 +92,7 @@ const PostYourQuestion: React.FC = () => {
                 value={title}
                 onChange={(e) => handleChange('title', e.target.value)}
               />
+              <div className={styles.charCounter}>{title.length}/{TITLE_MAX}</div>
             </div>
 
             <div className={styles.formSection}>
@@ -85,6 +107,7 @@ const PostYourQuestion: React.FC = () => {
                 value={text}
                 onChange={(e) => handleChange('text', e.target.value)}
               />
+              <div className={styles.charCounter}>{text.length}/{TEXT_MAX}</div>
             </div>
 
             <div className={styles.formSection}>
@@ -95,8 +118,9 @@ const PostYourQuestion: React.FC = () => {
                 placeholder="Palavras chaves separadas por vírgula."
                 className={styles.input}
                 value={keywords}
-                onChange={(e) => setKeywords(e.target.value)}
+                onChange={(e) => handleKeywordsChange(e.target.value)}
               />
+              <div className={styles.charCounter}>{keywordsCount}/{KEYWORDS_MAX}</div>
             </div>
 
             <div className={styles.anonymousSection}>

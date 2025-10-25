@@ -21,6 +21,13 @@ html, body {
   flex-shrink: 0;
 }
 
+.charCounter {
+  font-size: 1.5rem;
+  color: #6c757d; 
+  text-align: right;
+  margin-top: 0.25rem;
+}
+
 .backButton {
   background: none;
   border: none;
@@ -56,7 +63,7 @@ html, body {
 }
 
 .content {
-  padding-bottom: 20px;
+  padding: 20px;
 }
 
 .heartIcon {

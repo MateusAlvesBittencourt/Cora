@@ -3,62 +3,180 @@ import styles from '../styles/Account.module.css';
 import { useNavigate } from 'react-router-dom';
 import userService from '../services/userService';
 import authService from '../services/authService';
-import defaultAvatar from '../assets/Cora.png';
+import coraImg from '../assets/Cora.png';
+import coraTitle from '../assets/CoraTitle.png';
+import CircleIcon from "../icons/CircleIcon";
+import FatCircleIcon from "../icons/FatCircleIcon";
+import RedHeartIcon from "../icons/RedHeartIcon";
+import CircleGreenHeartIcon from "../icons/CircleGreenHeartIcon";
+import EditIcon from "../icons/EditIcon";
+import DeleteIcon from "../icons/DeleteIcon";
+import LogoutIcon from "../icons/LogoutIcon";
+import { CameraAlt, Person } from "@mui/icons-material";
+
+interface FormData {
+  name: string;
+  phone: string;
+  email: string;
+  avatarUrl: string;
+}
+
+interface FormErrors {
+  [key: string]: string;
+}
 
 const Account: React.FC = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [form, setForm] = useState({ name: '', phone: '', email: '', avatarUrl: '' });
-  const [errors, setErrors] = useState<{ [k:string]: string }>({});
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [form, setForm] = useState<FormData>({ 
+    name: '', 
+    phone: '', 
+    email: '', 
+    avatarUrl: '' 
+  });
+  const [initialForm, setInitialForm] = useState<FormData>(form);
+  const [errors, setErrors] = useState<FormErrors>({});
   const [successMsg, setSuccessMsg] = useState('');
+  const [previewUrl, setPreviewUrl] = useState<string>('');
 
+  // Carregar dados do perfil ao montar o componente
   useEffect(() => {
-    (async () => {
+    const loadProfile = async () => {
       try {
         setLoading(true);
         const data = await userService.getProfile().catch(() => null);
         if (data) {
-          setForm({
+          const formData = {
             name: data?.name || data?.userName || '',
             phone: data?.phone || data?.telephone || '',
             email: data?.email || '',
             avatarUrl: data?.avatarUrl || data?.profile_picture || '',
-          });
+          };
+          setForm(formData);
+          setInitialForm(formData);
+          if (formData.avatarUrl) {
+            setPreviewUrl(formData.avatarUrl);
+          }
         }
       } catch (err) {
         console.error('Erro ao obter perfil', err);
       } finally {
         setLoading(false);
       }
-    })();
+    };
+
+    loadProfile();
   }, []);
 
-  const validate = () => {
-    const e: { [k:string]: string } = {};
-    if (!form.name.trim()) e.name = 'Nome é obrigatório';
-    const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRe.test(form.email)) e.email = 'Email inválido';
-    const phoneDigits = form.phone.replace(/\D/g, '');
-    if (phoneDigits.length < 8) e.phone = 'Telefone inválido';
-    setErrors(e);
-    return Object.keys(e).length === 0;
+  const validateForm = (data: FormData): FormErrors => {
+    const newErrors: FormErrors = {};
+
+    if (!data.name?.trim()) {
+      newErrors.name = 'Nome é obrigatório';
+    } else if (data.name.trim().length < 3) {
+      newErrors.name = 'Nome deve ter pelo menos 3 caracteres';
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!data.email?.trim()) {
+      newErrors.email = 'E-mail é obrigatório';
+    } else if (!emailRegex.test(data.email)) {
+      newErrors.email = 'E-mail inválido';
+    }
+
+    if (data.phone?.trim()) {
+      const phoneRegex = /^\(?(\d{2})\)?[\s-]?(\d{4,5})[\s-]?(\d{4})$/;
+      if (!phoneRegex.test(data.phone.replace(/\D/g, ''))) {
+        newErrors.phone = 'Telefone inválido. Use formato: (DD) 9XXXX-XXXX';
+      }
+    }
+
+    return newErrors;
   };
 
-  const handleSave = async () => {
-    if (!validate()) return;
+  useEffect(() => {
+    if (successMsg) {
+      const timer = setTimeout(() => setSuccessMsg(''), 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [successMsg]);
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setForm(prev => ({ ...prev, [name]: value }));
+    if (errors[name]) {
+      setErrors(prev => ({ ...prev, [name]: '' }));
+    }
+  };
+
+  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setPreviewUrl(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleSaveProfile = async () => {
+    const newErrors = validateForm(form);
+    
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      return;
+    }
+
     try {
-      setLoading(true);
-      await userService.updateProfile({ name: form.name, phone: form.phone, email: form.email });
-      setSuccessMsg('Dados salvos com sucesso');
+      setSaving(true);
+      await userService.updateProfile({
+        name: form.name,
+        phone: form.phone,
+        email: form.email,
+      });
+      
+      setInitialForm(form);
       setEditing(false);
-      setTimeout(() => setSuccessMsg(''), 3000);
-    } catch (err: unknown) {
-  const message = typeof err === 'object' && err !== null && 'message' in err ? (err as { message?: string }).message : 'Erro ao salvar';
-      setErrors({ form: String(message) });
+      setSuccessMsg('Dados salvos com sucesso!');
+      setErrors({});
+    } catch (err) {
+      console.error('Erro ao salvar perfil', err);
+      const errorMessage = err instanceof Error ? err.message : 'Erro ao salvar dados. Tente novamente.';
+      setErrors({ 
+        general: errorMessage
+      });
     } finally {
-      setLoading(false);
+      setSaving(false);
+    }
+  };
+
+  const handleCancelEdit = () => {
+    setForm(initialForm);
+    setEditing(false);
+    setErrors({});
+    setPreviewUrl(form.avatarUrl);
+  };
+
+  const handleDeleteAccount = async () => {
+    try {
+      setSaving(true);
+      await userService.deleteAccount();
+      authService.logout();
+      setShowDeleteModal(false);
+      navigate('/login');
+    } catch (err) {
+      console.error('Erro ao deletar conta', err);
+      const errorMessage = err instanceof Error ? err.message : 'Erro ao deletar conta. Tente novamente.';
+      setErrors({ 
+        general: errorMessage
+      });
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -67,104 +185,249 @@ const Account: React.FC = () => {
     navigate('/login');
   };
 
-  const handleDelete = async () => {
-    try {
-      setLoading(true);
-      await userService.deleteAccount();
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-      authService.logout();
-      navigate('/login');
-    }
-  };
+  const isFormValid = () => Object.keys(validateForm(form)).length === 0;
+
+  if (loading) {
+    return (
+      <div className={styles.container}>
+        <div style={{ textAlign: 'center', padding: '2rem', zIndex: 1 }}>
+          Carregando...
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className={styles.accountPage}>
-      <div className={styles.headerRow}>
-        <div className="headerText">
-          <h1>Conta</h1>
-          <p>Edite seus dados de responsável</p>
-        </div>
+    <>
+      <div className={styles.backgroundElements}>
+        <FatCircleIcon
+          className={`${styles.bgCircle} ${styles.topLeft}`}
+          color="#7ABBD7"
+          width="30rem"
+          height="30rem"
+        />
+        <CircleIcon
+          className={`${styles.bgCircle} ${styles.topRight}`}
+          color="#FDC647"
+          width="25rem"
+          height="25rem"
+        />
+        <RedHeartIcon
+          className={`${styles.bgHeart} ${styles.redHeart} ${styles.bottomLeft}`}
+          color="#DF3841"
+          width="25rem"
+          height="25rem"
+        />
+        <CircleGreenHeartIcon
+          className={`${styles.bgCircle} ${styles.bottomRight}`}
+          color="#61BC55"
+          width="25rem"
+          height="25rem"
+        />
       </div>
 
       <div className={styles.container}>
-        <div className={styles.leftDecor} aria-hidden>
-          {/* decorative area kept intentionally blank; project has global decorations */}
+        <div className={styles.leftSide}>
+          <img src={coraImg} alt="Cora" className={styles.characterImg} />
+          <img src={coraTitle} alt="Cora Title" className={styles.titleImg} />
         </div>
 
-        <div className={styles.formCard}>
-          <div className={styles.avatarWrap}>
+        <div className={styles.rightSide}>
+          <label className={styles.avatarUpload}>
+            <input 
+              type="file" 
+              accept="image/*" 
+              onChange={handleAvatarChange} 
+              hidden 
+              disabled={!editing}
+            />
             <div className={styles.avatarCircle}>
-              <img src={form.avatarUrl || defaultAvatar} alt="avatar" style={{width:'100%',height:'100%',borderRadius:'50%'}} />
+              {previewUrl ? (
+                <img
+                  src={previewUrl}
+                  alt="Avatar"
+                  className={styles.avatarPreview}
+                />
+              ) : (
+                <CameraAlt fontSize="large" />
+              )}
             </div>
-          </div>
+          </label>
 
-          <div className={styles.field}>
-            <label className={styles.label}>Nome completo</label>
-            <input className={styles.input} disabled={!editing} value={form.name} onChange={e=>setForm({...form, name:e.target.value})} />
-            {errors.name && <div className={styles.error}>{errors.name}</div>}
-          </div>
+          {successMsg && (
+            <div className={styles.successMessage}>
+              {successMsg}
+            </div>
+          )}
+          {errors.general && (
+            <div className={styles.errorMessage}>
+              {errors.general}
+            </div>
+          )}
 
-          <div className={styles.field}>
-            <label className={styles.label}>Telefone</label>
-            <input className={styles.input} disabled={!editing} value={form.phone} onChange={e=>setForm({...form, phone:e.target.value})} />
-            {errors.phone && <div className={styles.error}>{errors.phone}</div>}
-          </div>
+          <form className={styles.form}>
+            <div className={styles.formGroup}>
+              <label className={styles.label}>
+                Nome<span className={styles.required}>*</span>
+              </label>
+              <input
+                type="text"
+                name="name"
+                value={form.name}
+                onChange={handleInputChange}
+                disabled={!editing}
+                className={errors.name ? styles.errorInput : ""}
+                placeholder="Fulano"
+              />
+              {errors.name && <span className={styles.error}>{errors.name}</span>}
+            </div>
 
-          <div className={styles.field}>
-            <label className={styles.label}>Email</label>
-            <input className={styles.input} disabled={!editing} value={form.email} onChange={e=>setForm({...form, email:e.target.value})} />
-            {errors.email && <div className={styles.error}>{errors.email}</div>}
-          </div>
+            <div className={styles.formGroup}>
+              <label className={styles.label}>
+                Telefone<span className={styles.required}>*</span>
+              </label>
+              <input
+                type="tel"
+                name="phone"
+                value={form.phone}
+                onChange={handleInputChange}
+                disabled={!editing}
+                className={errors.phone ? styles.errorInput : ""}
+                placeholder="(DDD) + Número"
+              />
+              {errors.phone && <span className={styles.error}>{errors.phone}</span>}
+            </div>
 
-          {errors.form && <div className={styles.error}>{errors.form}</div>}
-          {successMsg && <div className={styles.success}>{successMsg}</div>}
+            <div className={styles.formGroup}>
+              <label className={styles.label}>
+                Email<span className={styles.required}>*</span>
+              </label>
+              <input
+                type="email"
+                name="email"
+                value={form.email}
+                onChange={handleInputChange}
+                disabled={!editing}
+                className={errors.email ? styles.errorInput : ""}
+                placeholder="Email"
+              />
+              {errors.email && <span className={styles.error}>{errors.email}</span>}
+            </div>
 
-          <div style={{display:'flex',justifyContent:'center',gap:12, marginTop:12}}>
-            {!editing ? (
-              <button className="publishBtn" onClick={()=>setEditing(true)}>Editar Informações</button>
-            ) : (
-              <>
-                <button className="publishBtn" onClick={handleSave} disabled={loading}>Salvar</button>
-                <button className="publishBtn" onClick={()=>{ setEditing(false); setErrors({}); }}>Cancelar</button>
-              </>
+            {editing && (
+              <div className={styles.editFormButtons}>
+                <button
+                  type="button"
+                  className={styles.saveButton}
+                  onClick={handleSaveProfile}
+                  disabled={!isFormValid() || saving}
+                >
+                  {saving ? 'Salvando...' : 'Salvar Alterações'}
+                </button>
+                <button
+                  type="button"
+                  className={styles.cancelEditButton}
+                  onClick={handleCancelEdit}
+                  disabled={saving}
+                >
+                  Cancelar
+                </button>
+              </div>
             )}
-          </div>
+          </form>
 
-          <div className={styles.actionsRow}>
-            <button className={styles.actionBtn} onClick={()=>navigate('/children')}>
-              <div className={styles.actionIcon}>👥</div>
-              <div className={styles.actionLabel}>Editar Filhos</div>
-            </button>
+          {!editing && (
+            <div className={styles.actionsContainer}>
+              <button
+                className={styles.actionBtn}
+                onClick={() => setEditing(true)}
+                title="Editar Informações"
+              >
+                <div className={styles.actionBtnIcon}>
+                  <EditIcon color="#5a5a5a" width="24" height="24" />
+                </div>
+                <span className={styles.actionBtnLabel}>Editar Informações</span>
+              </button>
 
-            <button className={styles.actionBtn} onClick={()=>setShowDeleteModal(true)}>
-              <div className={styles.actionIcon}>🗑️</div>
-              <div className={styles.actionLabel}>Excluir Conta</div>
-            </button>
+              <button
+                className={styles.actionBtn}
+                onClick={() => {}}
+                title="Editar Filhos"
+              >
+                <div className={styles.actionBtnIcon}>
+                  <Person sx={{ color: '#5a5a5a', fontSize: 28 }} />
+                </div>
+                <span className={styles.actionBtnLabel}>Editar Filhos</span>
+              </button>
 
-            <button className={styles.actionBtn} onClick={handleLogout}>
-              <div className={styles.actionIcon}>↩️</div>
-              <div className={styles.actionLabel}>Sair</div>
-            </button>
-          </div>
+              <button
+                className={styles.actionBtn}
+                onClick={() => setShowDeleteModal(true)}
+                title="Excluir Conta"
+              >
+                <div className={styles.actionBtnIcon}>
+                  <DeleteIcon color="#5a5a5a" width="24" height="24" />
+                </div>
+                <span className={styles.actionBtnLabel}>Excluir Conta</span>
+              </button>
+
+              <button
+                className={styles.actionBtn}
+                onClick={() => setShowLogoutModal(true)}
+                title="Sair"
+              >
+                <div className={styles.actionBtnIcon}>
+                  <LogoutIcon color="#5a5a5a" width="24" height="24" />
+                </div>
+                <span className={styles.actionBtnLabel}>Sair</span>
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
       {showDeleteModal && (
-        <div className={styles.modalOverlay} role="dialog" aria-modal>
-          <div className={styles.modalCard}>
-            <h3>Excluir Conta</h3>
-            <p>Deseja deletar sua conta?</p>
-            <div className={styles.modalButtons}>
-              <button className={`${styles.btn} ${styles.btnCancel}`} onClick={()=>setShowDeleteModal(false)}>Cancelar</button>
-              <button className={`${styles.btn} ${styles.btnConfirm}`} onClick={handleDelete}>Confirmar</button>
+          <div className={styles.modalOverlay} onClick={() => !saving && setShowDeleteModal(false)}>
+            <div className={styles.modal} onClick={e => e.stopPropagation()}>
+              <h3>Excluir Conta</h3>
+              <p>Deseja deletar sua conta?</p>
+              <div className={styles.modalButtons}>
+                <button 
+                  onClick={() => setShowDeleteModal(false)}
+                  disabled={saving}
+                >
+                  Cancelar
+                </button>
+                <button 
+                  onClick={handleDeleteAccount}
+                  disabled={saving}
+                >
+                  {saving ? 'Deletando...' : 'Confirmar'}
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
-    </div>
+        )}
+
+        {showLogoutModal && (
+          <div className={styles.modalOverlay} onClick={() => setShowLogoutModal(false)}>
+            <div className={styles.modal} onClick={e => e.stopPropagation()}>
+              <h3>Sair do Aplicativo</h3>
+              <p>Deseja sair do aplicativo?</p>
+              <div className={styles.modalButtons}>
+                <button onClick={() => setShowLogoutModal(false)}>
+                  Cancelar
+                </button>
+                <button 
+                  onClick={handleLogout}
+                >
+                  Confirmar
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+    </>
   );
 };
 

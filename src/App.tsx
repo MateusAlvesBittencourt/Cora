@@ -82,13 +82,13 @@ function App() {
             }
           />
         </Route>
-        <Route element={<AdminLayout />}>
+        <Route path = "/admin" element={<AdminLayout />}>
           <Route
-            path="/admin/specialist-registration"
+            path="specialist-registration"
             element={<SpecialistRegistration />}
           />
           <Route
-            path="/admin/specialists"
+            path="specialists"
             element={
               <div style={{ padding: "2rem", textAlign: "center" }}>
                 Página dos Especialistas
@@ -96,7 +96,7 @@ function App() {
             }
           />
           <Route
-            path="/admin/forum"
+            path="forum"
             element={
               <div style={{ padding: "2rem", textAlign: "center" }}>
                 Página do Fórum
@@ -104,18 +104,17 @@ function App() {
             }
           />
           <Route
-            path="/admin/contents"  element={<AdminContents />} />
-
-        </Route>
-        <Route
-          path="*"
-          element={
-            <div style={{ padding: "2rem", textAlign: "center" }}>
-              Página não encontrada
-            </div>
-          }
-        />
-      </Routes>
+            path="contents"  element={<AdminContents/>} />
+          </Route>
+          <Route
+            path="*"
+            element={
+              <div style={{ padding: "2rem", textAlign: "center" }}>
+                Página não encontrada
+              </div>
+            }
+          />
+        </Routes>
     </Router>
   );
 }

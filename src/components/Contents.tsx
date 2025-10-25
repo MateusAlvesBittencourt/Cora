@@ -168,12 +168,14 @@ const Contents: React.FC = () => {
           </div>
         </div>
 
-        <div className="categories-wrapper">
-          <Categories
-            selectedCategory={selectedCategory}
-            onCategoryChange={setSelectedCategory}
-          />
-        </div>
+        {!searchTerm.trim() && (
+          <div className="categories-wrapper">
+            <Categories
+              selectedCategory={selectedCategory}
+              onCategoryChange={setSelectedCategory}
+            />
+          </div>
+        )}
 
         {loading ? (
           <div className="loading-message">Carregando módulos...</div>

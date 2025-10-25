@@ -1,6 +1,5 @@
 import { CameraAlt, Visibility, VisibilityOff } from "@mui/icons-material";
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import styles from "../styles/SpecialistRegistration.module.css";
 
 import CoraGroupImage from "../assets/CoraGroup.png";
@@ -11,7 +10,6 @@ import RedHeartIcon from "../icons/RedHeartIcon";
 import SpecialistService from "../services/SpecialistService";
 
 const SpecialistRegistration: React.FC = () => {
-  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     nome: "",
     email: "",

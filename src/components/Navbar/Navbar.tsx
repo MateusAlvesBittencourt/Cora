@@ -11,11 +11,20 @@ export const Navbar: React.FC = () => {
     { label: "Especialistas", path: "/specialists" },
   ];
 
+  const routeColors: Record<string, string> = {
+    "/account": "#ED67A3",
+    "/contents": "#7ABBD7",
+    "/forum": "#DF3841",
+    "/specialists": "#61BC55",
+  };
+
+  const bgColor = routeColors[location.pathname];
+  
   return (
     <AppBar
       elevation={0}
       sx={{
-        backgroundColor: "#7ABBD7",
+        backgroundColor: bgColor,
         position: "fixed",
         top: 0,
       }}

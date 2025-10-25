@@ -41,6 +41,25 @@ type CreateModulePayload = {
   thumbnail: string;
 };
 
+type ContentCreateDto = {
+  title?: string;
+  text?: string;
+  image?: string;
+  video_link?: string;
+  template: "TEXT" | "TEXT_HEADING" | "IMAGE_TEXT";
+  variant: string;
+  block_id: string;
+};
+
+type ModuleCardRequestDto = {
+  module_id: string;
+  title: string;
+  synopsis: string;
+  thumbnail: string;
+  age_group: string[];
+  contents: ContentCreateDto[];
+};
+
 export default function Module() {
   const [blocks, setBlocks] = useState<Block[]>([]);
   const [selectedBlockId, setSelectedBlockId] = useState<number | null>(null);
@@ -95,49 +114,89 @@ export default function Module() {
   const handleSave = async () => {
     if (saving) return;
 
+    // 1) Validar campos básicos
     const age_group = selectedAgeGroups(ageGroups);
     if (!title.trim()) return alert("Título é obrigatório.");
     if (!synopsis.trim()) return alert("Sinopse é obrigatória.");
-    if (age_group.length === 0)
-      return alert("Selecione ao menos uma faixa etária.");
+    if (age_group.length === 0) return alert("Selecione ao menos uma faixa etária.");
 
-    const normalizedContents: CreateContent[] = blocks
-      .flatMap((b) => b.items)
-      .map((c): CreateContent => {
-        if (c.type === "TEXT") return { type: "TEXT", text: (c.text ?? "").trim() };
-        if (c.type === "TEXT_HEADING") {
-          const t = (c.title ?? "").trim();
-          const b = (c.body ?? "").trim();
-          return { type: "TEXT", text: t ? `# ${t}\n\n${b}` : b };
-        }
-        return {
-          type: "IMAGE_TEXT",
-          text: (c.text ?? "").trim(),
-          variant: c.variant,
-          imageUrl: MOCK_IMG(),
-        };
-      })
-      .filter((c) => (c.type === "TEXT" ? c.text.length > 0 : (c as any).text.length > 0));
+    // 2) Normalizar conteúdos por bloco -> ContentCreateDto[]
+    const contents: ContentCreateDto[] = blocks.flatMap((block) => {
+      return block.items
+        .map((item): ContentCreateDto | null => {
+          const block_id = String(block.id_block);
 
-    if (normalizedContents.length === 0)
+          switch (item.type) {
+            case "TEXT": {
+              const text = (item.text ?? "").trim();
+              if (!text) return null; // ignora vazio
+              return {
+                template: "TEXT",
+                variant: "default",
+                text,
+                block_id,
+              };
+            }
+
+            case "TEXT_HEADING": {
+              const title = (item.title ?? "").trim();
+              const body = (item.body ?? "").trim();
+              if (!title && !body) return null;
+              return {
+                template: "TEXT_HEADING",
+                variant: "default",
+                title: title || undefined,
+                text: body || undefined,
+                block_id,
+              };
+            }
+
+            case "IMAGE_TEXT": {
+              const text = (item.text ?? "").trim();
+              if (!text) return null;
+              // Como você guarda File no estado, por enquanto usa URL mock
+              const image = MOCK_IMG();
+              return {
+                template: "IMAGE_TEXT",
+                variant: item.variant, // "left-image" | "right-image"
+                text,
+                image,
+                block_id,
+              };
+            }
+
+            default:
+              return null;
+          }
+        })
+        .filter((c): c is ContentCreateDto => c !== null);
+    });
+
+    if (contents.length === 0) {
       return alert("Adicione ao menos um conteúdo.");
+    }
 
-    // você guarda File no estado; como está salvando via JSON, envie URL mock
+    // 3) Tratar thumbnail (por enquanto mock)
     const thumbnailUrl = MOCK_IMG();
 
-    const payload: CreateModulePayload = {
+    // 4) Montar payload compatível com ModuleCardRequestDto
+    const payload: ModuleCardRequestDto = {
+      module_id: crypto.randomUUID(),     // se o backend gerar, pode aceitar esse e sobrescrever
       title: title.trim(),
       synopsis: synopsis.trim(),
-      age_group,
-      contents: normalizedContents,
       thumbnail: thumbnailUrl,
+      age_group,
+      contents,
     };
 
     try {
       setSaving(true);
+      console.log(payload)
       const created = await ModuleService.createModule(payload);
       console.log("✅ Module created:", created);
       alert("Módulo salvo com sucesso.");
+      // opcional: navegar após salvar
+      // navigate("/contents");
     } catch (err) {
       console.error(err);
       alert("Falha ao salvar módulo.");

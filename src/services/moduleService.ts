@@ -1,4 +1,4 @@
-import type { CreateModulePayload, ModuleCardResponseDto, ModuleResponseDto } from "../types/module";
+import type { ModuleCardRequestDto, ModuleCardResponseDto } from "../types/module";
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
@@ -37,27 +37,27 @@ class ModuleService {
     return localStorage.getItem('accessToken');
   }
 
- async createModule(payload: CreateModulePayload): Promise<ModuleResponseDto> {
-    const token = this.getAuthToken();
-    if (!token) throw new Error("Authentication required");
+async createModule(payload: ModuleCardRequestDto): Promise<ModuleCardResponseDto> {
+  const token = this.getAuthToken();
+  if (!token) throw new Error("Authentication required");
 
-    const res = await fetch(`${API_BASE_URL}/module/create`, {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(payload),
-      mode: "cors",
-    });
+  const res = await fetch(`${API_BASE_URL}/module/create`, {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+    mode: "cors",
+  });
 
-    if (!res.ok) {
-      const msg = await res.text().catch(() => "");
-      throw new Error(`Create module failed: ${res.status} ${msg}`);
-    }
-
-    return (await res.json()) as ModuleResponseDto;
+  if (!res.ok) {
+    const msg = await res.text().catch(() => "");
+    throw new Error(`Create module failed: ${res.status} ${msg}`);
   }
+
+  return (await res.json()) as ModuleCardResponseDto;
+}
   
   async getRecentModules(ageGroups?: string[]): Promise<ModuleCardResponseDto[]> {
     let url = '/module/recents';
@@ -97,9 +97,9 @@ class ModuleService {
     return this.fetchData<ModuleCardResponseDto[]>(`/module/search?${params.toString()}`);
   }
 
-  async getModuleById(id: string): Promise<ModuleResponseDto> {
-    return this.fetchData<ModuleResponseDto>(`/module/id/${id}`);
-  }
+  // async getModuleById(id: string): Promise<ModuleResponseDto> {
+  //   return this.fetchData<ModuleResponseDto>(`/module/id/${id}`);
+  // }
 }
 
 export default new ModuleService();

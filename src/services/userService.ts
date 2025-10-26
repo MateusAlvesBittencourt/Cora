@@ -5,11 +5,20 @@ class UserService {
     return localStorage.getItem('accessToken');
   }
 
+  private getUserId(): string | null {
+    return localStorage.getItem('userId');
+  }
+
   async getProfile() {
     const token = this.getAuthToken();
+    const userId = this.getUserId();
+    
     if (!token) throw new Error('Authentication required');
+    if (!userId) throw new Error('User ID not found');
 
-    const res = await fetch(`${API_BASE_URL}/user/me`, {
+    const url = `${API_BASE_URL}/user/${userId}`;
+
+    const res = await fetch(url, {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
@@ -17,16 +26,20 @@ class UserService {
       },
       mode: 'cors',
     });
-
+    
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+    
     return res.json();
   }
 
   async updateProfile(payload: { name?: string; phone?: string; email?: string; }) {
     const token = this.getAuthToken();
+    const userId = this.getUserId();
+    
     if (!token) throw new Error('Authentication required');
+    if (!userId) throw new Error('User ID not found');
 
-    const res = await fetch(`${API_BASE_URL}/user/me`, {
+    const res = await fetch(`${API_BASE_URL}/user/${userId}`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
@@ -43,9 +56,12 @@ class UserService {
 
   async deleteAccount() {
     const token = this.getAuthToken();
+    const userId = this.getUserId();
+    
     if (!token) throw new Error('Authentication required');
+    if (!userId) throw new Error('User ID not found');
 
-    const res = await fetch(`${API_BASE_URL}/user/me`, {
+    const res = await fetch(`${API_BASE_URL}/user/${userId}`, {
       method: 'DELETE',
       headers: {
         'Content-Type': 'application/json',

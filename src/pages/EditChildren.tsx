@@ -35,7 +35,7 @@ const EditChildren: React.FC = () => {
     if (step === 2) {
       setStep(1);
     } else {
-      navigate("/login");
+      navigate("/account");
     }
   };
 

@@ -41,14 +41,15 @@ const Account: React.FC = () => {
   const [initialForm, setInitialForm] = useState<FormData>(form);
   const [errors, setErrors] = useState<FormErrors>({});
   const [successMsg, setSuccessMsg] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
   const [previewUrl, setPreviewUrl] = useState<string>('');
 
-  // Carregar dados do perfil ao montar o componente
   useEffect(() => {
     const loadProfile = async () => {
       try {
         setLoading(true);
-        const data = await userService.getProfile().catch(() => null);
+        const data = await userService.getProfile();
+        
         if (data) {
           const formData = {
             name: data?.name || data?.userName || '',
@@ -63,7 +64,8 @@ const Account: React.FC = () => {
           }
         }
       } catch (err) {
-        console.error('Erro ao obter perfil', err);
+        console.error('Erro ao obter perfil:', err);
+        setErrorMsg('Erro ao carregar dados do perfil');
       } finally {
         setLoading(false);
       }
@@ -105,6 +107,13 @@ const Account: React.FC = () => {
     }
   }, [successMsg]);
 
+  useEffect(() => {
+    if (errorMsg) {
+      const timer = setTimeout(() => setErrorMsg(''), 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [errorMsg]);
+
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setForm(prev => ({ ...prev, [name]: value }));
@@ -144,12 +153,12 @@ const Account: React.FC = () => {
       setEditing(false);
       setSuccessMsg('Dados salvos com sucesso!');
       setErrors({});
+      setErrorMsg('');
     } catch (err) {
       console.error('Erro ao salvar perfil', err);
       const errorMessage = err instanceof Error ? err.message : 'Erro ao salvar dados. Tente novamente.';
-      setErrors({ 
-        general: errorMessage
-      });
+      setErrorMsg(errorMessage);
+      setErrors({});
     } finally {
       setSaving(false);
     }
@@ -168,21 +177,30 @@ const Account: React.FC = () => {
       await userService.deleteAccount();
       authService.logout();
       setShowDeleteModal(false);
-      navigate('/login');
+      setSuccessMsg('Conta excluída com sucesso!');
+      setTimeout(() => navigate('/login'), 1000);
     } catch (err) {
       console.error('Erro ao deletar conta', err);
       const errorMessage = err instanceof Error ? err.message : 'Erro ao deletar conta. Tente novamente.';
-      setErrors({ 
-        general: errorMessage
-      });
+      setErrorMsg(errorMessage);
+      setShowDeleteModal(false);
     } finally {
       setSaving(false);
     }
   };
 
   const handleLogout = () => {
-    authService.logout();
-    navigate('/login');
+    try {
+      authService.logout();
+      setShowLogoutModal(false);
+      setSuccessMsg('Logout realizado com sucesso!');
+      setTimeout(() => navigate('/login'), 1000);
+    } catch (err) {
+      console.error('Erro ao fazer logout', err);
+      const errorMessage = err instanceof Error ? err.message : 'Erro ao sair. Tente novamente.';
+      setErrorMsg(errorMessage);
+      setShowLogoutModal(false);
+    }
   };
 
   const isFormValid = () => Object.keys(validateForm(form)).length === 0;
@@ -199,6 +217,18 @@ const Account: React.FC = () => {
 
   return (
     <>
+      {successMsg && (
+        <div className={`${styles.toast} ${styles.toastSuccess}`}>
+          <span>{successMsg}</span>
+        </div>
+      )}
+
+      {errorMsg && (
+        <div className={`${styles.toast} ${styles.toastError}`}>
+          <span>{errorMsg}</span>
+        </div>
+      )}
+
       <div className={styles.backgroundElements}>
         <FatCircleIcon
           className={`${styles.bgCircle} ${styles.topLeft}`}
@@ -254,17 +284,6 @@ const Account: React.FC = () => {
             </div>
           </label>
 
-          {successMsg && (
-            <div className={styles.successMessage}>
-              {successMsg}
-            </div>
-          )}
-          {errors.general && (
-            <div className={styles.errorMessage}>
-              {errors.general}
-            </div>
-          )}
-
           <form className={styles.form}>
             <div className={styles.formGroup}>
               <label className={styles.label}>
@@ -315,24 +334,26 @@ const Account: React.FC = () => {
             </div>
 
             {editing && (
-              <div className={styles.editFormButtons}>
-                <button
-                  type="button"
-                  className={styles.saveButton}
-                  onClick={handleSaveProfile}
-                  disabled={!isFormValid() || saving}
-                >
-                  {saving ? 'Salvando...' : 'Salvar Alterações'}
-                </button>
-                <button
-                  type="button"
-                  className={styles.cancelEditButton}
-                  onClick={handleCancelEdit}
-                  disabled={saving}
-                >
-                  Cancelar
-                </button>
-              </div>
+              <>
+                <div className={styles.editFormButtons}>
+                  <button
+                    type="button"
+                    className={styles.saveButton}
+                    onClick={handleSaveProfile}
+                    disabled={!isFormValid() || saving}
+                  >
+                    {saving ? 'Salvando...' : 'Salvar Alterações'}
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.cancelEditButton}
+                    onClick={handleCancelEdit}
+                    disabled={saving}
+                  >
+                    Cancelar
+                  </button>
+                </div>
+              </>
             )}
           </form>
 
@@ -351,7 +372,7 @@ const Account: React.FC = () => {
 
               <button
                 className={styles.actionBtn}
-                onClick={() => {}}
+                onClick={() => navigate('/edit-children')}
                 title="Editar Filhos"
               >
                 <div className={styles.actionBtnIcon}>

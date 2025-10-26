@@ -42,13 +42,20 @@ class AuthService {
       throw new Error('No authentication token found');
     }
 
-    return this.fetchData<AuthenticatedUserDto>('/auth/token', {
+    const userData = await this.fetchData<AuthenticatedUserDto>('/auth/token', {
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${token}`,
       },
     });
+
+    // Salvar o userId no localStorage
+    if (userData.userId) {
+      localStorage.setItem('userId', userData.userId);
+    }
+
+    return userData;
   }
 
   async testAuth(): Promise<string> {
@@ -105,11 +112,20 @@ class AuthService {
   removeAllAuthData(): void {
     this.removeToken();
     this.removeUserType();
+    localStorage.removeItem('userId');
   }
 
   async loginAndStore(credentials: LoginDto): Promise<AccessTokenDto> {
     const response = await this.login(credentials);
     this.storeAuthData(response.accessToken, response.userType);
+    
+    // Validar token para obter e salvar o userId
+    try {
+      await this.validateToken();
+    } catch (error) {
+      console.error('Erro ao validar token após login:', error);
+    }
+    
     return response;
   }
 

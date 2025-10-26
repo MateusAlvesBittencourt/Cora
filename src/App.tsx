@@ -59,11 +59,7 @@ function App() {
         <Route element={<Layout />}>
           <Route
             path="/account"
-            element={
-              <div style={{ padding: "2rem", textAlign: "center" }}>
-                Página da Conta
-              </div>
-            }
+            element={<Account />}
           />
           <Route path="/contents" element={<Contents />} />
           <Route

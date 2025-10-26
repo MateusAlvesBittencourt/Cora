@@ -1,9 +1,12 @@
-import { Body, Controller, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Post, UseGuards, Req } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { UserService } from './user.service';
 import { CreateUserDto, UserResponseDto } from './dtos/user.dto';
 import { IsPublic } from 'src/auth/decorators/isPublic.decorator';
 import { UserCreationGuard } from './guards/user-creation.guard';
+import { AuthGuard } from 'src/auth/auth.guard';
+import type { AuthenticatedRequest } from 'src/auth/dtos/auth.dto';
+
 @ApiTags('User')
 @ApiBearerAuth('Authorization')
 @Controller('user')
@@ -15,5 +18,13 @@ export class UserController {
   @UseGuards(UserCreationGuard)
   async create(@Body() createUserDto: CreateUserDto): Promise<UserResponseDto> {
     return await this.userService.create(createUserDto);
+  }
+
+  @UseGuards(AuthGuard)
+  @Get()
+  async getUserById(
+    @Req() req: AuthenticatedRequest,
+  ): Promise<UserResponseDto> {
+    return await this.userService.getUserById(req.payload.userId);
   }
 }

@@ -35,19 +35,13 @@ describe('UserService.findById', () => {
     };
     prisma.user.findUnique.mockResolvedValue(fake);
 
-    const res = await service.getUserById('u1', 'u1');
+    const res = await service.getUserById('u1');
     expect(res.user_id).toBe('u1');
     expect(res.email).toBe('teste@example.com');
   });
 
-  it('throws when requester is not owner', async () => {
-    await expect(service.getUserById('u1', 'other')).rejects.toThrow();
-  });
-
   it('throws when user not found', async () => {
     prisma.user.findUnique.mockResolvedValue(null);
-    await expect(
-      service.getUserById('not-exist', 'not-exist'),
-    ).rejects.toThrow();
+    await expect(service.getUserById('not-exist')).rejects.toThrow();
   });
 });

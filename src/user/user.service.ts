@@ -1,7 +1,6 @@
 import {
   BadRequestException,
   ConflictException,
-  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -100,17 +99,7 @@ export class UserService {
     return result;
   }
 
-  async getUserById(id: string, requesterId: string): Promise<UserResponseDto> {
-    if (!id) {
-      throw new BadRequestException('User id is required.');
-    }
-
-    if (id !== requesterId) {
-      throw new ForbiddenException(
-        'You are not allowed to access this resource.',
-      );
-    }
-
+  async getUserById(id: string): Promise<UserResponseDto> {
     const user = await this.prisma.user.findUnique({
       where: { user_id: id },
       include: {

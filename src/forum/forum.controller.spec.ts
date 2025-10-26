@@ -1,7 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { ForumController } from './forum.controller';
 import { ForumService } from './forum.service';
-import { AuthGuard } from 'src/auth/auth.guard';
+import { AuthGuard } from '../auth/auth.guard';
 import { GetForumPostsDto, CreateReplyDto } from './dtos/forum.dto';
 
 describe('ForumController', () => {
@@ -20,7 +20,12 @@ describe('ForumController', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [ForumController],
-      providers: [{ provide: ForumService, useValue: mockForumService }],
+      providers: [
+        {
+          provide: ForumService,
+          useValue: mockForumService,
+        },
+      ],
     })
       .overrideGuard(AuthGuard)
       .useValue(mockAuthGuard)
@@ -38,9 +43,6 @@ describe('ForumController', () => {
     expect(controller).toBeDefined();
   });
 
-  // =========================
-  // Teste do getpost
-  // =========================
   describe('getpost', () => {
     it('should call service with correct params and return result', async () => {
       const query: GetForumPostsDto = {

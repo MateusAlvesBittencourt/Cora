@@ -24,7 +24,10 @@ describe('ForumService', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         ForumService,
-        { provide: PrismaService, useValue: mockPrismaService },
+        {
+          provide: PrismaService,
+          useValue: mockPrismaService,
+        },
       ],
     }).compile();
 
@@ -39,6 +42,7 @@ describe('ForumService', () => {
   it('should be defined', () => {
     expect(service).toBeDefined();
   });
+
   describe('getForumPosts', () => {
     it('should return posts with nextCursor when more than take', async () => {
       const mockPosts = Array.from({ length: 11 }).map((_, i) => ({

@@ -1,12 +1,10 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
-import { PrismaService } from 'src/prisma/prisma.service';
-import { CreateReplyDto, GetForumPostsDto } from './dtos/forum.dto';
-import { Question } from '@prisma/client';
-
-export interface ForumPostsResponse {
-  data: Question[];
-  nextCursor: string | null;
-}
+import { PrismaService } from '../prisma/prisma.service';
+import {
+  ForumPostsResponse,
+  GetForumPostsDto,
+  CreateReplyDto,
+} from './dtos/forum.dto';
 
 @Injectable()
 export class ForumService {

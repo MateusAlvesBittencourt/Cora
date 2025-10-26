@@ -5,10 +5,12 @@ import {
   IsString,
   IsInt,
   Min,
+  IsNotEmpty,
+  IsBoolean,
   Max,
 } from 'class-validator';
 import { Transform, Type } from 'class-transformer';
-import { ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Question } from '@prisma/client';
 
 export class GetForumPostsDto {
@@ -63,6 +65,23 @@ export class GetForumPostsDto {
   take?: number;
 }
 
+export class CreateReplyDto {
+  @ApiProperty({
+    description: 'Reply text',
+    example: 'Esta é uma resposta ao post.',
+  })
+  @IsString()
+  @IsNotEmpty()
+  text: string;
+
+  @ApiProperty({
+    description: 'Indicates if the reply is anonymous',
+    example: false,
+  })
+  @IsBoolean()
+  @IsOptional()
+  is_anonymous?: boolean;
+}
 export class ForumPostsResponse {
   data: Question[];
   nextCursor: string | null;

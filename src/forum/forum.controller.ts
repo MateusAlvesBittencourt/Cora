@@ -1,6 +1,19 @@
-import { Controller, Get, Query, Req, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Post,
+  Query,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import { ForumService } from './forum.service';
-import { ForumPostsResponse, GetForumPostsDto } from './dtos/forum.dto';
+import {
+  CreateReplyDto,
+  ForumPostsResponse,
+  GetForumPostsDto,
+} from './dtos/forum.dto';
 import { AuthGuard } from '../auth/auth.guard';
 import type { AuthenticatedRequest } from '../auth/dtos/auth.dto';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
@@ -21,11 +34,18 @@ export class ForumController {
     @Query() query: GetForumPostsDto,
     @Req() req: AuthenticatedRequest,
   ): Promise<ForumPostsResponse> {
-    // eslint-disable-next-line no-console
-    console.log('ForumController.getpost called', {
-      query,
-      userId: req.payload.userId,
-    });
     return this.forumService.getForumPosts(query, req.payload.userId);
+  }
+
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(UserType.PARENT, UserType.SPECIALIST, UserType.ADMIN)
+  @Post('posts/:postId/replies')
+  async createReply(
+    @Param('postId') postId: string,
+    @Body() data: CreateReplyDto,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    const userId = req.payload.userId;
+    return this.forumService.createReply(postId, userId, data);
   }
 }

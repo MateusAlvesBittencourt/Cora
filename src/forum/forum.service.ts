@@ -1,6 +1,10 @@
-import { Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { ForumPostsResponse, GetForumPostsDto } from './dtos/forum.dto';
+import {
+  ForumPostsResponse,
+  GetForumPostsDto,
+  CreateReplyDto,
+} from './dtos/forum.dto';
 
 @Injectable()
 export class ForumService {
@@ -80,5 +84,52 @@ export class ForumService {
       data: posts.slice(0, take),
       nextCursor,
     };
+  }
+
+  async createReply(questionId: string, userId: string, data: CreateReplyDto) {
+    const { text, is_anonymous = false } = data;
+
+    const questionExists = await this.prisma.question.findUnique({
+      where: { question_id: questionId },
+    });
+
+    if (!questionExists) {
+      throw new HttpException(
+        'A pergunta informada não existe.',
+        HttpStatus.NOT_FOUND,
+      );
+    }
+
+    const reply = await this.prisma.reply.create({
+      data: {
+        text,
+        is_anonymous,
+        user_id: userId,
+        question_id: questionId,
+      },
+      include: {
+        user: {
+          select: {
+            user_id: true,
+            name: true,
+            profile_picture: true,
+          },
+        },
+      },
+    });
+
+    if (data.is_anonymous) {
+      const anonymousReply = {
+        ...reply,
+        user: {
+          user_id: null,
+          name: 'Anônimo',
+          profile_picture: null,
+        },
+      };
+      return anonymousReply;
+    }
+
+    return reply;
   }
 }

@@ -14,6 +14,9 @@ describe('ForumService', () => {
       findMany: jest.fn(),
       findUnique: jest.fn(),
     },
+    reply: {
+      create: jest.fn(),
+    },
     $queryRaw: jest.fn(),
   };
 
@@ -133,6 +136,90 @@ describe('ForumService', () => {
           cursor: { question_id: 'id2' },
         }),
       );
+    });
+  });
+
+  describe('createReply', () => {
+    it('should create a reply for an existing question', async () => {
+      (prisma.question.findUnique as jest.Mock).mockResolvedValue({
+        question_id: 'q1',
+        title: 'Pergunta teste',
+      });
+
+      const mockReply = {
+        reply_id: 'r1',
+        text: 'Minha resposta',
+        is_anonymous: false,
+        user_id: 'user1',
+        question_id: 'q1',
+        user: {
+          user_id: 'user1',
+          name: 'User One',
+          profile_picture: null,
+        },
+      };
+
+      (prisma.reply.create as jest.Mock).mockResolvedValue(mockReply);
+
+      const result = await service.createReply('q1', 'user1', {
+        text: 'Minha resposta',
+      });
+
+      expect(prisma.question.findUnique).toHaveBeenCalledWith({
+        where: { question_id: 'q1' },
+      });
+      expect(prisma.reply.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            text: 'Minha resposta',
+            user_id: 'user1',
+            question_id: 'q1',
+            is_anonymous: false,
+          }),
+        }),
+      );
+      expect(result).toEqual(mockReply);
+    });
+
+    it('should create an anonymous reply when is_anonymous = true', async () => {
+      (prisma.question.findUnique as jest.Mock).mockResolvedValue({
+        question_id: 'q1',
+      });
+
+      const mockReply = {
+        reply_id: 'r2',
+        text: 'Resposta anônima',
+        is_anonymous: true,
+        user_id: 'user1',
+        question_id: 'q1',
+        user: {
+          user_id: 'user1',
+          name: 'User One',
+          profile_picture: 'pic.png',
+        },
+      };
+
+      (prisma.reply.create as jest.Mock).mockResolvedValue(mockReply);
+
+      const result = await service.createReply('q1', 'user1', {
+        text: 'Resposta anônima',
+        is_anonymous: true,
+      });
+
+      expect(result.user).toEqual({
+        user_id: null,
+        name: 'Anônimo',
+        profile_picture: null,
+      });
+      expect(result.text).toBe('Resposta anônima');
+    });
+
+    it('should throw if question does not exist', async () => {
+      (prisma.question.findUnique as jest.Mock).mockResolvedValue(null);
+
+      await expect(
+        service.createReply('q999', 'user1', { text: 'teste' }),
+      ).rejects.toThrow('A pergunta informada não existe.');
     });
   });
 });

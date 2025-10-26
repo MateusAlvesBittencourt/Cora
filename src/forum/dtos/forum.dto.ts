@@ -1,0 +1,69 @@
+import {
+  IsOptional,
+  IsIn,
+  IsArray,
+  IsString,
+  IsInt,
+  Min,
+  Max,
+} from 'class-validator';
+import { Transform, Type } from 'class-transformer';
+import { ApiPropertyOptional } from '@nestjs/swagger';
+import { Question } from '@prisma/client';
+
+export class GetForumPostsDto {
+  @ApiPropertyOptional({ description: 'Busca por título ou texto' })
+  @IsOptional()
+  @IsString()
+  search?: string;
+
+  @ApiPropertyOptional({
+    enum: ['all', 'recent', 'mine'],
+    description: 'Filtro de posts',
+  })
+  @IsOptional()
+  @IsIn(['all', 'recent', 'mine'])
+  filter?: 'all' | 'recent' | 'mine';
+
+  @ApiPropertyOptional({
+    type: [String],
+    description: 'Keywords separadas por vírgula',
+  })
+  @IsOptional()
+  @Transform(({ value }) => {
+    if (typeof value === 'string') {
+      return value.split(',').map((v) => v.trim());
+    }
+    return value as string[];
+  })
+  @IsArray()
+  @IsString({ each: true })
+  keywords?: string[];
+
+  @ApiPropertyOptional({ enum: ['date', 'title'], description: 'Ordenação' })
+  @IsOptional()
+  @IsIn(['date', 'title'])
+  orderBy?: 'date' | 'title';
+
+  @ApiPropertyOptional({ description: 'Cursor para paginação' })
+  @IsOptional()
+  @IsString()
+  cursor?: string;
+
+  @ApiPropertyOptional({
+    minimum: 1,
+    maximum: 30,
+    description: 'Quantidade de itens por página',
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(30)
+  take?: number;
+}
+
+export class ForumPostsResponse {
+  data: Question[];
+  nextCursor: string | null;
+}

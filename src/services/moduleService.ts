@@ -97,9 +97,9 @@ async createModule(payload: ModuleCardRequestDto): Promise<ModuleCardResponseDto
     return this.fetchData<ModuleCardResponseDto[]>(`/module/search?${params.toString()}`);
   }
 
-  // async getModuleById(id: string): Promise<ModuleResponseDto> {
-  //   return this.fetchData<ModuleResponseDto>(`/module/id/${id}`);
-  // }
+  async getModuleById(id: string): Promise<any> {
+    return this.fetchData<any>(`/module/id/${id}`);
+  }
 }
 
 export default new ModuleService();

@@ -10,17 +10,21 @@ import RedHeartIcon from "../icons/RedHeartIcon";
 import CircleGreenHeartIcon from "../icons/CircleGreenHeartIcon";
 import ArrowIcon from "../icons/ArrowIcon";
 import CircleHeartIcon from "../icons/CircleHeartIcon";
-import ModuleText from "../components/Module/ModuleText";
 
-/** Tipos auxiliares para tolerar diferentes formatos vindos da API */
 type MaybeString = string | null | undefined;
+type ImageVariant = "left-image" | "right-image" | "default";
+type BackendTemplate = "TEXT" | "TEXT_HEADING" | "IMAGE_TEXT";
+
 interface ViewContent {
   content_id: string;
-  text: string;
+  block_id: string;
+  title?: MaybeString;
+  text?: MaybeString;
   image?: MaybeString;
-  template?: MaybeString; // p.ex.: "TEXT", "IMAGE_TEXT_LEFT", "IMAGE_TEXT_RIGHT"
+  template?: BackendTemplate | MaybeString;
   video_link?: MaybeString;
-  variant?: "left-image" | "right-image";
+  variant?: ImageVariant | MaybeString;
+  _index?: number;
 }
 
 interface ViewModuleData {
@@ -32,20 +36,40 @@ interface ViewModuleData {
   contents: ViewContent[];
 }
 
-/** Heurística para inferir a variante de imagem+texto */
 function inferVariant(c: ViewContent): "left-image" | "right-image" {
-  if (c.variant === "left-image" || c.variant === "right-image") return c.variant;
-  const tpl = (c.template || "").toLowerCase();
+  const v = (c.variant || "").toString();
+  if (v === "left-image" || v === "right-image") return v;
+  const tpl = (c.template || "").toString().toLowerCase();
   if (tpl.includes("right")) return "right-image";
   if (tpl.includes("left")) return "left-image";
   return "left-image";
 }
 
-/** Testa se o conteúdo é imagem+texto */
 function isImageText(c: ViewContent): boolean {
   const hasImage = typeof c.image === "string" && c.image.trim().length > 0;
-  const tpl = (c.template || "").toUpperCase();
+  const tpl = (c.template || "").toString().toUpperCase();
   return hasImage || tpl.includes("IMAGE_TEXT");
+}
+
+function groupByBlock(contents: ViewContent[]) {
+  const order: string[] = [];
+  const map = new Map<string, ViewContent[]>();
+
+  for (const c of contents) {
+    const bid = (c.block_id ?? "no-block").toString();
+    if (!map.has(bid)) {
+      map.set(bid, []);
+      order.push(bid);
+    }
+    map.get(bid)!.push(c);
+  }
+
+  for (const bid of order) {
+    const arr = map.get(bid)!;
+    arr.sort((a, b) => (a._index ?? 0) - (b._index ?? 0));
+  }
+
+  return order.map((bid) => ({ block_id: bid, items: map.get(bid)! }));
 }
 
 export default function ViewModule() {
@@ -73,60 +97,39 @@ export default function ViewModule() {
 
       try {
         const res = await moduleService.getModuleById(id);
-        console.log('res', res)
         if (!mounted) return;
 
-        // Normalização leve para manter compatibilidade
+        const incoming = (res as any) || {};
+
         const normalized: ViewModuleData = {
-          module_id: (res as any).module_id,
-          title: res.title,
-          synopsis: (res as any).synopsis,
-          thumbnail: (res as any).thumbnail,
-          age_group: (res as any).age_group,
-          contents: (res.contents || []).map((c: any) => ({
+          module_id: incoming.module_id,
+          title: incoming.title,
+          synopsis: incoming.synopsis,
+          thumbnail: incoming.thumbnail,
+          age_group: incoming.age_group,
+          contents: (incoming.contents || []).map((c: any, idx: number) => ({
             content_id: String(c.content_id ?? crypto.randomUUID()),
-            text: String(c.text ?? ""),
+            block_id: String(c.block_id ?? "no-block"),
+            title: c.title,
+            text: c.text,
             image: c.image,
             template: c.template,
             video_link: c.video_link,
             variant: c.variant,
+            _index: idx,
           })),
         };
 
         setData(normalized);
       } catch (e: any) {
-        // Detecta falta de autenticação (o service lança quando não há token)
         const message = String(e?.message || "");
-        console.log('msg', message)
-        if (message.toLowerCase().includes("authentication")) {
+        if (message.toLowerCase().includes("authentication") || e?.status === 401 || e?.statusCode === 401) {
           setAuthError(true);
           setErrMsg("Você precisa estar autenticado para ver este módulo.");
+        } else if (e?.status === 404 || e?.statusCode === 404) {
+          setErrMsg("Módulo não encontrado.");
         } else {
-          setErrMsg("Não foi possível carregar o módulo. Exibindo exemplo.");
-          // Fallback simples apenas para não quebrar a UI
-          const fallback: ViewModuleData = {
-            title: "Módulo Exemplo",
-            synopsis: "Sinopse de exemplo para visualização.",
-            thumbnail: "",
-            age_group: ["4 a 6 anos"],
-            contents: [
-              {
-                content_id: "1",
-                text: "Conteúdo 1 - Este é o primeiro conteúdo do módulo exemplo.",
-              },
-              {
-                content_id: "2",
-                text: "Conteúdo 2 - Este é o segundo conteúdo do módulo exemplo.",
-              },
-              {
-                content_id: "3",
-                text: "Imagem + texto de exemplo.",
-                image: "https://picsum.photos/seed/example/600/400",
-                template: "IMAGE_TEXT_LEFT",
-              },
-            ],
-          };
-          setData(fallback);
+          setErrMsg("Não foi possível carregar o módulo.");
         }
       } finally {
         if (mounted) setLoading(false);
@@ -139,23 +142,16 @@ export default function ViewModule() {
     };
   }, [id]);
 
-  const ageBadges = useMemo(() => {
-    if (!data?.age_group) return [];
-    if (Array.isArray(data.age_group)) return data.age_group;
-    // pode vir string "a,b,c"
-    return String(data.age_group)
-      .split(",")
-      .map((s) => s.trim())
-      .filter(Boolean);
-  }, [data?.age_group]);
+  const groupedBlocks = useMemo(() => groupByBlock(data?.contents || []), [data?.contents]);
+  const firstBlock = groupedBlocks[0];
+  const otherBlocks = groupedBlocks.slice(1);
 
   const handleBack = () => {
-    // se vier de outra página interna:
     if (window.history.length > 1) navigate(-1);
     else navigate("/contents");
   };
 
-  if (loading) {
+  if (loading)
     return (
       <div className="container">
         <div className="top-bar">
@@ -164,13 +160,10 @@ export default function ViewModule() {
           </button>
         </div>
         <div className="content-section">
-          <div className="loading-container">
-            <p>Carregando módulo...</p>
-          </div>
+          <p>Carregando módulo...</p>
         </div>
       </div>
     );
-  }
 
   if (authError && !data) {
     return (
@@ -192,14 +185,12 @@ export default function ViewModule() {
 
   return (
     <div className="container">
-      {/* Top bar */}
       <div className="top-bar">
         <button className="voltar-button" onClick={handleBack}>
           <ArrowIcon className="voltar-icon" color="#FFFFFF" circleColor="transparent" /> Voltar
         </button>
       </div>
 
-      {/* Background shapes */}
       <div className="background-elements">
         <FatCircleIcon className="bg-circle top-left" color="#7ABBD7" width={400} height={400} />
         <CircleIcon className="bg-circle top-right" color="#FDC647" width={300} height={300} />
@@ -212,129 +203,159 @@ export default function ViewModule() {
 
         {data ? (
           <>
-            {/* Header com thumbnail + título + sinopse + badges */}
+            {/* HEADER */}
             <div className="container-title" style={{ marginBottom: 24 }}>
               <div className="heart-icon">
-                <CircleHeartIcon
-                  width={70}
-                  height={70}
-                  circleColor="#fff"
-                  heartColor="red"
-                  rotate={0}
-                  direction="right"
-                />
+                <CircleHeartIcon width={70} height={70} circleColor="#fff" heartColor="red" rotate={0} direction="right" />
               </div>
-
-              {/* Thumbnail opcional */}
-              {data.thumbnail && data.thumbnail.trim().length > 0 && (
-                <div style={{ marginBottom: 16 }}>
-                  <img
-                    src={data.thumbnail}
-                    alt="Capa do módulo"
-                    style={{
-                      width: "100%",
-                      maxHeight: 360,
-                      objectFit: "cover",
-                      borderRadius: 16,
-                      border: "3px solid #e2e8f0",
-                    }}
-                  />
-                </div>
-              )}
-
               <h2 className="title" style={{ marginBottom: 8 }}>{data.title}</h2>
 
-              {/* Sinopse opcional */}
-              {data.synopsis && (
-                <p className="textarea" style={{ marginTop: 0 }}>{data.synopsis}</p>
-              )}
+              {/* Primeiro bloco (sem fundo, com tipografia Alexandria) */}
+              {firstBlock && firstBlock.items.length > 0 && (
+                <div className="template-reset template-typo" style={{ marginTop: 16 }}>
+                  {firstBlock.items.map((c, idx) => {
+                    const template = (c.template || "").toString().toUpperCase();
 
-              {/* Badges de faixa etária */}
-              {ageBadges.length > 0 && (
-                <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginTop: 12 }}>
-                  {ageBadges.map((ag) => (
-                    <span
-                      key={ag}
-                      style={{
-                        background: "#fff",
-                        color: "#374151",
-                        border: "2px solid #e5e7eb",
-                        padding: "6px 10px",
-                        borderRadius: 12,
-                        fontWeight: 700,
-                        fontSize: 13,
-                      }}
-                    >
-                      {ag}
-                    </span>
-                  ))}
+                    if (template === "TEXT_HEADING") {
+                      return (
+                        <div key={c.content_id || idx} style={{ marginBottom: 16, background: "transparent" }}>
+                          {c.title && <h3>{c.title}</h3>}
+                          {c.text && <p>{c.text}</p>}
+                        </div>
+                      );
+                    }
+
+                    if (isImageText(c)) {
+                      const side = inferVariant(c);
+                      const imageEl = c.image && (
+                        <img
+                          src={String(c.image)}
+                          alt=""
+                          style={{
+                            width: 240,
+                            height: 240,
+                            objectFit: "cover",
+                            borderRadius: 12,
+                            border: "3px solid #e2e8f0",
+                          }}
+                        />
+                      );
+                      const textEl = (
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <p>{c.text || ""}</p>
+                        </div>
+                      );
+
+                      return (
+                        <div
+                          key={c.content_id || idx}
+                          className="template-typo"
+                          style={{ display: "flex", gap: 16, flexWrap: "wrap", marginBottom: 16 }}
+                        >
+                          {side === "left-image" ? (
+                            <>
+                              {imageEl}
+                              {textEl}
+                            </>
+                          ) : (
+                            <>
+                              {textEl}
+                              {imageEl}
+                            </>
+                          )}
+                        </div>
+                      );
+                    }
+
+                    return (
+                      <div key={c.content_id || idx} className="template-typo" style={{ marginBottom: 16 }}>
+                        <p>{c.text || ""}</p>
+                      </div>
+                    );
+                  })}
                 </div>
               )}
             </div>
 
-            {/* Conteúdos */}
-            {data.contents.length === 0 && (
-              <div className="no-content-message">Nenhum conteúdo disponível para este módulo.</div>
-            )}
+            {/* OUTROS BLOCOS */}
+            {otherBlocks.map(({ block_id, items }) => (
+              <div
+                key={block_id}
+                style={{
+                  background: "#d9d9d959",
+                  boxShadow: "0px 2px 6px rgba(0, 0, 0, 0.1)",
+                  borderRadius: 18,
+                  padding: 16,
+                  marginBottom: 18,
+                }}
+              >
+                {items.map((c, idx) => {
+                  const template = (c.template || "").toString().toUpperCase();
 
-            {data.contents.map((c, idx) => {
-              if (!isImageText(c)) {
-                // Texto puro
-                return (
-                  <div key={c.content_id || `${idx}-t`} style={{ position: "relative", marginBottom: 16 }}>
-                    <ModuleText text={c.text} readOnly={true} />
-                  </div>
-                );
-              }
+                  if (template === "TEXT_HEADING") {
+                    return (
+                      <div key={c.content_id || idx} className="template-reset template-typo" style={{ marginBottom: 16 }}>
+                        {c.title && <h3>{c.title}</h3>}
+                        {c.text && <p>{c.text}</p>}
+                      </div>
+                    );
+                  }
 
-              // Imagem + texto
-              const side = inferVariant(c);
-              const imageEl = (
-                <img
-                  src={String(c.image)}
-                  alt="Bloco do módulo"
-                  style={{
-                    width: 240,
-                    height: 240,
-                    objectFit: "cover",
-                    borderRadius: 12,
-                    border: "3px solid #e2e8f0",
-                    flexShrink: 0,
-                  }}
-                />
-              );
+                  if (isImageText(c)) {
+                    const side = inferVariant(c);
+                    const imageEl = c.image && (
+                      <img
+                        src={String(c.image)}
+                        alt=""
+                        style={{
+                          width: 240,
+                          height: 240,
+                          objectFit: "cover",
+                          borderRadius: 12,
+                          border: "3px solid #e2e8f0",
+                        }}
+                      />
+                    );
+                    const textEl = (
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <p>{c.text || ""}</p>
+                      </div>
+                    );
+                    return (
+                      <div
+                        key={c.content_id || idx}
+                        className="template-reset template-typo"
+                        style={{
+                          display: "flex",
+                          gap: 16,
+                          alignItems: "flex-start",
+                          marginBottom: 16,
+                          flexWrap: "wrap",
+                        }}
+                      >
+                        {side === "left-image" ? (
+                          <>
+                            {imageEl}
+                            {textEl}
+                          </>
+                        ) : (
+                          <>
+                            {textEl}
+                            {imageEl}
+                          </>
+                        )}
+                      </div>
+                    );
+                  }
 
-              const textEl = (
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <ModuleText text={c.text} readOnly={true} />
-                </div>
-              );
-
-              return (
-                <div
-                  key={c.content_id || `${idx}-it`}
-                  style={{
-                    display: "flex",
-                    gap: 16,
-                    alignItems: "flex-start",
-                    marginBottom: 16,
-                    flexWrap: "wrap",
-                  }}
-                >
-                  {side === "left-image" ? (
-                    <>
-                      {imageEl}
-                      {textEl}
-                    </>
-                  ) : (
-                    <>
-                      {textEl}
-                      {imageEl}
-                    </>
-                  )}
-                </div>
-              );
-            })}
+                  return (
+                    <div key={c.content_id || idx} className="template-reset template-typo" style={{ marginBottom: 16 }}>
+                      <p>{c.text || ""}</p>
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
           </>
         ) : (
           <div className="no-content-message">Nenhum conteúdo disponível para este módulo.</div>

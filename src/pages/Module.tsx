@@ -27,19 +27,7 @@ type ContentItem =
   | { id_content: number; type: "TEXT_HEADING"; title: string; body: string }
   | { id_content: number; type: "IMAGE_TEXT"; text: string; image: File | null; variant: ImageVariant };
 
-type CreateContent =
-  | { type: "TEXT"; text: string }
-  | { type: "IMAGE_TEXT"; text: string; variant: ImageVariant; imageUrl: string };
-
 type Block = { id_block: number; items: ContentItem[] };
-
-type CreateModulePayload = {
-  title: string;
-  synopsis: string;
-  age_group: string[];
-  contents: CreateContent[]; // flatten dos blocos, em ordem
-  thumbnail: string;
-};
 
 type ContentCreateDto = {
   title?: string;

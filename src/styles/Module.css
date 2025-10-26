@@ -726,3 +726,32 @@ body {
     display: none;
   }
 }
+
+.template-typo,
+.template-typo * {
+  font-family: "Alexandria", sans-serif;
+  color: rgb(100, 100, 100);
+  line-height: 1.6; /* mais confortável para blocos longos */
+  font-weight: 400;
+}
+
+.template-typo p {
+  font-size: 1.1rem;
+  margin: 0;
+  margin-top: 1rem;
+  text-align: justify; /* deixa o texto mais alinhado visualmente */
+}
+
+.template-typo h3 {
+  font-weight: 700;
+  margin: 0 0 8px 0;
+  font-size: 1.3rem;
+  line-height: 1.4;
+  color: rgb(100, 100, 100);
+}
+
+/* ===== Aparência dos blocos ===== */
+.content-section > div[style*="background"] {
+  padding: 32px !important; /* mais espaçamento interno */
+  border-radius: 20px !important;
+}

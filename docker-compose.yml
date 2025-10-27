@@ -39,6 +39,19 @@ services:
       - nest-network
     command: sh -c "npx prisma migrate deploy && node dist/src/main.js"
 
+  nginx:
+    image: nginx:stable-alpine
+    container_name: cora-nginx
+    restart: always
+    ports:
+      - "80:80"
+    depends_on:
+      - app
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - nest-network
+
 volumes:
   postgres_data:
 

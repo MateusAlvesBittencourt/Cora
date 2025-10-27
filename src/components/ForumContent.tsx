@@ -14,6 +14,9 @@ import RafaImg from "../assets/Rafa.png";
 import VitorImg from "../assets/Vitor.png";
 import forumService from "../services/forumService";
 import type { Question } from "../types/forum";
+import { useNavigate } from 'react-router-dom';
+
+
 
 type ForumPost = {
   id: string;
@@ -87,6 +90,7 @@ const ForumContent: React.FC = () => {
   const [loadingMore, setLoadingMore] = useState(false);
   const [cursor, setCursor] = useState<string | null>(null);
   const [hasMore, setHasMore] = useState(true);
+  const navigate = useNavigate();
   const [isSmallScreen, setIsSmallScreen] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     return window.innerWidth <= 840;
@@ -174,7 +178,7 @@ const ForumContent: React.FC = () => {
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  const handlePublishPost = () => console.log("Abrir modal de nova publicação");
+  const handlePublishPost = () => { navigate("/post-question");  };
   const handlePostClick = (postId: string) => console.log("Navegar para pergunta:", postId);
 
   const AvatarImage: React.FC<{ src?: string | null; alt: string }> = ({ src, alt }) => {

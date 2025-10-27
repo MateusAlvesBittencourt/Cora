@@ -19,10 +19,10 @@ export const Navbar: React.FC = () => {
   };
 
   const bgColor = routeColors[location.pathname];
+  
   return (
     <AppBar
-      position="static"
-      elevation={1}
+      elevation={0}
       sx={{
         backgroundColor: bgColor,
         position: "fixed",

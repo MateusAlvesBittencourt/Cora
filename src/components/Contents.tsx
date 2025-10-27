@@ -203,7 +203,7 @@ const Contents: React.FC = () => {
                   "Navegar pelas diferentes categorias",
                   "Aguardar novos conteúdos em breve",
                 ]}
-              type={searchTerm.trim() ? "search" : "empty"} description={""}          />
+              type={searchTerm.trim() ? "search" : "empty"}  />
         ) : (
           <div className="card-grid">
             {filteredModules.map((module) => (

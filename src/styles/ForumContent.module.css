@@ -1,5 +1,5 @@
 .forumPage {
-  padding: 3rem 3rem;
+  padding: 8rem 8rem;
   max-width: none;
   width: 100%;
   margin: 0 auto;
@@ -89,7 +89,6 @@
   justify-content: center;
   pointer-events: none;
 }
-
 .categoriesWrapper { 
   display: flex;
   justify-content: center;

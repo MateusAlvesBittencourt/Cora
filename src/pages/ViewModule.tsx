@@ -10,6 +10,7 @@ import RedHeartIcon from "../icons/RedHeartIcon";
 import CircleGreenHeartIcon from "../icons/CircleGreenHeartIcon";
 import ArrowIcon from "../icons/ArrowIcon";
 import CircleHeartIcon from "../icons/CircleHeartIcon";
+import authService from "../services/authService";
 
 type MaybeString = string | null | undefined;
 type ImageVariant = "left-image" | "right-image" | "default";
@@ -152,7 +153,14 @@ export default function ViewModule() {
 
   const handleBack = () => {
     if (window.history.length > 1) navigate(-1);
-    else navigate("/contents");
+    else {
+      const userType = authService.getCurrentUserType();
+      if (userType === "admin") {
+        navigate("/admin/contents");
+      } else {
+        navigate("/contents");
+      }
+    }
   };
 
   if (loading)

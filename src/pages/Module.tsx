@@ -20,6 +20,8 @@ import ModuleImageText from "../components/Module/ModuleImageText";
 import ModuleService from "../services/moduleService";
 import ModuleTextHeading from "../components/Module/ModuleTextHeading";
 
+import authService from "../services/authService";
+
 type ImageVariant = "left-image" | "right-image";
 
 type ContentItem =
@@ -195,7 +197,14 @@ export default function Module() {
 
   const handleVoltar = () => {
     if (step === 2) setStep(1);
-    else navigate("/contents");
+    else {
+      const userType = authService.getCurrentUserType();
+      if (userType === "admin") {
+        navigate("/admin/contents");
+      } else {
+        navigate("/contents");
+      }
+    }
   };
 
   const handleTemplateSelect = (templateId: string, variantId?: string) => {

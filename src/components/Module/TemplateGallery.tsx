@@ -355,6 +355,8 @@ export function TemplateGallery({
   >({});
   const [isClosing, setIsClosing] = useState(false);
 
+  console.log(setSelectedVariants)
+
   const handleClose = () => {
     setIsClosing(true);
     setTimeout(() => {

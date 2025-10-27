@@ -1,5 +1,3 @@
-import CircleHeartIcon from "../../icons/CircleHeartIcon";
-
 type Props = {
   title: string;
   setTitle?: (v: string) => void;

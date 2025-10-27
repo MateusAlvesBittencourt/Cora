@@ -28,7 +28,6 @@ const EditChildren: React.FC = () => {
 
   const [errors, setErrors] = useState<string[]>([]);
   const [errorsYear, setErrorsYear] = useState<string[]>([]);
-  const [hasTriedSave, setHasTriedSave] = useState(false);
 
   const handleVoltar = () => {
     if (step === 2) {
@@ -69,8 +68,6 @@ const EditChildren: React.FC = () => {
   };
 
   const handleSave = () => {
-    setHasTriedSave(true);
-
     const newErrors = children.map((child) =>{
       return child.name.trim() === "" ? "Nome é obrigatório" : ""
     });

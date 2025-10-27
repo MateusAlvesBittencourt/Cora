@@ -15,16 +15,18 @@ import Contents from "./pages/Contents";
 import Login from "./pages/Login";
 import Registration from "./pages/Registration";
 import SpecialistRegistration from "./pages/SpecialistRegistration";
+import EditChildren from "./pages/EditChildren";
+import Forum from "./pages/Forum";
+import PostYourQuestion from "./pages/PostYourQuestion";
 import ViewModule from "./pages/ViewModule";
+import Module from "./pages/Module";
 
-const Layout = () => {
-  return (
-    <>
-      <Navbar />
-      <Outlet />
-    </>
-  );
-};
+const Layout = () => (
+  <>
+    <Navbar />
+    <Outlet />
+  </>
+);
 
 const AdminLayout = () => (
   <>
@@ -35,78 +37,67 @@ const AdminLayout = () => (
 
 function App() {
   return (
-    <Router>
-      <AuthProvider>
+    <AuthProvider>
+      <Router>
         <Routes>
           <Route path="/" element={<Login />} />
           <Route path="/login" element={<Login />} />
           <Route path="/registration" element={<Registration />} />
+          <Route path="/create-module" element={<Module />} />
+          <Route path="/edit-children" element={<EditChildren />} />
+          <Route path="/post-question" element={<PostYourQuestion />} />
           <Route element={<ProtectedRoute />}>
             <Route path="/view-module/:id" element={<ViewModule />} />
             <Route path="/module" element={<ViewModule />} />
-            {/* Rota de fallback */}
+          </Route>
+          <Route
+            path="/card-module"
+            element={
+              <CardModule
+                title="teste"
+                sinopsys="teste"
+                thumbnail="teste"
+                ageGroup="teste"
+              />
+            }
+          />
+          <Route element={<Layout />}>
+            <Route path="/account" element={<Account />} />
+            <Route path="/contents" element={<Contents />} />
+            <Route path="/forum" element={<Forum />} />
             <Route
-              path="/card-module"
+              path="/specialists"
               element={
-                <CardModule
-                  title={"teste"}
-                  sinopsys={"teste"}
-                  thumbnail={"teste"}
-                  ageGroup={"teste"}
-                />
+                <div style={{ padding: "2rem", textAlign: "center" }}>
+                  Página dos Especialistas
+                </div>
               }
             />
-            <Route element={<Layout />}>
-              <Route
-                path="/account"
-                element={<Account />}
-              />
-              <Route path="/contents" element={<Contents />} />
-              <Route
-                path="/forum"
-                element={
-                  <div style={{ padding: "2rem", textAlign: "center" }}>
-                    Página do Fórum
-                  </div>
-                }
-              />
-              <Route
-                path="/specialists"
-                element={
-                  <div style={{ padding: "2rem", textAlign: "center" }}>
-                    Página dos Especialistas
-                  </div>
-                }
-              />
-            </Route>
-            <Route path="/admin" element={<AdminLayout />}>
-              <Route
-                path="specialist-registration"
-                element={<SpecialistRegistration />}
-              />
-              <Route
-                path="specialists"
-                element={
-                  <div style={{ padding: "2rem", textAlign: "center" }}>
-                    Página dos Especialistas
-                  </div>
-                }
-              />
-              <Route
-                path="forum"
-                element={
-                  <div style={{ padding: "2rem", textAlign: "center" }}>
-                    Página do Fórum
-                  </div>
-                }
-              />
-              <Route
-                path="contents" element={<AdminContents />} />
-            </Route>
           </Route>
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route path="specialist-registration" element={<SpecialistRegistration />} />
+            <Route
+              path="specialists"
+              element={
+                <div style={{ padding: "2rem", textAlign: "center" }}>
+                  Página dos Especialistas
+                </div>
+              }
+            />
+            <Route path="forum" element={<Forum />} />
+            <Route path="contents" element={<AdminContents />} />
+          </Route>
+          <Route
+            path="*"
+            element={
+              <div style={{ padding: "2rem", textAlign: "center" }}>
+                Página não encontrada
+              </div>
+            }
+          />
         </Routes>
-      </AuthProvider>
-    </Router>
+      </Router>
+    </AuthProvider>
   );
 }
 

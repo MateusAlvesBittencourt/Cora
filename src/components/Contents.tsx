@@ -168,22 +168,31 @@ const Contents: React.FC = () => {
           </div>
         </div>
 
-        {!searchTerm.trim() && (
-          <div className="categories-wrapper">
-            <Categories
-              selectedCategory={selectedCategory}
-              onCategoryChange={setSelectedCategory}
-            />
-          </div>
-        )}
+        <div className="categories-wrapper">
+          <Categories
+            selectedCategory={selectedCategory}
+            onCategoryChange={(category) => {
+              if (category === "Para você" || category === "Recentes" || category === "Populares") {
+                setSelectedCategory(category);
+              }
+            }}
+            type="content"
+          />
+        </div>
 
         {loading ? (
           <div className="loading-message">Carregando módulos...</div>
         ) : filteredModules.length === 0 ? (
           <EmptyState
-              icon="📚"
-              title="Nenhum módulo disponível no momento"
-              suggestions={searchTerm.trim()
+            icon="📚"
+            title="Nenhum módulo disponível no momento"
+            description={
+              searchTerm.trim()
+                ? "Não encontramos módulos com esse termo de busca."
+                : "Não há módulos disponíveis no momento para os filtros selecionados."
+            }
+            suggestions={
+              searchTerm.trim()
                 ? [
                   "Verificar se digitou corretamente",
                   "Tentar palavras mais simples",
@@ -194,7 +203,7 @@ const Contents: React.FC = () => {
                   "Navegar pelas diferentes categorias",
                   "Aguardar novos conteúdos em breve",
                 ]}
-              type={searchTerm.trim() ? "search" : "empty"} description={""}          />
+              type={searchTerm.trim() ? "search" : "empty"}  />
         ) : (
           <div className="card-grid">
             {filteredModules.map((module) => (

@@ -10,7 +10,6 @@ const AdminContents: React.FC = () => {
   return (
     <Box sx={{ position: "relative", minHeight: "100vh" }}>
       <Contents />
-
       {userType === "admin" && (
         <Button
           variant="contained"

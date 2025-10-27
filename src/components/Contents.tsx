@@ -148,69 +148,85 @@ const Contents: React.FC = () => {
             <h1 className="contents-greeting">Olá, Maria!</h1>
           </div>
 
-        <p className="contents-question">O que você gostaria de aprender hoje?</p>
+          <p className="contents-question">
+            O que você gostaria de aprender hoje?
+          </p>
 
-        <div className="search-container">
-          <SearchBar onSearch={setSearchTerm} />
+          <div className="search-container">
+            <SearchBar onSearch={setSearchTerm} />
+          </div>
+          <div className="filter-age-row">
+            <button
+              ref={filterBtnRef}
+              className="filter-age-btn"
+              onClick={openPopup}
+              type="button"
+            >
+              Filtrar por idade
+            </button>
+            {showPopup && (
+              <Popup
+                ageFilters={ageFilters}
+                onAgeFilterChange={handleAgeFilterChange}
+                onClose={() => setShowPopup(false)}
+                position={popupPosition}
+              />
+            )}
+          </div>
         </div>
 
-        <div className="filter-age-row">
-          <button
-            ref={filterBtnRef}
-            className="filter-age-btn"
-            onClick={openPopup}
-            type="button"
-          >
-            Filtrar por idade
-          </button>
-          {showPopup && (
-            <Popup
-              ageFilters={ageFilters}
-              onAgeFilterChange={handleAgeFilterChange}
-              onClose={() => setShowPopup(false)}
-              position={popupPosition}
-            />
-          )}
+        <div className="categories-wrapper">
+          <Categories
+            selectedCategory={selectedCategory}
+            onCategoryChange={(category) => {
+              if (category === "Para você" || category === "Recentes" || category === "Populares") {
+                setSelectedCategory(category);
+              }
+            }}
+            type="content"
+          />
         </div>
+
+        {loading ? (
+          <div className="loading-message">Carregando módulos...</div>
+        ) : filteredModules.length === 0 ? (
+          <EmptyState
+            icon="📚"
+            title="Nenhum módulo disponível no momento"
+            description={
+              searchTerm.trim()
+                ? "Não encontramos módulos com esse termo de busca."
+                : "Não há módulos disponíveis no momento para os filtros selecionados."
+            }
+            suggestions={
+              searchTerm.trim()
+                ? [
+                  "Verificar se digitou corretamente",
+                  "Tentar palavras mais simples",
+                  "Modificar os filtros de idade",
+                ]
+                : [
+                  "Experimentar outras faixas etárias",
+                  "Navegar pelas diferentes categorias",
+                  "Aguardar novos conteúdos em breve",
+                ]}
+              type={searchTerm.trim() ? "search" : "empty"}  />
+        ) : (
+          <div className="card-grid">
+            {filteredModules.map((module) => (
+              <CardModule
+                key={module.module_id}
+                moduleId={module.module_id}
+                title={module.title}
+                sinopsys={module.synopsis}
+                thumbnail={module.thumbnail}
+                ageGroups={module.age_group}
+              />
+            ))}
+          </div>
+        )}
       </div>
-
-      <div className="categories-wrapper">
-        <Categories
-          selectedCategory={selectedCategory}
-          onCategoryChange={setSelectedCategory}
-        />
-      </div>
-
-      {loading ? (
-        <div className="loading-message">Carregando módulos...</div>
-      ) : filteredModules.length === 0 ? (
-        <EmptyState
-          description="Nenhum módulo disponível no momento"
-          icon="📚"
-          title="Nenhum módulo disponível no momento"
-          suggestions={
-            searchTerm.trim()
-              ? ["Verificar se digitou corretamente", "Tentar palavras mais simples", "Modificar os filtros de idade"]
-              : ["Experimentar outras faixas etárias", "Navegar pelas diferentes categorias", "Aguardar novos conteúdos em breve"]
-          }
-          type={searchTerm.trim() ? "search" : "empty"}
-        />
-      ) : (
-        <div className="card-grid">
-          {filteredModules.map((module) => (
-            <CardModule
-              key={module.module_id}
-              moduleId={module.module_id}
-              title={module.title}
-              sinopsys={module.synopsis}
-              thumbnail={module.thumbnail}
-              ageGroups={module.age_group} // string[]
-            />
-          ))}
-        </div>
-      )}
-    </div>
-  </>
+    </>
   );
 };
 

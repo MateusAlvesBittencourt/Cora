@@ -3,7 +3,6 @@ import type { ModuleCardRequestDto, ModuleCardResponseDto } from "../types/modul
 const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
 class ModuleService {
-
   private async fetchData<T>(url: string): Promise<T> {
     try {
       const token = this.getAuthToken();

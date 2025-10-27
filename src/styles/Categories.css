@@ -1,5 +1,4 @@
 .categories-container {
-  margin-top: 2rem;
   width: 100%;
 }
 
@@ -52,20 +51,18 @@
   font-weight: normal;
 }
 
-/* Responsividade */
+/* Responsividade corrigida */
 @media (max-width: 768px) {
   .categories-title {
-    font-size: 12.2rem;
+    font-size: 2.4rem;
     margin-bottom: 1.2rem;
   }
-
   .categories-tabs {
-    gap: 1.2rem;
+    gap: 1rem;
   }
-
   .category-tab {
-    font-size: 12.2rem;
-    padding: 0.5rem 0;
+    font-size: 1.6rem;
+    padding: 0.4rem 0;
   }
 }
 
@@ -74,26 +71,37 @@
     margin-top: 2.5rem;
     margin-bottom: 1rem;
   }
-
   .categories-title {
-    font-size: 3.5rem;
-    margin-bottom: 1.2rem;
+    font-size: 2rem;
+    margin-bottom: 1rem;
   }
-
   .categories-tabs {
-    justify-content: space-between;
-    width: 100%;
-    margin-bottom: 2.5rem;
+    justify-content: center;
+    gap: 1.2rem;
   }
 
   .category-tab {
-    font-size: 2.1rem;
-    padding: 0.5rem 0.8rem;
-    font-weight: 500;
+    font-size: 1.8rem;
+    padding: 0.5rem 0;
   }
+}
 
+@media (max-width: 480px) {
+  .categories-tabs {
+    gap: 0.5rem;
+    margin-bottom: 2.5rem;
+    justify-content: space-between;
+    width: 100%;
+    margin-bottom: 2rem;
+  }
+  .category-tab {
+    font-size: 1.4rem;
+    padding: 0.4rem 0.6rem;
+    font-weight: 500;
+    min-width: fit-content;
+  }
   .category-tab.active {
-    font-size: 1.3rem;
+    font-size: 1.4rem;
     font-weight: 700;
   }
 }

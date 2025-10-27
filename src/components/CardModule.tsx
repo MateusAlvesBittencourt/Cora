@@ -3,7 +3,13 @@ import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import styles from "../styles/CardModule.module.css";
 
-const COLORS = ["#FF5757", "#4A90E2", "#50C878", "#9370DB"];
+// Definindo cores disponíveis
+const COLORS = [
+  "#FF5757", // vermelho
+  "#4A90E2", // azul
+  "#50C878", // verde
+  "#9370DB", // roxo
+];
 
 interface CardModuleProps {
   moduleId?: string;

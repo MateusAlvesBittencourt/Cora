@@ -1,0 +1,247 @@
+*{
+  font-family: "Alexandria";
+}
+
+.editChildren-container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 100vh;
+  background-repeat: no-repeat;
+  background-position: left center;
+  background-size: contain;
+  padding-right: 10%;
+  overflow-y: auto;
+  z-index: 1; 
+  margin:60px;
+}
+
+/*BOTÃO VOLTAR*/
+.top-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin-bottom: 40px; 
+}
+
+.back-button{
+  margin-left: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  padding: 10px 24px;
+  font-size: 18px;
+  font-weight: 500;
+  cursor: pointer;
+  background-color: #ED67A3;
+  color: white;
+}
+
+.top-bar{
+  background-color: #ED67A3 !important;
+}
+
+.Arrow-icon{
+  width: 30px;
+  height: 30px;
+  background-color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.background-elements{
+  position: fixed;
+  height: 100%;
+  width: 100%;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.error-message {
+  color: #e74c3c;      
+  font-size: 0.9rem;
+  margin-top: 4px;
+  margin-left: 2px;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.background-elements svg,
+.background-elements img {
+  position: absolute;
+  z-index: 0;
+}
+
+.fatCircleIcon{
+  top: 50px;
+  left: -175px;
+  width: 250px;
+  height: auto;
+}
+
+.coraLogoIcon {
+  top: 36%;
+  left: 18%;
+  width: 350px;
+  height: auto;
+}
+
+.redHeartIcon {
+  bottom: -50px;
+  left: -30px;
+  width: 200px;
+  height: auto;
+}
+
+.coraImg {
+  bottom: 120px;
+  left: 0;
+  width: 400px;
+  height: auto;
+  
+}
+
+.contents {
+  width: 40%;
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 0px;
+  position: relative;
+}
+
+.contents h2 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 16px;
+}
+
+/* Botão x no canto superior direito */
+.contents button {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  background: transparent;
+  border: none;
+  color: #888;
+  font-size: 20px;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.contents button:hover {
+  color: #e63946;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+
+.form-group label {
+  font-size: 14px;
+  color: #444;
+  margin-bottom: 4px;
+}
+
+.required {
+  color: red;
+  font-weight: bold;
+}
+
+.form-group input {
+  border: none;
+  background-color: #f2f2f2;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 14px;
+  outline: none;
+}
+
+.form-group input::placeholder {
+  color: #aaa;
+}
+
+.buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 12px;
+  gap: 50px;
+  margin-right: 200px;
+  z-index: 1;
+}
+
+.editChildren-container .buttons button {
+  all: unset;
+  display: inline-block;
+  text-align: center;
+  cursor: pointer;
+  border-radius: 20px;
+  font-size: 15px;
+  font-weight: 500;
+  transition: background 0.3s ease, transform 0.1s ease;
+  user-select: none;
+}
+
+.editChildren-container .buttons button:first-child {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background-color: #f3f3f3;
+  font-size: 24px;
+  line-height: 44px;
+}
+
+.editChildren-container .buttons button:first-child:hover {
+  background-color: #e0e0e0;
+  transform: scale(1.05);
+}
+/* Botão Salvar */
+.editChildren-container .buttons button:last-child {
+  background-color: #e6e6e6;
+  color: #333;
+  padding: 10px 40px;
+}
+
+.editChildren-container .buttons button:last-child:hover {
+  background-color: #dcdcdc;
+  
+}
+
+@media (max-width: 900px) {
+  .editChildren-container {
+    align-items: center;
+    background-image: none;
+    padding: 20px;
+  }
+  .background-elements{
+    display: none;
+  }
+  .contents {
+    width: 100%;
+    max-width: 90%;
+    margin: 16px 0;
+  }
+
+
+  .buttons {
+    margin-top: 24px;
+    margin-right: 20px;
+  }
+
+  .buttons .confirm-modal{
+    gap: 1px;
+    padding: 1px;
+  }
+}

@@ -18,9 +18,8 @@ const EditChildren: React.FC = () => {
   const [step, setStep] = useState(1);
   const navigate = useNavigate();
 
-  // Estado que guarda todos os "filhos"
   const [children, setChildren] = useState<Child[]>([
-    { name: "", birthday: "" }, // Começa com um bloco vazio
+    { name: "", birthday: "" }, 
   ]);
 
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -35,18 +34,17 @@ const EditChildren: React.FC = () => {
     if (step === 2) {
       setStep(1);
     } else {
-      navigate("/login");
+      navigate("/account");
     }
   };
 
-  // Atualiza o nome ou data de um filho específico
+
   const handleChange = (index: number, field: keyof Child, value: string) => {
     const updated = [...children];
     updated[index][field] = value;
     setChildren(updated);
   };
 
-  // Adiciona um novo "filho" zerado
   const handleAddChild = () => {
     setChildren([...children, { name: "", birthday: "" }]);
   };

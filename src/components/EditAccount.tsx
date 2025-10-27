@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Avatar, IconButton, Stack, Typography } from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
+import { useNavigate } from "react-router-dom";
 import PersonIcon from "@mui/icons-material/Person";
 import DeleteIcon from "@mui/icons-material/Delete";
 import LogoutIcon from "@mui/icons-material/Logout";
@@ -10,6 +11,7 @@ import HeartIcon from "../icons/RedHeartIcon";
 import "../styles/Account.css";
 
 export default function EditAccount(): React.ReactElement {
+  const navigate = useNavigate();
   const [name, setName] = useState<string>("");
   const [phone, setPhone] = useState<string>("");
   const [email, setEmail] = useState<string>("");
@@ -161,8 +163,11 @@ export default function EditAccount(): React.ReactElement {
               </div>
 
               <div className="action-button-group">
-                <IconButton className="action-button">
-                  <PersonIcon />
+                <IconButton
+                  className="action-button"
+                  onClick={() => navigate("/edit-children")}
+                >
+                <PersonIcon />
                 </IconButton>
                 <Typography
                   variant="caption"
@@ -174,6 +179,7 @@ export default function EditAccount(): React.ReactElement {
                   Filhos
                 </Typography>
               </div>
+
 
               <div className="action-button-group">
                 <IconButton className="action-button">

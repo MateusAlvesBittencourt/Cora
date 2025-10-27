@@ -275,14 +275,14 @@
 }
 
 @media (max-width: 576px) {
-  .filter-age-row {
-    max-width: 450px;
-  }
-  .filter-age-btn {
-    font-size: 1.1rem;
-    max-width: 450px;
-    padding: 0.5rem 0.8rem;
-  }
+    .filter-age-row {
+      max-width: 450px;
+    }
+    .filter-age-btn {
+      font-size: 1.1rem;
+      max-width: 450px;
+      padding: 0.5rem 0.8rem;
+    }
 
   .loading-message {
     text-align: center;
@@ -296,17 +296,4 @@
     background-color: rgba(122, 187, 215, 0.1);
     border: 2px solid rgba(122, 187, 215, 0.3);
   }
-}
-.loading-message {
-  text-align: center;
-  padding: 2rem;
-  margin: 2rem auto;
-  max-width: 600px;
-  border-radius: 12px;
-  font-size: 1.1rem;
-  font-weight: 500;
-  color: #7abbd7;
-  background-color: rgba(122, 187, 215, 0.1);
-  border: 2px solid rgba(122, 187, 215, 0.3);
-}
 }

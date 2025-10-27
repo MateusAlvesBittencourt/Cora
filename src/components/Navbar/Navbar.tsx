@@ -1,5 +1,5 @@
+import { AppBar, Box, Button, Container, Toolbar } from "@mui/material";
 import React from "react";
-import { AppBar, Toolbar, Button, Box, Container } from "@mui/material";
 import { Link, useLocation } from "react-router-dom";
 
 export const Navbar: React.FC = () => {
@@ -19,7 +19,7 @@ export const Navbar: React.FC = () => {
   };
 
   const bgColor = routeColors[location.pathname];
-  
+
   return (
     <AppBar
       elevation={0}

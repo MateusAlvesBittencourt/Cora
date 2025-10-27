@@ -47,22 +47,18 @@ export const Navbar: React.FC = () => {
                 color="inherit"
                 sx={{
                   textTransform: "none",
-                  fontWeight: location.pathname === item.path ? 700 : 500,
+                  fontWeight:
+                    location.pathname === item.path ? "bold" : "normal",
+                  borderBottom:
+                    location.pathname === item.path ? "2px solid #fff" : "none",
+                  padding: "1rem 0.5rem",
                   fontSize: "16px",
                   fontFamily: "'Alexandria', sans-serif",
-                  borderRadius: "9999px",
-                  px: "1.25rem",
-                  py: "0.35rem",
-                  backgroundColor:
-                    location.pathname === item.path
-                      ? "rgba(255,255,255,0.35)"
-                      : "transparent",
-                  color: "#FFFFFF",
+                  borderRadius: 0,
                   "&:hover": {
-                    backgroundColor:
-                      location.pathname === item.path
-                        ? "rgba(255,255,255,0.45)"
-                        : "rgba(255,255,255,0.2)",
+                    backgroundColor: "transparent",
+                    opacity: 0.9,
+                    borderBottom: "2px solid rgba(255,255,255,0.5)",
                   },
                 }}
               >

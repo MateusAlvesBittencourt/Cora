@@ -9,6 +9,7 @@ import CardModule from "./components/CardModule";
 import { AdminNavbar } from "./components/Navbar/AdminNavbar";
 import { Navbar } from "./components/Navbar/Navbar";
 import { AuthProvider } from "./context/AuthContext";
+import Account from "./pages/Account";
 import AdminContents from "./pages/AdminContents";
 import Contents from "./pages/Contents";
 import Login from "./pages/Login";
@@ -58,11 +59,7 @@ function App() {
             <Route element={<Layout />}>
               <Route
                 path="/account"
-                element={
-                  <div style={{ padding: "2rem", textAlign: "center" }}>
-                    Página da Conta
-                  </div>
-                }
+                element={<Account />}
               />
               <Route path="/contents" element={<Contents />} />
               <Route

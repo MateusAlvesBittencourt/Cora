@@ -13,6 +13,7 @@ import {
 } from './dtos/user.dto';
 import { UserType } from './enum/user-type-enum';
 import { HashService } from '../auth/hash.service';
+import { seedDatabase } from '../../prisma/seed';
 
 @Injectable()
 export class UserService {
@@ -129,5 +130,19 @@ export class UserService {
     };
 
     return response;
+  }
+
+  async runSeed(): Promise<string> {
+    try {
+      await seedDatabase();
+      return 'Database seeded successfully! Created users, children, modules, contents, questions and replies.';
+    } catch (error) {
+      if (error instanceof Error) {
+        throw new BadRequestException(
+          `Failed to seed database: ${error.message}`,
+        );
+      }
+      throw new BadRequestException('Failed to seed database');
+    }
   }
 }

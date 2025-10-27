@@ -5,7 +5,7 @@ import { HashService } from '../src/auth/hash.service';
 const prisma = new PrismaClient();
 const hashService = new HashService();
 
-async function main() {
+export async function seedDatabase() {
   await prisma.user.createMany({
     data: [
       {
@@ -265,11 +265,14 @@ async function main() {
   }
 }
 
-main()
-  .catch(() => {
-    process.exit(1);
-  })
-  // eslint-disable-next-line @typescript-eslint/no-misused-promises
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+// Execute seed when called directly from CLI
+if (require.main === module) {
+  seedDatabase()
+    .catch(() => {
+      process.exit(1);
+    })
+    // eslint-disable-next-line @typescript-eslint/no-misused-promises
+    .finally(async () => {
+      await prisma.$disconnect();
+    });
+}

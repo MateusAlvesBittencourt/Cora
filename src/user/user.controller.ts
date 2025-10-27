@@ -14,6 +14,12 @@ export class UserController {
   constructor(private readonly userService: UserService) {}
 
   @IsPublic()
+  @Post('/seed')
+  async seedDatabase(): Promise<string> {
+    return await this.userService.runSeed();
+  }
+
+  @IsPublic()
   @Post('/create')
   @UseGuards(UserCreationGuard)
   async create(@Body() createUserDto: CreateUserDto): Promise<UserResponseDto> {

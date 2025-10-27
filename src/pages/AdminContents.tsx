@@ -3,7 +3,7 @@ import { Button, Box } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
-const AdminHome: React.FC = () => {
+const AdminContents: React.FC = () => {
   const navigate = useNavigate();
   const { userType } = useAuth();
 
@@ -36,4 +36,4 @@ const AdminHome: React.FC = () => {
   );
 };
 
-export default AdminHome;
+export default AdminContents;

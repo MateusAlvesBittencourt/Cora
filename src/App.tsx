@@ -1,23 +1,20 @@
-import { Navbar } from "./components/Navbar/Navbar";
-import { AdminNavbar } from "./components/Navbar/AdminNavbar";
 import {
+  Outlet,
+  Route,
   BrowserRouter as Router,
   Routes,
-  Route,
-  Outlet,
 } from "react-router-dom";
+import ProtectedRoute from "./components/auth/ProtectedRoute";
+import CardModule from "./components/CardModule";
+import { AdminNavbar } from "./components/Navbar/AdminNavbar";
+import { Navbar } from "./components/Navbar/Navbar";
+import { AuthProvider } from "./context/AuthContext";
+import AdminContents from "./pages/AdminContents";
+import Contents from "./pages/Contents";
 import Login from "./pages/Login";
 import Registration from "./pages/Registration";
-import Module from "./pages/Module";
-import ViewModule from "./pages/ViewModule";
-import CardModule from "./components/CardModule";
-import Contents from "./pages/Contents";
 import SpecialistRegistration from "./pages/SpecialistRegistration";
-import AdminContents from "./pages/AdminContents";
-import { AuthProvider } from "./context/AuthContext";
-import ProtectedRoute from "./components/auth/ProtectedRoute";
-import AdminRoute from "./components/auth/AdminRoute";
-import Account from "./pages/Account";
+import ViewModule from "./pages/ViewModule";
 
 const Layout = () => {
   return (
@@ -43,10 +40,10 @@ function App() {
           <Route path="/" element={<Login />} />
           <Route path="/login" element={<Login />} />
           <Route path="/registration" element={<Registration />} />
-
           <Route element={<ProtectedRoute />}>
             <Route path="/view-module/:id" element={<ViewModule />} />
             <Route path="/module" element={<ViewModule />} />
+            {/* Rota de fallback */}
             <Route
               path="/card-module"
               element={
@@ -58,9 +55,15 @@ function App() {
                 />
               }
             />
-
             <Route element={<Layout />}>
-              <Route path="/account" element={<Account />} />
+              <Route
+                path="/account"
+                element={
+                  <div style={{ padding: "2rem", textAlign: "center" }}>
+                    Página da Conta
+                  </div>
+                }
+              />
               <Route path="/contents" element={<Contents />} />
               <Route
                 path="/forum"
@@ -79,16 +82,13 @@ function App() {
                 }
               />
             </Route>
-          </Route>
-
-          <Route element={<AdminRoute />}>
-            <Route element={<AdminLayout />}>
+            <Route path="/admin" element={<AdminLayout />}>
               <Route
-                path="/admin/specialist-registration"
+                path="specialist-registration"
                 element={<SpecialistRegistration />}
               />
               <Route
-                path="/admin/specialists"
+                path="specialists"
                 element={
                   <div style={{ padding: "2rem", textAlign: "center" }}>
                     Página dos Especialistas
@@ -96,15 +96,15 @@ function App() {
                 }
               />
               <Route
-                path="/admin/forum"
+                path="forum"
                 element={
                   <div style={{ padding: "2rem", textAlign: "center" }}>
                     Página do Fórum
                   </div>
                 }
               />
-              <Route path="/admin/contents" element={<AdminContents />} />
-              <Route path="/create-module" element={<Module />} />
+              <Route
+                path="contents" element={<AdminContents />} />
             </Route>
           </Route>
         </Routes>

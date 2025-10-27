@@ -1,17 +1,15 @@
-import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import styles from "../styles/SpecialistRegistration.module.css";
 import { CameraAlt, Visibility, VisibilityOff } from "@mui/icons-material";
+import React, { useState } from "react";
+import styles from "../styles/SpecialistRegistration.module.css";
 
 import CoraGroupImage from "../assets/CoraGroup.png";
-import FatCircleIcon from "../icons/FatCircleIcon";
-import CircleIcon from "../icons/CircleIcon";
-import RedHeartIcon from "../icons/RedHeartIcon";
 import CircleGreenHeartIcon from "../icons/CircleGreenHeartIcon";
+import CircleIcon from "../icons/CircleIcon";
+import FatCircleIcon from "../icons/FatCircleIcon";
+import RedHeartIcon from "../icons/RedHeartIcon";
 import SpecialistService from "../services/SpecialistService";
 
 const SpecialistRegistration: React.FC = () => {
-  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     nome: "",
     email: "",
@@ -147,6 +145,7 @@ const SpecialistRegistration: React.FC = () => {
       await SpecialistService.createSpecialist(payload);
       resetForm();
       setSuccess(true);
+
     } catch (error: unknown) {
       console.error("Erro ao cadastrar especialista:", error);
 

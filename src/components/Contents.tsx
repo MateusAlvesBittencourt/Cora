@@ -168,34 +168,33 @@ const Contents: React.FC = () => {
           </div>
         </div>
 
-        <div className="categories-wrapper">
-          <Categories
-            selectedCategory={selectedCategory}
-            onCategoryChange={setSelectedCategory}
-          />
-        </div>
+        {!searchTerm.trim() && (
+          <div className="categories-wrapper">
+            <Categories
+              selectedCategory={selectedCategory}
+              onCategoryChange={setSelectedCategory}
+            />
+          </div>
+        )}
 
         {loading ? (
           <div className="loading-message">Carregando módulos...</div>
         ) : filteredModules.length === 0 ? (
           <EmptyState
-            icon="📚"
-            title="Nenhum módulo disponível no momento"
-            suggestions={
-              searchTerm.trim()
+              icon="📚"
+              title="Nenhum módulo disponível no momento"
+              suggestions={searchTerm.trim()
                 ? [
-                    "Verificar se digitou corretamente",
-                    "Tentar palavras mais simples",
-                    "Modificar os filtros de idade",
-                  ]
+                  "Verificar se digitou corretamente",
+                  "Tentar palavras mais simples",
+                  "Modificar os filtros de idade",
+                ]
                 : [
-                    "Experimentar outras faixas etárias",
-                    "Navegar pelas diferentes categorias",
-                    "Aguardar novos conteúdos em breve",
-                  ]
-            }
-            type={searchTerm.trim() ? "search" : "empty"}
-          />
+                  "Experimentar outras faixas etárias",
+                  "Navegar pelas diferentes categorias",
+                  "Aguardar novos conteúdos em breve",
+                ]}
+              type={searchTerm.trim() ? "search" : "empty"} description={""}          />
         ) : (
           <div className="card-grid">
             {filteredModules.map((module) => (

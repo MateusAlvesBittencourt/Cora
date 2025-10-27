@@ -186,7 +186,7 @@ export default function Module() {
       console.log("✅ Module created:", created);
       alert("Módulo salvo com sucesso.");
       // opcional: navegar após salvar
-      // navigate("/contents");
+      navigate("/contents");
     } catch (err) {
       console.error(err);
       alert("Falha ao salvar módulo.");

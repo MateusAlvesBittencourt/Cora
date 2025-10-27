@@ -179,6 +179,7 @@
   margin-top: 12px;
   gap: 50px;
   margin-right: 200px;
+  z-index: 1;
 }
 
 .editChildren-container .buttons button {

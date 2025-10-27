@@ -4,13 +4,15 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+  font-family: "Alexandria", sans-serif;
 }
 
 .container {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  place-items: center;
   min-height: 100vh;
-  font-family: "Alexandria", sans-serif;
-  background: #fff;
+  background: #ffffff;
   position: relative;
   overflow: hidden;
   padding-top: 70px;
@@ -45,7 +47,7 @@
 }
 
 .bottomLeftIcon {
-  bottom: 0;
+  top: 100vh;
   left: 0;
   width: 300px;
   height: 300px;
@@ -53,7 +55,7 @@
 }
 
 .bottomRightIcon {
-  bottom: 0;
+  top: 100vh;
   right: 0;
   width: 300px;
   height: 300px;
@@ -61,10 +63,9 @@
 }
 
 .leftSide {
-  flex: 0.8;
+  place-self: start;
   display: flex;
   justify-content: center;
-  align-items: center;
   padding: 10px;
   z-index: 1;
 }
@@ -76,7 +77,6 @@
 }
 
 .rightSide {
-  flex: 1.2;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -88,7 +88,7 @@
 .title {
   font-weight: 700;
   font-size: 40px;
-  color: #4b4b4b;
+  color: #5a5a5a;
   margin-bottom: 20px;
   text-align: center;
 }
@@ -170,9 +170,8 @@
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
-  font-family: "Alexandria", sans-serif;
   margin-top: 10px;
-  transition: background 0.3s ease;
+  transition: background-color 0.3s ease;
 }
 
 .confirmButton:hover:not(:disabled) {
@@ -192,10 +191,7 @@
 
 .successModal {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: 0;
   background: rgba(0, 0, 0, 0.5);
   display: flex;
   justify-content: center;
@@ -230,15 +226,11 @@
   padding: 10px 20px;
   border-radius: 20px;
   cursor: pointer;
-  font-family: "Alexandria", sans-serif;
 }
 
 .modalOverlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: 0;
   background: rgba(0, 0, 0, 0.5);
   display: flex;
   justify-content: center;
@@ -276,7 +268,6 @@
   padding: 8px 20px;
   border-radius: 20px;
   border: 1px solid #f06ca2;
-  font-family: "Alexandria", sans-serif;
   cursor: pointer;
   min-width: 80px;
   transition: all 0.3s ease;
@@ -365,12 +356,11 @@
 /* Tablets */
 @media (max-width: 1023px) {
   .container {
-    flex-direction: column;
+    grid-template-columns: 1fr;
     padding-top: 60px;
   }
 
   .leftSide {
-    flex: none;
     padding: 20px 0;
   }
 
@@ -378,12 +368,6 @@
     margin-left: 0;
     max-width: 70%;
     margin-bottom: 20px;
-  }
-
-  .rightSide {
-    flex: none;
-    width: 100%;
-    padding: 20px 10px;
   }
 
   .title {

@@ -194,18 +194,16 @@ const Contents: React.FC = () => {
             suggestions={
               searchTerm.trim()
                 ? [
-                    "Verificar se digitou corretamente",
-                    "Tentar palavras mais simples",
-                    "Modificar os filtros de idade",
-                  ]
+                  "Verificar se digitou corretamente",
+                  "Tentar palavras mais simples",
+                  "Modificar os filtros de idade",
+                ]
                 : [
-                    "Experimentar outras faixas etárias",
-                    "Navegar pelas diferentes categorias",
-                    "Aguardar novos conteúdos em breve",
-                  ]
-            }
-            type={searchTerm.trim() ? "search" : "empty"}
-          />
+                  "Experimentar outras faixas etárias",
+                  "Navegar pelas diferentes categorias",
+                  "Aguardar novos conteúdos em breve",
+                ]}
+              type={searchTerm.trim() ? "search" : "empty"} description={""}          />
         ) : (
           <div className="card-grid">
             {filteredModules.map((module) => (

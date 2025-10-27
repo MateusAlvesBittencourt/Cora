@@ -23,7 +23,7 @@ export const AdminNavbar: React.FC = () => {
 
   return (
     <AppBar
-      position="static"
+      position="fixed"
       elevation={1}
       sx={{
         backgroundColor: bgColor,

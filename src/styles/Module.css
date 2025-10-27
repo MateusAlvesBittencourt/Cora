@@ -46,10 +46,14 @@ body {
   position: relative;
 }
 
+.container-title .template-typo h3 {
+  text-align: left !important;
+}
+
 .heart-icon {
   position: absolute;
-  top: -13%;
-  left: -4%;
+  top: -5%;
+  left: -3%;
   margin: 0;
 }
 
@@ -180,6 +184,110 @@ body {
     2px -2px 0 #fff,
     -2px 2px 0 #fff,
     2px 2px 0 #fff;
+}
+
+/* ===============================
+   THUMBNAIL PREVIEW RESPONSIVO
+   =============================== */
+/* ---------- Layout base da seção (mantém seu design) ---------- */
+.thumb {
+  display: flex;
+  box-shadow: 0px 2px 6px rgba(0, 0, 0, 0.1);
+  background: #d9d9d959;
+  max-width: 100%;
+  margin: 20px auto;
+  padding: 20px;
+  border-radius: 12px;
+  gap: 20px;
+  align-items: center;            /* centraliza verticalmente */
+  justify-content: space-between;
+}
+
+/* ---------- Área de upload + stage centralizados ---------- */
+.thumb-upload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;            /* centraliza tudo */
+  gap: 12px;
+  flex: 1;
+  min-width: 0;                   /* evita overflow em flex */
+}
+
+/* ---------- Stage do preview: moldura 4:3 que simula o card ---------- */
+.thumb-stage {
+  width: clamp(220px, 36vw, 360px);    /* responsivo; limite desktop ~360 */
+  aspect-ratio: 4 / 3;                 /* proporção do card */
+  border-radius: 16px;
+  border: 4px solid #ed67a3;           /* borda temática (pode ajustar) */
+  background: #f3f4f6;                 /* cinza claro neutro */
+  box-shadow: 0 6px 18px rgba(0,0,0,.08);
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Imagem: cobre o quadro (como no card), nunca extrapola o stage */
+.thumb-stage-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;                   /* simula recorte do card */
+  display: block;
+}
+
+/* Estado vazio: ícone e texto centralizados */
+.thumb-empty {
+  text-align: center;
+  color: #9ca3af;
+  font-family: "Alexandria", sans-serif;
+  line-height: 1.3;
+  padding: 12px;
+}
+.thumb-empty-icon {
+  font-size: 28px;
+  margin-bottom: 6px;
+}
+.thumb-empty-text {
+  font-size: 12px;
+}
+
+/* Ações no preview (ex.: remover) */
+.thumb-actions {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  gap: 8px;
+}
+.thumb-btn {
+  border: 0;
+  border-radius: 9999px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.thumb-btn--ghost {
+  background: rgba(0,0,0,.6);
+  color: #fff;
+  backdrop-filter: blur(4px);
+}
+.thumb-btn--ghost:hover { background: rgba(0,0,0,.7); }
+
+/* Dica de proporção/formato */
+.thumb-hint {
+  font-family: "Alexandria", sans-serif;
+  color: #6b7280;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* Mobile: permite ficar um pouco maior sem quebrar layout */
+@media (max-width: 768px) {
+  .thumb-stage {
+    width: clamp(200px, 80vw, 360px);
+  }
 }
 
 .textarea-container {
@@ -754,4 +862,13 @@ body {
 .content-section > div[style*="background"] {
   padding: 32px !important; /* mais espaçamento interno */
   border-radius: 20px !important;
+}
+
+.break-text,
+.break-text * {
+  white-space: pre-wrap;   /* respeita \n e ainda quebra linhas */
+  overflow-wrap: anywhere; /* quebra onde precisar */
+  word-break: break-word;  /* fallback para navegadores antigos */
+  hyphens: auto;           /* hifeniza quando possível */
+  line-height: 1.6;
 }

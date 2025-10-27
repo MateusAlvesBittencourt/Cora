@@ -205,7 +205,7 @@ export default function Module() {
         case "text-simple":
           return { id_content, type: "TEXT", text: "Digite seu texto aqui..." };
         case "text-heading":
-          return { id_content, type: "TEXT_HEADING", title: "Digite seu título aqui", body: "Digite seu texto aqui..." };
+          return { id_content, type: "TEXT_HEADING", title: "Digite seu título", body: "Digite seu texto aqui..." };
         case "image-text-lr": {
           const variant: ImageVariant = variantId === "right-image" ? "right-image" : "left-image";
           return { id_content, type: "IMAGE_TEXT", text: "Adicione seu texto aqui...", image: null, variant };

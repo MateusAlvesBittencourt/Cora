@@ -30,6 +30,8 @@ const CardModule: FC<CardModuleProps> = ({
     if (moduleId) navigate(`/view-module/${moduleId}`);
   };
 
+  console.log(thumbnail)
+
   return (
     <div
       className={styles.card}
@@ -41,7 +43,7 @@ const CardModule: FC<CardModuleProps> = ({
           className={styles.card_thumbnail}
           style={{ borderColor: accent }}
         >
-          <img src={thumbnail} alt={title} />
+          <img src={String(thumbnail)} alt={title} />
         </div>
 
         <div className={styles.card_content}>

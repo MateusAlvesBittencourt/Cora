@@ -101,6 +101,8 @@ export default function ViewModule() {
 
         const incoming = (res as any) || {};
 
+        console.log(res)
+
         const normalized: ViewModuleData = {
           module_id: incoming.module_id,
           title: incoming.title,
@@ -119,6 +121,8 @@ export default function ViewModule() {
             _index: idx,
           })),
         };
+
+        console.log('normalized', normalized)
 
         setData(normalized);
       } catch (e: any) {
@@ -203,8 +207,8 @@ export default function ViewModule() {
 
         {data ? (
           <>
-            {/* HEADER */}
-            <div className="container-title" style={{ marginBottom: 24 }}>
+            {/* HEADER – agora com padding igual aos blocos */}
+            <div className="container-title" style={{ marginBottom: 24, padding: 32 }}>
               <div className="heart-icon">
                 <CircleHeartIcon width={70} height={70} circleColor="#fff" heartColor="red" rotate={0} direction="right" />
               </div>
@@ -220,7 +224,7 @@ export default function ViewModule() {
                       return (
                         <div key={c.content_id || idx} style={{ marginBottom: 16, background: "transparent" }}>
                           {c.title && <h3>{c.title}</h3>}
-                          {c.text && <p>{c.text}</p>}
+                          <p className="break-text">{c.text || ""}</p>
                         </div>
                       );
                     }
@@ -242,7 +246,7 @@ export default function ViewModule() {
                       );
                       const textEl = (
                         <div style={{ flex: 1, minWidth: 0 }}>
-                          <p>{c.text || ""}</p>
+                          <p className="break-text">{c.text || ""}</p>
                         </div>
                       );
 
@@ -269,7 +273,7 @@ export default function ViewModule() {
 
                     return (
                       <div key={c.content_id || idx} className="template-typo" style={{ marginBottom: 16 }}>
-                        <p>{c.text || ""}</p>
+                        {c.text && <p className="break-text">{c.text || ""}</p>}
                       </div>
                     );
                   })}
@@ -285,7 +289,7 @@ export default function ViewModule() {
                   background: "#d9d9d959",
                   boxShadow: "0px 2px 6px rgba(0, 0, 0, 0.1)",
                   borderRadius: 18,
-                  padding: 16,
+                  padding: 32,               // já estava 16, aumentei para manter igual ao header + regra CSS
                   marginBottom: 18,
                 }}
               >
@@ -296,7 +300,7 @@ export default function ViewModule() {
                     return (
                       <div key={c.content_id || idx} className="template-reset template-typo" style={{ marginBottom: 16 }}>
                         {c.title && <h3>{c.title}</h3>}
-                        {c.text && <p>{c.text}</p>}
+                        <p className="break-text">{c.text || ""}</p>
                       </div>
                     );
                   }
@@ -309,7 +313,7 @@ export default function ViewModule() {
                         alt=""
                         style={{
                           width: 240,
-                          height: 240,
+                          height: 180,
                           objectFit: "cover",
                           borderRadius: 12,
                           border: "3px solid #e2e8f0",
@@ -318,7 +322,7 @@ export default function ViewModule() {
                     );
                     const textEl = (
                       <div style={{ flex: 1, minWidth: 0 }}>
-                        <p>{c.text || ""}</p>
+                        <p className="break-text">{c.text || ""}</p>
                       </div>
                     );
                     return (
@@ -350,7 +354,7 @@ export default function ViewModule() {
 
                   return (
                     <div key={c.content_id || idx} className="template-reset template-typo" style={{ marginBottom: 16 }}>
-                      <p>{c.text || ""}</p>
+                      <p className="break-text">{c.text || ""}</p>
                     </div>
                   );
                 })}

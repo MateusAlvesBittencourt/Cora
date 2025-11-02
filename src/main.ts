@@ -17,7 +17,16 @@ async function bootstrap() {
     }),
   );
 
-  app.enableCors();
+  app.enableCors({
+    origin: [
+      'https://cora-frontend-xi.vercel.app',
+      'http://localhost:5173',
+      'http://localhost:3000',
+      'http://localhost:4200',
+    ],
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+    credentials: true,
+  });
 
   const jwtService = app.get(JwtService);
   const reflector = app.get(Reflector);

@@ -1,6 +1,7 @@
-import { IsString, IsNotEmpty, ValidateNested } from 'class-validator';
+import { IsString, IsNotEmpty, ValidateNested, IsArray } from 'class-validator';
 import { ContentResponseDto } from '../../content/dtos/content.dto';
 import { Type } from 'class-transformer';
+import { ContentCreateDto } from 'src/content/dtos/content-create.dto';
 
 export class ModuleResponseDto {
   @IsString()
@@ -27,9 +28,58 @@ export class ModuleCardResponseDto {
   @IsNotEmpty()
   thumbnail: string;
 
+  @IsArray()
+  age_group: string[];
+}
+
+
+export class ModuleCardResponseDtoWithContent {
   @IsString()
   @IsNotEmpty()
-  age_group: string;
+  module_id: string;
+
+  @IsString()
+  @IsNotEmpty()
+  title: string;
+
+  @IsString()
+  @IsNotEmpty()
+  synopsis: string;
+
+  @IsString()
+  @IsNotEmpty()
+  thumbnail: string;
+
+  @IsArray()
+  age_group: string[];
+  
+  @IsArray() @Type(() => ContentCreateDto)
+  contents!: ContentCreateDto[];
+}
+
+
+export class ModuleCardRequestDto {
+  @IsString()
+  @IsNotEmpty()
+  module_id: string;
+
+  @IsString()
+  @IsNotEmpty()
+  title: string;
+
+  @IsString()
+  @IsNotEmpty()
+  synopsis: string;
+
+  @IsString()
+  @IsNotEmpty()
+  thumbnail: string;
+
+  @IsArray()
+  age_group: string[];
+
+  @IsArray() @Type(() => ContentCreateDto)
+  contents!: ContentCreateDto[];
 }
 
 export class ModuleFullResponseDto {
@@ -49,9 +99,10 @@ export class ModuleFullResponseDto {
   @IsNotEmpty()
   thumbnail: string;
 
-  @IsString()
-  @IsNotEmpty()
-  age_group: string;
+  @IsArray()
+  @IsString({ each: true })
+  @IsNotEmpty({ each: true })
+  age_group: string[];
 
   @ValidateNested({ each: true })
   @Type(() => ContentResponseDto)

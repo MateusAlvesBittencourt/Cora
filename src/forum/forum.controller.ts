@@ -8,7 +8,6 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
-import { ForumService } from './forum.service';
 import {
   CreateReplyDto,
   ForumPostsResponse,
@@ -20,6 +19,7 @@ import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { UserType } from '../user/enum/user-type-enum';
+import { ForumService } from './forum.service';
 
 @ApiTags('Forum')
 @ApiBearerAuth('Authorization')
@@ -47,5 +47,10 @@ export class ForumController {
   ) {
     const userId = req.payload.userId;
     return this.forumService.createReply(postId, userId, data);
+  }
+
+  @Get('posts/:postId')
+  async getPostById(@Param('postId') postId: string) {
+    return await this.forumService.getPostById(postId);
   }
 }

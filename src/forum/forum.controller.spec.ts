@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { ForumController } from './forum.controller';
 import { ForumService } from './forum.service';
+import { HttpException, HttpStatus } from '@nestjs/common';
 import { AuthGuard } from '../auth/auth.guard';
 import { GetForumPostsDto, CreateReplyDto } from './dtos/forum.dto';
 
@@ -11,6 +12,7 @@ describe('ForumController', () => {
   const mockForumService = {
     getForumPosts: jest.fn(),
     createReply: jest.fn(),
+    getPostById: jest.fn(),
   };
 
   const mockAuthGuard = {
@@ -55,6 +57,7 @@ describe('ForumController', () => {
 
       mockForumService.getForumPosts.mockResolvedValue(mockResponse);
 
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
       const result = await controller.getpost(query, req);
 
       // eslint-disable-next-line @typescript-eslint/unbound-method
@@ -128,6 +131,44 @@ describe('ForumController', () => {
         profile_picture: null,
       });
       expect(result.text).toBe('Anônimo');
+    });
+  });
+
+  describe('getPostById', () => {
+    it('should return a post when service resolves', async () => {
+      const postId = 'post1';
+      const mockPost = { question_id: 'post1', title: 'Pergunta teste' };
+
+      mockForumService.getPostById.mockResolvedValue(mockPost);
+
+      const result = await controller.getPostById(postId);
+
+      // eslint-disable-next-line @typescript-eslint/unbound-method
+      expect(service.getPostById).toHaveBeenCalledWith(postId);
+      expect(result).toEqual(mockPost);
+    });
+
+    it('should throw HttpException if service throws a HttpException', async () => {
+      const postId = 'post2';
+      const error = new HttpException('Não encontrado', HttpStatus.NOT_FOUND);
+
+      mockForumService.getPostById.mockRejectedValue(error);
+
+      await expect(controller.getPostById(postId)).rejects.toThrow(error);
+    });
+
+    it('should throw internal server error if service throws unknown error', async () => {
+      const postId = 'post3';
+      const error = new Error('Erro inesperado');
+
+      mockForumService.getPostById.mockRejectedValue(error);
+
+      await expect(controller.getPostById(postId)).rejects.toThrow(
+        new HttpException(
+          'Erro interno do servidor.',
+          HttpStatus.INTERNAL_SERVER_ERROR,
+        ),
+      );
     });
   });
 });

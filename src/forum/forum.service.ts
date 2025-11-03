@@ -4,6 +4,7 @@ import {
   ForumPostsResponse,
   GetForumPostsDto,
   CreateReplyDto,
+  NotFoundResponseDto,
 } from './dtos/forum.dto';
 
 @Injectable()
@@ -131,5 +132,62 @@ export class ForumService {
     }
 
     return reply;
+  }
+
+  async getPostById(postId: string) {
+    const post = await this.prisma.question.findUnique({
+      where: { question_id: postId },
+      include: {
+        user: {
+          select: {
+            user_id: true,
+            name: true,
+            profile_picture: true,
+          },
+        },
+        replies: {
+          orderBy: { creation_date: 'asc' },
+          include: {
+            user: {
+              select: {
+                user_id: true,
+                name: true,
+                profile_picture: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!post) {
+      const error: NotFoundResponseDto = {
+        message: 'Publicação não encontrada.',
+        statusCode: HttpStatus.NOT_FOUND,
+      };
+      throw new HttpException(error, HttpStatus.NOT_FOUND);
+    }
+
+    const formattedPost = {
+      id: post.question_id,
+      title: post.title,
+      body: post.text,
+      tags: post.keywords,
+      created_at: post.creation_date,
+      is_anonymous: post.is_anonymous,
+      author: post.is_anonymous
+        ? { name: 'Anônimo', avatar: null }
+        : { name: post.user.name, avatar: post.user.profile_picture },
+      replies: post.replies.map((reply) => ({
+        id: reply.reply_id,
+        content: reply.text,
+        created_at: reply.creation_date,
+        author: reply.is_anonymous
+          ? { name: 'Anônimo', avatar: null }
+          : { name: reply.user.name, avatar: reply.user.profile_picture },
+      })),
+    };
+
+    return formattedPost;
   }
 }

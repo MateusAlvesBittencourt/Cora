@@ -82,7 +82,22 @@ export class CreateReplyDto {
   @IsOptional()
   is_anonymous?: boolean;
 }
+
 export class ForumPostsResponse {
   data: Question[];
   nextCursor: string | null;
+}
+
+export class NotFoundResponseDto {
+  @ApiProperty({
+    description: 'Mensagem de erro',
+    example: 'Publicação não encontrada.',
+  })
+  message: string;
+
+  @ApiProperty({
+    description: 'Código de status HTTP',
+    example: 404,
+  })
+  statusCode: number;
 }

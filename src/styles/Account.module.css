@@ -102,6 +102,11 @@
   font-size: 14px;
 }
 
+.errorInput {
+  border: 1px solid #c33;
+  background: #fff6f6;
+}
+
 .form input:disabled {
   cursor: not-allowed;
 }

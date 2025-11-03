@@ -43,6 +43,23 @@ const Account: React.FC = () => {
   const [successMsg, setSuccessMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [previewUrl, setPreviewUrl] = useState<string>('');
+  const PHONE_MAX_LENGTH = 13;
+  const EMAIL_MAX_LENGTH = 100;
+  const NAME_MAX_LENGTH = 50;
+
+  const formatPhone = (digits: string) => {
+    if (!digits) return '';
+    const d = digits.replace(/\D/g, '').slice(0, PHONE_MAX_LENGTH);
+    const area = d.slice(0, 2);
+    const rest = d.slice(2);
+    if (!rest) return `(${area}`;
+    if (rest.length <= 5) {
+      return `(${area}) ${rest}`;
+    }
+    const part1 = rest.slice(0, 5);
+    const part2 = rest.slice(5, 9);
+    return `(${area}) ${part1}${part2 ? `-${part2}` : ''}`;
+  };
 
   useEffect(() => {
     const loadProfile = async () => {
@@ -74,19 +91,23 @@ const Account: React.FC = () => {
     loadProfile();
   }, []);
 
-  const validateForm = (data: FormData): FormErrors => {
+  /**
+   * @param data form data
+   * @param checkRequired
+   */
+  const validateForm = (data: FormData, checkRequired = true): FormErrors => {
     const newErrors: FormErrors = {};
 
-    if (!data.name?.trim()) {
+    if (checkRequired && !data.name?.trim()) {
       newErrors.name = 'Nome é obrigatório';
-    } else if (data.name.trim().length < 3) {
+    } else if (data.name?.trim() && data.name.trim().length < 3) {
       newErrors.name = 'Nome deve ter pelo menos 3 caracteres';
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!data.email?.trim()) {
+    if (checkRequired && !data.email?.trim()) {
       newErrors.email = 'E-mail é obrigatório';
-    } else if (!emailRegex.test(data.email)) {
+    } else if (data.email?.trim() && !emailRegex.test(data.email)) {
       newErrors.email = 'E-mail inválido';
     }
 
@@ -116,21 +137,50 @@ const Account: React.FC = () => {
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setForm(prev => ({ ...prev, [name]: value }));
-    if (errors[name]) {
-      setErrors(prev => ({ ...prev, [name]: '' }));
+    let newValue = value;
+    if (name === 'phone') {
+      newValue = value.replace(/\D/g, '').slice(0, PHONE_MAX_LENGTH);
+    } else if (name === 'name') {
+      newValue = value.slice(0, NAME_MAX_LENGTH);
+    } else if (name === 'email') {
+      newValue = value.slice(0, EMAIL_MAX_LENGTH);
     }
+
+    setForm(prev => ({ ...prev, [name]: newValue }));
+
+    try {
+      const updatedForm = { ...form, [name]: newValue } as FormData;
+      const fieldErrors = validateForm(updatedForm, false);
+      setErrors(prev => ({ ...prev, [name]: fieldErrors[name] || '' }));
+    } catch {
+      // ignore validation errors
+    }
+  };
+
+  const handleFieldFocus = (fieldName: string) => {
+    if (errors[fieldName]) {
+      setErrors(prev => ({ ...prev, [fieldName]: '' }));
+    }
+    if (errorMsg) setErrorMsg('');
   };
 
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setPreviewUrl(reader.result as string);
-      };
-      reader.readAsDataURL(file);
+    if (!file) return;
+
+    const allowedTypes = ['image/png', 'image/jpeg', 'image/webp'];
+    if (!allowedTypes.includes(file.type)) {
+      setErrorMsg('Formato de imagem inválido. Use PNG, JPG/JPEG ou WEBP.');
+      const inputEl = e.target as HTMLInputElement | null;
+      if (inputEl) inputEl.value = '';
+      return;
     }
+
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setPreviewUrl(reader.result as string);
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleSaveProfile = async () => {
@@ -266,7 +316,7 @@ const Account: React.FC = () => {
           <label className={styles.avatarUpload}>
             <input 
               type="file" 
-              accept="image/*" 
+              accept="image/png,image/jpeg,image/webp,image/" 
               onChange={handleAvatarChange} 
               hidden 
               disabled={!editing}
@@ -287,14 +337,16 @@ const Account: React.FC = () => {
           <form className={styles.form}>
             <div className={styles.formGroup}>
               <label className={styles.label}>
-                Nome<span className={styles.required}>*</span>
+                Nome{editing && <span className={styles.required}>*</span>}
               </label>
               <input
                 type="text"
                 name="name"
                 value={form.name}
                 onChange={handleInputChange}
+                onFocus={() => handleFieldFocus('name')}
                 disabled={!editing}
+                maxLength={NAME_MAX_LENGTH}
                 className={errors.name ? styles.errorInput : ""}
                 placeholder="Fulano"
               />
@@ -303,30 +355,33 @@ const Account: React.FC = () => {
 
             <div className={styles.formGroup}>
               <label className={styles.label}>
-                Telefone<span className={styles.required}>*</span>
+                Telefone{editing && <span className={styles.required}>*</span>}
               </label>
               <input
                 type="tel"
                 name="phone"
-                value={form.phone}
+                value={formatPhone(form.phone)}
                 onChange={handleInputChange}
+                onFocus={() => handleFieldFocus('phone')}
                 disabled={!editing}
                 className={errors.phone ? styles.errorInput : ""}
-                placeholder="(DDD) + Número"
+                placeholder="(51) xxxxx-xxxx"
               />
               {errors.phone && <span className={styles.error}>{errors.phone}</span>}
             </div>
 
             <div className={styles.formGroup}>
               <label className={styles.label}>
-                Email<span className={styles.required}>*</span>
+                Email{editing && <span className={styles.required}>*</span>}
               </label>
               <input
                 type="email"
                 name="email"
                 value={form.email}
                 onChange={handleInputChange}
+                onFocus={() => handleFieldFocus('email')}
                 disabled={!editing}
+                maxLength={EMAIL_MAX_LENGTH}
                 className={errors.email ? styles.errorInput : ""}
                 placeholder="Email"
               />

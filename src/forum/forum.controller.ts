@@ -1,6 +1,6 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Req } from '@nestjs/common';
+import { Controller, Post, Body, Req } from '@nestjs/common';
 import { ForumService } from './forum.service';
-import { CreateForumDto } from './dtos/create-forum.dto';
+import { CreateQuestionDto } from './dtos/create-forum.dto';
 import type { AuthenticatedRequest } from 'src/auth/dtos/auth.dto';
 
 @Controller('forum')
@@ -10,7 +10,7 @@ export class ForumController {
   @Post('posts')
   create(
     @Req() req: AuthenticatedRequest,
-    @Body() createForumDto: CreateForumDto
+    @Body() createForumDto: CreateQuestionDto
   ) {
     return this.forumService.create(createForumDto, req.payload.userId);
 

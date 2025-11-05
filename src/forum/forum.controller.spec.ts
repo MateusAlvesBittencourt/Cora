@@ -3,12 +3,11 @@ import { ForumController } from './forum.controller';
 import { ForumService } from './forum.service';
 import { AuthGuard } from '../auth/auth.guard';
 import { JwtService } from '@nestjs/jwt';
-import { mockCreateForumDto, mockForumResponseDto } from './forum.mock';
+import { mockCreateQuestionDto, mockQuestionResponseDto } from './forum.mock';
 import { AuthenticatedRequest } from '../auth/dtos/auth.dto';
 
 describe('ForumController', () => {
   let controller: ForumController;
-  let service: ForumService;
 
   const mockForumService = {
     create: jest.fn(),
@@ -37,7 +36,6 @@ describe('ForumController', () => {
     }).compile();
 
     controller = module.get<ForumController>(ForumController);
-    service = module.get<ForumService>(ForumService);
   });
 
   afterEach(() => {
@@ -55,23 +53,30 @@ describe('ForumController', () => {
     } as AuthenticatedRequest;
 
     it('should create a forum post successfully', async () => {
-      mockForumService.create.mockResolvedValue(mockForumResponseDto);
-      const result = await controller.create(mockRequest, mockCreateForumDto);
-      expect(result).toEqual(mockForumResponseDto);
+      mockForumService.create.mockResolvedValue(mockQuestionResponseDto);
+      const result = await controller.create(
+        mockRequest,
+        mockCreateQuestionDto,
+      );
+      expect(result).toEqual(mockQuestionResponseDto);
       expect(mockForumService.create).toHaveBeenCalledWith(
-        mockCreateForumDto,
+        mockCreateQuestionDto,
         userId,
       );
     });
 
-    it('should throw HttpException if service create fails', async () => {
-      const HTTP_SERVER_ERROR = 500;
-      mockForumService.create.mockRejectedValue(
-        new Error('Simulated error during forum post creation'),
-      );
+    it('should throw and return the service error when create fails', async () => {
+      const errorMessage = 'Simulated error during forum post creation';
+      mockForumService.create.mockRejectedValue(new Error(errorMessage));
+
       await expect(
-        controller.create(mockRequest, mockCreateForumDto),
-      ).rejects.toThrow();
+        controller.create(mockRequest, mockCreateQuestionDto),
+      ).rejects.toThrow(errorMessage);
+
+      expect(mockForumService.create).toHaveBeenCalledWith(
+        mockCreateQuestionDto,
+        userId,
+      );
     });
   });
 });

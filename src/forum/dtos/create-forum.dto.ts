@@ -8,7 +8,7 @@ import {
   MinLength,
 } from 'class-validator';
 import { dateTimestampProvider } from 'rxjs/internal/scheduler/dateTimestampProvider';
-export class CreateForumDto {
+export class CreateQuestionDto {
     @IsString()
     @IsNotEmpty()
     title: string;
@@ -28,7 +28,7 @@ export class CreateForumDto {
     is_anonymous: boolean;
 }
 
-    export class ForumResponseDto {
+    export class QuestionResponseDto {
       question_id: string;
       title: string;
       text: string;

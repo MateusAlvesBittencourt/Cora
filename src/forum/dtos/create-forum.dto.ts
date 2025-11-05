@@ -7,7 +7,7 @@ import {
   MaxLength,
   MinLength,
 } from 'class-validator';
-import { dateTimestampProvider } from 'rxjs/internal/scheduler/dateTimestampProvider';
+
 export class CreateQuestionDto {
     @IsString()
     @IsNotEmpty()
@@ -32,7 +32,7 @@ export class CreateQuestionDto {
       question_id: string;
       title: string;
       text: string;
-      creation_date: string; 
+      creation_date: Date; 
       keywords: string[];
       is_anonymous: boolean;
       user_id: string;

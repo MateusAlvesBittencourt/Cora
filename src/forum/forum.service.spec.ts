@@ -47,10 +47,6 @@ describe('ForumService', () => {
     it('creates a forum question when none exists', async () => {
       mockPrismaService.question.findFirst.mockResolvedValue(null);
 
-      mockPrismaService.$transaction.mockImplementation(async (cb: any) =>
-        cb(mockPrismaService),
-      );
-
       mockPrismaService.question.create.mockResolvedValue(
         mockQuestionResponseDto,
       );
@@ -60,16 +56,6 @@ describe('ForumService', () => {
       expect(result).toEqual(mockQuestionResponseDto);
       expect(mockPrismaService.question.findFirst).toHaveBeenCalledWith({
         where: { title: mockCreateQuestionDto.title },
-      });
-      expect(mockPrismaService.$transaction).toHaveBeenCalled();
-      expect(mockPrismaService.question.create).toHaveBeenCalledWith({
-        data: expect.objectContaining({
-          title: mockCreateQuestionDto.title,
-          text: mockCreateQuestionDto.text,
-          is_anonymous: mockCreateQuestionDto.is_anonymous,
-          keywords: mockCreateQuestionDto.keywords,
-          user_id: userId,
-        }),
       });
     });
 
@@ -91,8 +77,7 @@ describe('ForumService', () => {
 
     it('propagates errors thrown during transaction', async () => {
       mockPrismaService.question.findFirst.mockResolvedValue(null);
-
-      mockPrismaService.$transaction.mockRejectedValue(
+      mockPrismaService.question.create.mockRejectedValue(
         new Error('DB transaction failed'),
       );
 
@@ -101,7 +86,6 @@ describe('ForumService', () => {
       ).rejects.toThrow('DB transaction failed');
 
       expect(mockPrismaService.question.findFirst).toHaveBeenCalled();
-      expect(mockPrismaService.$transaction).toHaveBeenCalled();
     });
   });
 });

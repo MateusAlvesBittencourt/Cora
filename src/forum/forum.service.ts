@@ -1,14 +1,13 @@
 import { ConflictException, Injectable } from '@nestjs/common';
-import { CreateQuestionDto} from 'src/forum/dtos/create-forum.dto';
+import { CreateQuestionDto, QuestionResponseDto} from 'src/forum/dtos/create-forum.dto';
 import { PrismaService } from '../prisma/prisma.service';
-import { dateTimestampProvider } from 'rxjs/internal/scheduler/dateTimestampProvider';
 
 @Injectable()
 export class ForumService {
   constructor(
       private prisma: PrismaService,
     ) {}
-  async create(createForumDto: CreateQuestionDto, userId: string): Promise<any> {
+  async create(createForumDto: CreateQuestionDto, userId: string): Promise<QuestionResponseDto> {
 
 
     const {...question} = createForumDto;
@@ -20,8 +19,7 @@ export class ForumService {
           throw new ConflictException('Post already exists.');
         }
 
-    const result = await this.prisma.$transaction(async (prisma) => {
-      const questionResult = await prisma.question.create({
+      const questionResult = await this.prisma.question.create({
         data: {
           title: question.title,
           text: question.text,
@@ -31,9 +29,16 @@ export class ForumService {
           user_id: userId,
         },
       });
-      return questionResult;
-    });
-    return result;
+    
+    return {
+      question_id: questionResult.question_id,
+      title: questionResult.title,
+      text: questionResult.text,
+      creation_date: questionResult.creation_date,
+      keywords: questionResult.keywords,
+      is_anonymous: questionResult.is_anonymous,
+      user_id: questionResult.user_id,
+    } as QuestionResponseDto;
   }
 }
 

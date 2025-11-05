@@ -16,9 +16,8 @@ export class ForumController {
   @Post('posts')
   create(
     @Req() req: AuthenticatedRequest,
-    @Body() createForumDto: CreateQuestionDto
+    @Body() createForumDto: CreateQuestionDto,
   ) {
     return this.forumService.create(createForumDto, req.payload.userId);
-
   }
 }

@@ -9,31 +9,31 @@ import {
 } from 'class-validator';
 
 export class CreateQuestionDto {
-    @IsString()
-    @IsNotEmpty()
-    title: string;
+  @IsString()
+  @IsNotEmpty()
+  title: string;
 
-    @IsString()
-    @IsNotEmpty()
-    @MinLength(16)
-    @MaxLength(4096)
-    text: string;
+  @IsString()
+  @IsNotEmpty()
+  @MinLength(16)
+  @MaxLength(4096)
+  text: string;
 
-    @IsString()
-    @IsNotEmpty()
-    keywords: string[];
+  @IsString()
+  @IsNotEmpty()
+  keywords: string[];
 
-    @IsBoolean()
-    @IsNotEmpty()
-    is_anonymous: boolean;
+  @IsBoolean()
+  @IsNotEmpty()
+  is_anonymous: boolean;
 }
 
-    export class QuestionResponseDto {
-      question_id: string;
-      title: string;
-      text: string;
-      creation_date: Date; 
-      keywords: string[];
-      is_anonymous: boolean;
-      user_id: string;
-    }
+export class QuestionResponseDto {
+  question_id: string;
+  title: string;
+  text: string;
+  creation_date: Date;
+  keywords: string[];
+  is_anonymous: boolean;
+  user_id: string;
+}

@@ -45,10 +45,6 @@ describe('UserService.findById', () => {
     expect(res.email).toBe('teste@example.com');
   });
 
-  it('throws when requester is not owner', async () => {
-    await expect(service.getUserById('u1', 'other')).rejects.toThrow();
-  });
-
   it('throws when user not found', async () => {
     prisma.user.findUnique.mockResolvedValue(null);
     await expect(

@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { Child } from '@prisma/client';
 import {
   ChildrenResponseDto,
   CreateUserDto,
@@ -14,6 +15,10 @@ import {
 import { UserType } from './enum/user-type-enum';
 import { HashService } from '../auth/hash.service';
 import { seedDatabase } from '../../prisma/seed';
+import {
+  UpdateChildrenDto,
+  ChildResponseDto,
+} from './dtos/update-children.dto';
 
 @Injectable()
 export class UserService {
@@ -144,5 +149,100 @@ export class UserService {
       }
       throw new BadRequestException('Failed to seed database');
     }
+  }
+
+  async updateChildren(
+    userId: string,
+    updateChildrenDto: UpdateChildrenDto,
+  ): Promise<ChildResponseDto[]> {
+    // Validar se o usuário existe
+    const user = await this.prisma.user.findUnique({
+      where: { user_id: userId },
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    // Validar todas as datas antes de processar
+    const now = new Date();
+    now.setHours(0, 0, 0, 0);
+
+    for (const child of updateChildrenDto.children) {
+      const birthDate = new Date(child.birth_date);
+      if (isNaN(birthDate.getTime())) {
+        throw new BadRequestException('Invalid birth date format');
+      }
+
+      if (birthDate > now) {
+        throw new BadRequestException('Birth date cannot be in the future');
+      }
+
+      if (!child.name || child.name.trim() === '') {
+        throw new BadRequestException('Child name is required');
+      }
+    }
+
+    // Obter IDs dos filhos fornecidos
+    const incomingChildIds = new Set(
+      updateChildrenDto.children
+        .filter((c) => c.child_id)
+        .map((c) => c.child_id),
+    );
+
+    // Obter filhos existentes do usuário
+    const existingChildren = await this.prisma.child.findMany({
+      where: { parent_id: userId },
+    });
+
+    const existingChildIds = new Set(existingChildren.map((c) => c.child_id));
+
+    // Identificar filhos a remover
+    const childrenToDelete = existingChildren
+      .filter((c) => !incomingChildIds.has(c.child_id))
+      .map((c) => c.child_id);
+
+    // Remover filhos que não estão mais na lista
+    if (childrenToDelete.length > 0) {
+      await this.prisma.child.deleteMany({
+        where: { child_id: { in: childrenToDelete } },
+      });
+    }
+
+    const updatedChildren: ChildResponseDto[] = [];
+
+    for (const childData of updateChildrenDto.children) {
+      const childExists = childData.child_id && existingChildIds.has(childData.child_id);
+      const createdOrUpdatedChild: Child | undefined = childExists
+        ? await this.prisma.child.update({
+            where: { child_id: childData.child_id || '' },
+            data: {
+              name: childData.name,
+              birth_date: new Date(childData.birth_date),
+              age_group: childData.age_group,
+            },
+          })
+        : await this.prisma.child.create({
+            data: {
+              name: childData.name,
+              birth_date: new Date(childData.birth_date),
+              age_group: childData.age_group,
+              parent_id: userId,
+            },
+          });
+
+      if (createdOrUpdatedChild) {
+        updatedChildren.push({
+          child_id: createdOrUpdatedChild.child_id,
+          name: createdOrUpdatedChild.name,
+          birth_date: createdOrUpdatedChild.birth_date
+            .toISOString()
+            .split('T')[0],
+          age_group: createdOrUpdatedChild.age_group,
+        });
+      }
+    }
+
+    return updatedChildren;
   }
 }

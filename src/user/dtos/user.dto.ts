@@ -129,6 +129,15 @@ export class UserResponseDto {
   specialist_profile?: SpecialistProfileResponseDto | null;
 }
 
+export class SpecialistUserResponseDto {
+  user_id: string;
+  name: string;
+  email: string;
+  user_type: string;
+  profile_picture?: string;
+  specialist_profile: SpecialistProfileResponseDto;
+}
+
 export class ChildrenResponseDto {
   child_id: string;
   name: string;

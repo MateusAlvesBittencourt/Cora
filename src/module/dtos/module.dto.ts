@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty, ValidateNested, IsArray } from 'class-validator';
+import { IsString, IsNotEmpty, ValidateNested, IsArray, IsOptional } from 'class-validator';
 import { ContentResponseDto } from '../../content/dtos/content.dto';
 import { Type } from 'class-transformer';
 import { ContentCreateDto } from 'src/content/dtos/content-create.dto';
@@ -107,4 +107,47 @@ export class ModuleFullResponseDto {
   @ValidateNested({ each: true })
   @Type(() => ContentResponseDto)
   contents: ContentResponseDto[];
+}
+
+export class ContentUpsertDto {
+  @IsOptional() @IsString()
+  content_id?: string;
+
+  @IsOptional() @IsString()
+  title?: string;
+
+  @IsOptional() @IsString()
+  text?: string;
+
+  @IsOptional() @IsString()
+  image?: string;
+
+  @IsOptional() @IsString()
+  video_link?: string;
+
+  @IsString()
+  template!: string;
+
+  @IsString()
+  variant!: string;
+
+  @IsString()
+  block_id!: string;
+}
+
+export class UpdateModuleDto {
+  @IsOptional() @IsString()
+  title?: string;
+
+  @IsOptional() @IsString()
+  synopsis?: string;
+
+  @IsOptional() @IsString()
+  thumbnail?: string;
+
+  @IsOptional() @IsArray()
+  age_group?: string[];
+
+  @IsOptional() @IsArray() @Type(() => ContentUpsertDto)
+  contents?: ContentUpsertDto[];
 }

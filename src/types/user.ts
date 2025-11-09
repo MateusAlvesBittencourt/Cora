@@ -6,6 +6,13 @@ export interface ChildDto {
   parent_id: string;
 }
 
+export interface SpecialistProfileDto {
+  specialist_id: string;
+  specialty: string;
+  description: string;
+  council_number: string;
+}
+
 export interface UserResponseDto {
   user_id: string;
   name: string;
@@ -13,5 +20,5 @@ export interface UserResponseDto {
   user_type: string;
   profile_picture?: string;
   children?: ChildDto[];
-  specialist_profile?: any;
+  specialist_profile?: SpecialistProfileDto | null;
 }

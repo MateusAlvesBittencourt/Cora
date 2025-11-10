@@ -22,11 +22,10 @@ export const Navbar: React.FC = () => {
 
   return (
     <AppBar
-      elevation={0}
+      position="fixed"
+      elevation={1}
       sx={{
         backgroundColor: bgColor,
-        position: "fixed",
-        top: 0,
       }}
     >
       <Container maxWidth="lg">

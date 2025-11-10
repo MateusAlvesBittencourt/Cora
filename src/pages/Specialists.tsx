@@ -123,12 +123,12 @@ const Specialists: React.FC = () => {
         <img src={RafaImg} alt="Rafa character" className={`${styles.characterImg} ${styles.rafa}`} />
         <img src={VitorImg} alt="Vitor character" className={`${styles.characterImg} ${styles.vitorUpside}`} />
       </div>
-      <div className={styles.forumPage}>
+  <div className={styles.specialistsPage}>
         <div className={styles.headerSearchSection}>
           <div className={styles.headerRow}>
             <div className={styles.headerText}>
-              <h1 className={styles.forumGreeting}>Olá, Maria!</h1>
-              <p className={styles.forumSubtitle}></p>
+              <h1 className={styles.specialistsGreeting}>Olá, Maria!</h1>
+              <p className={styles.specialistsSubtitle}></p>
             </div>
             <div />
           </div>

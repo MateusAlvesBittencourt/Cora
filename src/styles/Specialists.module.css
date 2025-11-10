@@ -38,8 +38,8 @@
 .rafa { bottom: -10%; right: 10%; width: 24rem; }
 .vitorUpside { top: 0%; left: 8%; width: 24rem; }
 
-.forumPage {
-  padding: 8rem 8rem;
+.specialistsPage {
+  padding: calc(64px + 4rem) 8rem 2rem 8rem;
   max-width: none;
   width: 100%;
   margin: 0 auto;
@@ -103,14 +103,13 @@
   padding: 0;
 }
 
-.forumGreeting {
+.specialistsGreeting {
   font-size: 3.8rem;
   font-weight: 500;
   color: #777777;
   text-align: left;
 }
-
-.forumSubtitle {
+.specialistsSubtitle {
   font-size: 2.2rem;
   color: #777777;
 }
@@ -149,8 +148,9 @@
   padding: 1.2rem;
   align-items: flex-start;
   box-shadow: 0 6px 18px rgba(0,0,0,0.06);
-  width: 70rem;
+  width: 100%;
   max-width: 70rem;
+  margin: 0 auto;
 }
 
 .avatar {
@@ -217,4 +217,83 @@
   .greeting { font-size:2.6rem }
   .card { padding:0.9rem; }
   .avatar { width:4.5rem; height:4.5rem }
+}
+
+@media (max-width: 1024px) {
+  .characterImages {
+    display: none;
+  }
+
+  .topLeft {
+    width: 20rem;
+    top: -7rem;
+    left: -14rem;
+  }
+
+  .topRight {
+    width: 18rem;
+    right: -9rem;
+  }
+
+  .bottomLeft {
+    width: 18rem;
+    bottom: -9rem;
+    left: -7rem;
+  }
+
+  .bottomRight {
+    width: 18rem;
+    right: -9rem;
+    bottom: -10rem;
+  }
+}
+
+@media (max-width: 840px) {
+  .backgroundElements {
+    display: none;
+  }
+
+  .specialistsPage {
+    padding: 10rem 1.5rem;
+  }
+  
+  .headerRow {
+    gap: 4rem;
+    margin-bottom: 2rem;
+  }
+
+  .specialistsGreeting {
+    font-size: 2.6rem;
+    line-height: 1;
+  }
+  .specialistsSubtitle {
+    font-size: 1.4rem;
+  }
+
+  .publishBtn {
+    padding: 0.8rem 1.6rem;
+    font-size: 1.2rem;
+  }
+
+  .avatar {
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+
+  .cards {
+    margin-top: 0;
+  }
+
+  .card {
+    gap: 1rem;
+  }
+
+  .name {
+    font-size: 1.3rem;
+  }
+
+  .bio {
+    font-size: 1.3rem;
+    white-space: normal;
+  }
 }

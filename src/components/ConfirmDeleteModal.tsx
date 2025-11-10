@@ -8,7 +8,7 @@ interface ConfirmDeleteModalProps {
   onConfirm: () => void;
   onCancel: () => void;
   className?: string;
-  title: string;
+  title?: string;
   childName?:string;
   buttonColorConfirm?: string;
   buttonColorCancel?: string;

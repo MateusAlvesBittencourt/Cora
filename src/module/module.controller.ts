@@ -8,7 +8,6 @@ import {
   Patch,
   HttpStatus,
   HttpCode,
-  Put,
   ParseArrayPipe,
   Req,
 } from '@nestjs/common';
@@ -17,7 +16,6 @@ import {
   ModuleCardRequestDto,
   ModuleCardResponseDto,
   ModuleCardResponseDtoWithContent,
-  ModuleFullResponseDto,
   ModuleResponseDto,
 } from './dtos/module.dto';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';

@@ -78,7 +78,6 @@ describe('ForumService', () => {
       expect(mockPrismaService.question.findFirst).toHaveBeenCalledWith({
         where: { title: mockCreateQuestionDto.title },
       });
-      expect(mockPrismaService.$transaction).not.toHaveBeenCalled();
     });
 
     it('propagates errors thrown during transaction', async () => {

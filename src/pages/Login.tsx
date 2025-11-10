@@ -75,7 +75,6 @@ const Login: React.FC = () => {
     setPasswordError("");
 
     let hasErrors = false;
-
     // Validações do frontend
     if (!email.trim()) {
       setEmailError("Digite seu email!");
@@ -86,14 +85,12 @@ const Login: React.FC = () => {
       setPasswordError("Digite sua senha!");
       hasErrors = true;
     }
-
     if (hasErrors) {
       return;
     }
 
     try {
       setLoading(true);
-
       // Chamada para o authService (seguindo padrão do moduleService)
       const response = await authService.loginAndStore({
         email: email.trim(),

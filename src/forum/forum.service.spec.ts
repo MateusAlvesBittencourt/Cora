@@ -4,6 +4,8 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { ForumService } from './forum.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { GetForumPostsDto } from './dtos/forum.dto';
+import { mockCreateQuestionDto, mockQuestionResponseDto } from './forum.mock';
+import { ConflictException } from '@nestjs/common';
 
 describe('ForumService', () => {
   let service: ForumService;
@@ -13,6 +15,8 @@ describe('ForumService', () => {
     question: {
       findMany: jest.fn(),
       findUnique: jest.fn(),
+      findFirst: jest.fn(),
+      create: jest.fn(),
     },
     reply: {
       create: jest.fn(),
@@ -41,6 +45,53 @@ describe('ForumService', () => {
 
   it('should be defined', () => {
     expect(service).toBeDefined();
+  });
+
+  describe('create', () => {
+    const userId = 'test-user-id';
+
+    it('creates a forum question when none exists', async () => {
+      mockPrismaService.question.findFirst.mockResolvedValue(null);
+
+      mockPrismaService.question.create.mockResolvedValue(
+        mockQuestionResponseDto,
+      );
+
+      const result = await service.create(mockCreateQuestionDto, userId);
+
+      expect(result).toEqual(mockQuestionResponseDto);
+      expect(mockPrismaService.question.findFirst).toHaveBeenCalledWith({
+        where: { title: mockCreateQuestionDto.title },
+      });
+    });
+
+    it('throws ConflictException when a question with same title exists', async () => {
+      mockPrismaService.question.findFirst.mockResolvedValue({
+        question_id: 'existing-id',
+        title: mockCreateQuestionDto.title,
+      });
+
+      await expect(
+        service.create(mockCreateQuestionDto, userId),
+      ).rejects.toBeInstanceOf(ConflictException);
+
+      expect(mockPrismaService.question.findFirst).toHaveBeenCalledWith({
+        where: { title: mockCreateQuestionDto.title },
+      });
+    });
+
+    it('propagates errors thrown during transaction', async () => {
+      mockPrismaService.question.findFirst.mockResolvedValue(null);
+      mockPrismaService.question.create.mockRejectedValue(
+        new Error('DB transaction failed'),
+      );
+
+      await expect(
+        service.create(mockCreateQuestionDto, userId),
+      ).rejects.toThrow('DB transaction failed');
+
+      expect(mockPrismaService.question.findFirst).toHaveBeenCalled();
+    });
   });
 
   describe('getForumPosts', () => {

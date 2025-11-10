@@ -10,6 +10,7 @@ import {
   CreateUserDto,
   UserResponseDto,
   SpecialistProfileResponseDto,
+  UpdateUserDto,
 } from './dtos/user.dto';
 import { UserType } from './enum/user-type-enum';
 import { HashService } from '../auth/hash.service';
@@ -144,5 +145,39 @@ export class UserService {
       }
       throw new BadRequestException('Failed to seed database');
     }
+  }
+
+  async updateUser(userId: string, dto: UpdateUserDto) {
+    const user = await this.prisma.user.findUnique({
+      where: { user_id: userId },
+    });
+
+    if (!user) throw new NotFoundException('Usuário não encontrado.');
+
+    if (dto.email && dto.email !== user.email) {
+      const existingEmail = await this.prisma.user.findUnique({
+        where: { email: dto.email },
+      });
+      if (existingEmail) throw new BadRequestException('Email já está em uso.');
+    }
+
+    const updated = await this.prisma.user.update({
+      where: { user_id: userId },
+      data: {
+        name: dto.name ?? user.name,
+        email: dto.email ?? user.email,
+        profile_picture: dto.profile_picture ?? user.profile_picture,
+      },
+      select: {
+        user_id: true,
+        name: true,
+        email: true,
+        profile_picture: true,
+        user_type: true,
+        creation_date: true,
+      },
+    });
+
+    return updated;
   }
 }

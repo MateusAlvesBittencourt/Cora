@@ -1,11 +1,20 @@
-import { Body, Controller, Get, Post, UseGuards, Req } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Post,
+  UseGuards,
+  Req,
+  Patch,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { UserService } from './user.service';
-import { CreateUserDto, UserResponseDto } from './dtos/user.dto';
-import { IsPublic } from 'src/auth/decorators/isPublic.decorator';
+import { CreateUserDto, UserResponseDto, UpdateUserDto } from './dtos/user.dto';
+import { IsPublic } from '../auth/decorators/isPublic.decorator';
 import { UserCreationGuard } from './guards/user-creation.guard';
-import { AuthGuard } from 'src/auth/auth.guard';
-import type { AuthenticatedRequest } from 'src/auth/dtos/auth.dto';
+import { AuthGuard } from '../auth/auth.guard';
+import type { AuthenticatedRequest } from '../auth/dtos/auth.dto';
+import { RolesGuard } from '../auth/roles.guard';
 
 @ApiTags('User')
 @ApiBearerAuth('Authorization')
@@ -32,5 +41,21 @@ export class UserController {
     @Req() req: AuthenticatedRequest,
   ): Promise<UserResponseDto> {
     return await this.userService.getUserById(req.payload.userId);
+  }
+
+  @UseGuards(RolesGuard)
+  @Patch(':id')
+  async updateUser(
+    @Req() req: AuthenticatedRequest,
+    @Body() dto: UpdateUserDto,
+  ) {
+    const updatedUser = await this.userService.updateUser(
+      req.payload.userId,
+      dto,
+    );
+    return {
+      message: 'Dados atualizados com sucesso.',
+      data: updatedUser,
+    };
   }
 }

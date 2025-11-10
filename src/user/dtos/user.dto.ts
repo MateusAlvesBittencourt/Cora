@@ -7,6 +7,7 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  MaxLength,
   ValidateNested,
 } from 'class-validator';
 import { UserType } from '../enum/user-type-enum';
@@ -142,4 +143,19 @@ export class SpecialistProfileResponseDto {
   specialty: string;
   description: string;
   council_number: string;
+}
+
+export class UpdateUserDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  name?: string;
+
+  @IsOptional()
+  @IsEmail()
+  email?: string;
+
+  @IsOptional()
+  @IsString()
+  profile_picture?: string;
 }

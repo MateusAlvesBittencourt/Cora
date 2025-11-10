@@ -20,6 +20,7 @@ import Forum from "./pages/Forum";
 import PostYourQuestion from "./pages/PostYourQuestion";
 import ViewModule from "./pages/ViewModule";
 import Module from "./pages/Module";
+import ForumAdmin from "./pages/ForumAdmin";
 
 const Layout = () => (
   <>
@@ -84,7 +85,7 @@ function App() {
                 </div>
               }
             />
-            <Route path="forum" element={<Forum />} />
+            <Route path="forum" element={<ForumAdmin />} />
             <Route path="contents" element={<AdminContents />} />
           </Route>
           <Route

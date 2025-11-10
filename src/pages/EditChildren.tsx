@@ -172,6 +172,7 @@ const EditChildren: React.FC = () => {
           isOpen={showDeleteModal}
           onConfirm={confirmDelete}
           onCancel={cancelDelete}
+          title=""
           childName={
             deleteIndex !== null
               ? children[deleteIndex].name || "este filho"

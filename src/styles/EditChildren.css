@@ -27,6 +27,13 @@
   margin-bottom: 40px; 
 }
 
+h1{
+  display: flex;
+  justify-content: first baseline;
+  font-size: medium;
+
+}
+
 .back-button{
   margin-left: 20px;
   display: flex;

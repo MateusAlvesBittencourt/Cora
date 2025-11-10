@@ -2,17 +2,23 @@ import { IsString } from 'class-validator';
 
 export class ContentResponseDto {
   @IsString()
-  content_id: string;
+  title?: string;
 
   @IsString()
-  text: string;
+  text?: string;
 
   @IsString()
-  image: string;
+  image?: string;
 
   @IsString()
-  template: string;
+  video_link?: string;
 
   @IsString()
-  video_link: string;
+  template!: string;
+
+  @IsString()
+  variant!: string;
+
+  @IsString()
+  block_id: string;
 }

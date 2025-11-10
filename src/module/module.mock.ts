@@ -1,5 +1,8 @@
 import { Module } from '@prisma/client';
-import { ModuleResponseDto, ModuleCardResponseDto } from './dtos/module.dto';
+import {
+  ModuleFullResponseDto,
+  ModuleCardResponseDto,
+} from './dtos/module.dto';
 import { mockContentResponseDto } from '../content/content.mock';
 
 export const mockModule: Module = {
@@ -7,7 +10,7 @@ export const mockModule: Module = {
   title: 'Module Title',
   synopsis: 'This is a test module synopsis.',
   thumbnail: 'image.jpg',
-  age_group: '5-7',
+  age_group: ['5-7'],
   views: 4,
   creation_date: new Date(),
   updatedAt: new Date(),
@@ -20,7 +23,7 @@ export const mockModule2: Module = {
   title: 'Module Title 2',
   synopsis: 'This is another test module synopsis.',
   thumbnail: 'another-image.jpg',
-  age_group: '8-10',
+  age_group: ['8-10'],
   views: 2,
   creation_date: new Date(),
   updatedAt: new Date(),
@@ -33,40 +36,48 @@ export const mockCreateModuleDto: ModuleCardResponseDto = {
   title: 'Module Title',
   synopsis: 'This is a test module synopsis.',
   thumbnail: 'image.jpg',
-  age_group: '5-7',
+  age_group: ['5-7'],
 };
 
-export const mockModuleResponseDto: ModuleResponseDto = {
-  title: 'Module Title',
-  contents: [mockContentResponseDto],
-};
-
-export const mockModuleResponseNoContentsDto: ModuleResponseDto = {
-  title: 'Module Title',
-  contents: [],
-};
-
-export const mockModuleCardResponseDto = {
+export const mockModuleResponseDto: ModuleFullResponseDto = {
   module_id: 'test-module-id',
   title: 'Module Title',
   synopsis: 'This is a test module synopsis.',
   thumbnail: 'image.jpg',
-  age_group: '5-7',
+  age_group: ['5-7'],
+  contents: [mockContentResponseDto],
 };
 
-export const mockModulesCardResponseDto = [
+export const mockModuleResponseNoContentsDto: ModuleFullResponseDto = {
+  module_id: 'test-module-id',
+  title: 'Module Title',
+  synopsis: 'This is a test module synopsis.',
+  thumbnail: 'image.jpg',
+  age_group: ['5-7'],
+  contents: [],
+};
+
+export const mockModuleCardResponseDto: ModuleCardResponseDto = {
+  module_id: 'test-module-id',
+  title: 'Module Title',
+  synopsis: 'This is a test module synopsis.',
+  thumbnail: 'image.jpg',
+  age_group: ['5-7'],
+};
+
+export const mockModulesCardResponseDto: ModuleCardResponseDto[] = [
   {
     module_id: 'test-module-id',
     title: 'Module Title',
     synopsis: 'This is a test module synopsis.',
     thumbnail: 'image.jpg',
-    age_group: '5-7',
+    age_group: ['5-7'],
   },
   {
     module_id: 'test-module-id-2',
     title: 'Module Title 2',
     synopsis: 'This is another test module synopsis.',
     thumbnail: 'another-image.jpg',
-    age_group: '8-10',
+    age_group: ['8-10'],
   },
 ];

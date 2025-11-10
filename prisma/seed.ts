@@ -5,7 +5,7 @@ import { HashService } from '../src/auth/hash.service';
 const prisma = new PrismaClient();
 const hashService = new HashService();
 
-async function main() {
+export async function seedDatabase() {
   await prisma.user.createMany({
     data: [
       {
@@ -121,89 +121,106 @@ async function main() {
     throw new Error('Criança não encontrada!');
   }
 
-  await prisma.module.createMany({
-    data: [
-      {
-        module_id: '6e7b8f8e-8f8e-4f8e-8f8e-6e7b8f8e8f8e',
-        title: 'Módulo 1',
-        synopsis:
-          'Explore o mundo da criatividade e descubra como ela pode transformar sua vida.',
-        thumbnail: 'module1.jpg',
-        age_group: '5-7',
-        user_id: user3.user_id,
-      },
-      {
-        module_id: '7f7b8f8e-8f8e-4f8e-8f8e-7f7b8f8e8f8e',
-        title: 'Módulo 2',
-        synopsis:
-          'Aprenda técnicas práticas para estimular sua criatividade diariamente.',
-        thumbnail: 'module2.jpg',
-        age_group: '8-10',
-        user_id: user3.user_id,
-      },
-    ],
-  });
+  // await prisma.module.createMany({
+  //   data: [
 
-  const module1 = await prisma.module.findUnique({
-    where: {
-      module_id: '6e7b8f8e-8f8e-4f8e-8f8e-6e7b8f8e8f8e',
-    },
-  });
+  //     {
+  //     module_id: result.module_id,
+  //     title: result.title,
+  //     synopsis: result.synopsis,
+  //     thumbnail: result.thumbnail,
+  //     age_group: result.age_group,
+  //     contents: result.contents.map((c) => ({
+  //       content_id: c.content_id,
+  //       text: c.text ?? '',
+  //       image: c.image ?? '',
+  //       template: c.template ?? '',
+  //       video_link: c.video_link ?? '',
+  //       module_id: c.module_id,
+  //     }
+  //     {
+  //       module_id: '6e7b8f8e-8f8e-4f8e-8f8e-6e7b8f8e8f8e',
+  //       title: 'Módulo 1',
+  //       synopsis:
+  //         'Explore o mundo da criatividade e descubra como ela pode transformar sua vida.',
+  //       thumbnail: 'module1.jpg',
+  //       age_group: ["até 3 anos"],
+  //       user_id: user3.user_id,
+  //     },
 
-  if (!module1) {
-    throw new Error('Módulo 1 não encontrado!');
-  }
+      
+  //     {
+  //       module_id: '7f7b8f8e-8f8e-4f8e-8f8e-7f7b8f8e8f8e',
+  //       title: 'Módulo 2',
+  //       synopsis:
+  //         'Aprenda técnicas práticas para estimular sua criatividade diariamente.',
+  //       thumbnail: 'module2.jpg',
+  //       age_group: ["8-10"],
+  //       user_id: user3.user_id,
+  //     },
+  //   ],
+  // });
 
-  const module2 = await prisma.module.findUnique({
-    where: {
-      module_id: '7f7b8f8e-8f8e-4f8e-8f8e-7f7b8f8e8f8e',
-    },
-  });
+  // const module1 = await prisma.module.findUnique({
+  //   where: {
+  //     module_id: '6e7b8f8e-8f8e-4f8e-8f8e-6e7b8f8e8f8e',
+  //   },
+  // });
 
-  if (!module2) {
-    throw new Error('Módulo 2 não encontrado!');
-  }
+  // if (!module1) {
+  //   throw new Error('Módulo 1 não encontrado!');
+  // }
 
-  await prisma.content.createMany({
-    data: [
-      {
-        content_id: '8g7b8f8e-8f8e-4f8e-8f8e-8g7b8f8e8f8e',
-        text: 'Bem-vindo ao Módulo 1! Neste módulo, você aprenderá sobre a importância da criatividade.',
-        image: 'content1.jpg',
-        template: 'text-image',
-        video_link: null,
-        module_id: module1.module_id,
-      },
-      {
-        content_id: '9h7b8f8e-8f8e-4f8e-8f8e-9h7b8f8e8f8e',
-        text: 'Bem-vindo ao Módulo 2! Neste módulo, você aprenderá técnicas para estimular sua criatividade.',
-        image: 'content2.jpg',
-        template: 'text-image',
-        video_link: null,
-        module_id: module2.module_id,
-      },
-    ],
-  });
+  // const module2 = await prisma.module.findUnique({
+  //   where: {
+  //     module_id: '7f7b8f8e-8f8e-4f8e-8f8e-7f7b8f8e8f8e',
+  //   },
+  // });
 
-  const content1 = await prisma.content.findUnique({
-    where: {
-      content_id: '8g7b8f8e-8f8e-4f8e-8f8e-8g7b8f8e8f8e',
-    },
-  });
+  // if (!module2) {
+  //   throw new Error('Módulo 2 não encontrado!');
+  // }
 
-  if (!content1) {
-    throw new Error('Conteúdo 1 não encontrado!');
-  }
+  // await prisma.content.createMany({
+  //   data: [
+  //     {
+  //       content_id: '8g7b8f8e-8f8e-4f8e-8f8e-8g7b8f8e8f8e',
+  //       text: 'Bem-vindo ao Módulo 1! Neste módulo, você aprenderá sobre a importância da criatividade.',
+  //       image: 'content1.jpg',
+  //       template: 'text-image',
+  //       video_link: null,
+  //       module_id: module1.module_id,
+  //     },
+  //     {
+  //       content_id: '9h7b8f8e-8f8e-4f8e-8f8e-9h7b8f8e8f8e',
+  //       text: 'Bem-vindo ao Módulo 2! Neste módulo, você aprenderá técnicas para estimular sua criatividade.',
+  //       image: 'content2.jpg',
+  //       template: 'text-image',
+  //       video_link: null,
+  //       module_id: module2.module_id,
+  //     },
+  //   ],
+  // });
 
-  const content2 = await prisma.content.findUnique({
-    where: {
-      content_id: '9h7b8f8e-8f8e-4f8e-8f8e-9h7b8f8e8f8e',
-    },
-  });
+  // const content1 = await prisma.content.findUnique({
+  //   where: {
+  //     content_id: '8g7b8f8e-8f8e-4f8e-8f8e-8g7b8f8e8f8e',
+  //   },
+  // });
 
-  if (!content2) {
-    throw new Error('Conteúdo 2 não encontrado!');
-  }
+  // if (!content1) {
+  //   throw new Error('Conteúdo 1 não encontrado!');
+  // }
+
+  // const content2 = await prisma.content.findUnique({
+  //   where: {
+  //     content_id: '9h7b8f8e-8f8e-4f8e-8f8e-9h7b8f8e8f8e',
+  //   },
+  // });
+
+  // if (!content2) {
+  //   throw new Error('Conteúdo 2 não encontrado!');
+  // }
 
   await prisma.question.create({
     data: {
@@ -265,11 +282,14 @@ async function main() {
   }
 }
 
-main()
-  .catch(() => {
-    process.exit(1);
-  })
-  // eslint-disable-next-line @typescript-eslint/no-misused-promises
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+// Execute seed when called directly from CLI
+if (require.main === module) {
+  seedDatabase()
+    .catch(() => {
+      process.exit(1);
+    })
+    // eslint-disable-next-line @typescript-eslint/no-misused-promises
+    .finally(async () => {
+      await prisma.$disconnect();
+    });
+}

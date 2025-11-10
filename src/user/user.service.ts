@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import {
@@ -12,6 +13,7 @@ import {
 } from './dtos/user.dto';
 import { UserType } from './enum/user-type-enum';
 import { HashService } from '../auth/hash.service';
+import { seedDatabase } from '../../prisma/seed';
 
 @Injectable()
 export class UserService {
@@ -96,5 +98,51 @@ export class UserService {
     });
 
     return result;
+  }
+
+  async getUserById(id: string): Promise<UserResponseDto> {
+    const user = await this.prisma.user.findUnique({
+      where: { user_id: id },
+      include: {
+        children: {
+          select: {
+            child_id: true,
+            name: true,
+            age_group: true,
+            birth_date: true,
+            parent_id: true,
+          },
+        },
+        profile: true,
+      },
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    const { password, profile, ...rest } = user;
+
+    const response: UserResponseDto = {
+      ...rest,
+      children: rest.children ?? [],
+      specialist_profile: profile ?? null,
+    };
+
+    return response;
+  }
+
+  async runSeed(): Promise<string> {
+    try {
+      await seedDatabase();
+      return 'Database seeded successfully! Created users, children, modules, contents, questions and replies.';
+    } catch (error) {
+      if (error instanceof Error) {
+        throw new BadRequestException(
+          `Failed to seed database: ${error.message}`,
+        );
+      }
+      throw new BadRequestException('Failed to seed database');
+    }
   }
 }

@@ -1,4 +1,4 @@
-import { CreateQuestionDto } from './dtos/create-forum.dto';
+import { CreateQuestionDto } from './dtos/question.dto';
 
 export const mockCreateQuestionDto: CreateQuestionDto = {
   title: 'Forum Title',

@@ -7,7 +7,7 @@ import { mockCreateQuestionDto, mockQuestionResponseDto } from './forum.mock';
 describe('ForumService', () => {
   let service: ForumService;
 
-  const mockPrismaService: any = {
+  const mockPrismaService = {
     question: {
       findFirst: jest.fn(),
       create: jest.fn(),

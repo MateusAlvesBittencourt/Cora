@@ -20,12 +20,22 @@ import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { UserType } from '../user/enum/user-type-enum';
+import { CreateQuestionDto, QuestionResponseDto } from './dtos/question.dto';
 
 @ApiTags('Forum')
 @ApiBearerAuth('Authorization')
 @Controller('forum')
 export class ForumController {
   constructor(private readonly forumService: ForumService) {}
+
+  @UseGuards(AuthGuard)
+  @Post('posts')
+  create(
+    @Req() req: AuthenticatedRequest,
+    @Body() createForumDto: CreateQuestionDto,
+  ): Promise<QuestionResponseDto> {
+    return this.forumService.create(createForumDto, req.payload.userId);
+  }
 
   @UseGuards(AuthGuard, RolesGuard)
   @Roles(UserType.PARENT, UserType.SPECIALIST, UserType.ADMIN)

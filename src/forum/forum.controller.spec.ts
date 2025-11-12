@@ -3,6 +3,8 @@ import { ForumController } from './forum.controller';
 import { ForumService } from './forum.service';
 import { AuthGuard } from '../auth/auth.guard';
 import { GetForumPostsDto, CreateReplyDto } from './dtos/forum.dto';
+import { AuthenticatedRequest } from '../auth/dtos/auth.dto';
+import { mockCreateQuestionDto, mockQuestionResponseDto } from './forum.mock';
 
 describe('ForumController', () => {
   let controller: ForumController;
@@ -11,6 +13,7 @@ describe('ForumController', () => {
   const mockForumService = {
     getForumPosts: jest.fn(),
     createReply: jest.fn(),
+    create: jest.fn(),
   };
 
   const mockAuthGuard = {
@@ -41,6 +44,40 @@ describe('ForumController', () => {
 
   it('should be defined', () => {
     expect(controller).toBeDefined();
+  });
+
+  describe('create', () => {
+    const userId = 'test-user-id';
+    const mockRequest = {
+      payload: { userId: userId, userType: 'parent' },
+    } as AuthenticatedRequest;
+
+    it('should create a forum post successfully', async () => {
+      mockForumService.create.mockResolvedValue(mockQuestionResponseDto);
+      const result = await controller.create(
+        mockRequest,
+        mockCreateQuestionDto,
+      );
+      expect(result).toEqual(mockQuestionResponseDto);
+      expect(mockForumService.create).toHaveBeenCalledWith(
+        mockCreateQuestionDto,
+        userId,
+      );
+    });
+
+    it('should throw and return the service error when create fails', async () => {
+      const errorMessage = 'Simulated error during forum post creation';
+      mockForumService.create.mockRejectedValue(new Error(errorMessage));
+
+      await expect(
+        controller.create(mockRequest, mockCreateQuestionDto),
+      ).rejects.toThrow(errorMessage);
+
+      expect(mockForumService.create).toHaveBeenCalledWith(
+        mockCreateQuestionDto,
+        userId,
+      );
+    });
   });
 
   describe('getpost', () => {

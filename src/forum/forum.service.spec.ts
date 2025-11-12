@@ -273,4 +273,137 @@ describe('ForumService', () => {
       ).rejects.toThrow('A pergunta informada não existe.');
     });
   });
+
+  describe('getPostById', () => {
+    it('should return a post with replies and correct mapping', async () => {
+      const mockPost = {
+        question_id: 'q1',
+        title: 'Post Teste',
+        text: 'Conteúdo do post',
+        creation_date: new Date(),
+        keywords: ['nestjs', 'forum'],
+        is_anonymous: false,
+        user: {
+          user_id: 'u1',
+          name: 'User One',
+          profile_picture: 'pic.png',
+        },
+        replies: [
+          {
+            reply_id: 'r1',
+            text: 'Primeira resposta',
+            creation_date: new Date(),
+            is_anonymous: false,
+            user: {
+              user_id: 'u2',
+              name: 'User Two',
+              profile_picture: 'avatar2.png',
+            },
+          },
+          {
+            reply_id: 'r2',
+            text: 'Resposta anônima',
+            creation_date: new Date(),
+            is_anonymous: true,
+            user: {
+              user_id: 'u3',
+              name: 'User Three',
+              profile_picture: 'avatar3.png',
+            },
+          },
+        ],
+      };
+
+      (prisma.question.findUnique as jest.Mock).mockResolvedValue(mockPost);
+
+      const result = await service.getPostById('q1');
+
+      expect(prisma.question.findUnique).toHaveBeenCalledWith({
+        where: { question_id: 'q1' },
+        include: {
+          user: {
+            select: {
+              user_id: true,
+              name: true,
+              profile_picture: true,
+            },
+          },
+          replies: {
+            orderBy: { creation_date: 'asc' },
+            include: {
+              user: {
+                select: {
+                  user_id: true,
+                  name: true,
+                  profile_picture: true,
+                },
+              },
+            },
+          },
+        },
+      });
+
+      expect(result).toEqual({
+        id: 'q1',
+        title: 'Post Teste',
+        body: 'Conteúdo do post',
+        tags: ['nestjs', 'forum'],
+        created_at: mockPost.creation_date,
+        is_anonymous: false,
+        author: { name: 'User One', avatar: 'pic.png' },
+        replies: [
+          {
+            id: 'r1',
+            content: 'Primeira resposta',
+            created_at: mockPost.replies[0].creation_date,
+            author: { name: 'User Two', avatar: 'avatar2.png' },
+          },
+          {
+            id: 'r2',
+            content: 'Resposta anônima',
+            created_at: mockPost.replies[1].creation_date,
+            author: { name: 'Anônimo', avatar: null },
+          },
+        ],
+      });
+    });
+
+    it('should handle anonymous post author correctly', async () => {
+      const mockPost = {
+        question_id: 'q2',
+        title: 'Post Anônimo',
+        text: 'Texto do post',
+        creation_date: new Date(),
+        keywords: ['test'],
+        is_anonymous: true,
+        user: {
+          user_id: 'u9',
+          name: 'User Nine',
+          profile_picture: 'pic9.png',
+        },
+        replies: [],
+      };
+
+      (prisma.question.findUnique as jest.Mock).mockResolvedValue(mockPost);
+
+      const result = await service.getPostById('q2');
+
+      expect(result.author).toEqual({
+        name: 'Anônimo',
+        avatar: null,
+      });
+    });
+
+    it('should throw HttpException when post is not found', async () => {
+      (prisma.question.findUnique as jest.Mock).mockResolvedValue(null);
+
+      await expect(service.getPostById('not-found-id')).rejects.toMatchObject({
+        response: {
+          message: 'Publicação não encontrada.',
+          statusCode: 404,
+        },
+        status: 404,
+      });
+    });
+  });
 });

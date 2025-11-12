@@ -4,7 +4,12 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { ForumService } from './forum.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { GetForumPostsDto } from './dtos/forum.dto';
-import { mockCreateQuestionDto, mockQuestionResponseDto } from './forum.mock';
+import {
+  mockAnonymousPost,
+  mockCreateQuestionDto,
+  mockPostWithReplies,
+  mockQuestionResponseDto,
+} from './forum.mock';
 import { ConflictException } from '@nestjs/common';
 
 describe('ForumService', () => {
@@ -276,45 +281,9 @@ describe('ForumService', () => {
 
   describe('getPostById', () => {
     it('should return a post with replies and correct mapping', async () => {
-      const mockPost = {
-        question_id: 'q1',
-        title: 'Post Teste',
-        text: 'Conteúdo do post',
-        creation_date: new Date(),
-        keywords: ['nestjs', 'forum'],
-        is_anonymous: false,
-        user: {
-          user_id: 'u1',
-          name: 'User One',
-          profile_picture: 'pic.png',
-        },
-        replies: [
-          {
-            reply_id: 'r1',
-            text: 'Primeira resposta',
-            creation_date: new Date(),
-            is_anonymous: false,
-            user: {
-              user_id: 'u2',
-              name: 'User Two',
-              profile_picture: 'avatar2.png',
-            },
-          },
-          {
-            reply_id: 'r2',
-            text: 'Resposta anônima',
-            creation_date: new Date(),
-            is_anonymous: true,
-            user: {
-              user_id: 'u3',
-              name: 'User Three',
-              profile_picture: 'avatar3.png',
-            },
-          },
-        ],
-      };
-
-      (prisma.question.findUnique as jest.Mock).mockResolvedValue(mockPost);
+      (prisma.question.findUnique as jest.Mock).mockResolvedValue(
+        mockPostWithReplies,
+      );
 
       const result = await service.getPostById('q1');
 
@@ -348,20 +317,20 @@ describe('ForumService', () => {
         title: 'Post Teste',
         body: 'Conteúdo do post',
         tags: ['nestjs', 'forum'],
-        created_at: mockPost.creation_date,
+        created_at: mockPostWithReplies.creation_date,
         is_anonymous: false,
         author: { name: 'User One', avatar: 'pic.png' },
         replies: [
           {
             id: 'r1',
             content: 'Primeira resposta',
-            created_at: mockPost.replies[0].creation_date,
+            created_at: mockPostWithReplies.replies[0].creation_date,
             author: { name: 'User Two', avatar: 'avatar2.png' },
           },
           {
             id: 'r2',
             content: 'Resposta anônima',
-            created_at: mockPost.replies[1].creation_date,
+            created_at: mockPostWithReplies.replies[1].creation_date,
             author: { name: 'Anônimo', avatar: null },
           },
         ],
@@ -369,22 +338,9 @@ describe('ForumService', () => {
     });
 
     it('should handle anonymous post author correctly', async () => {
-      const mockPost = {
-        question_id: 'q2',
-        title: 'Post Anônimo',
-        text: 'Texto do post',
-        creation_date: new Date(),
-        keywords: ['test'],
-        is_anonymous: true,
-        user: {
-          user_id: 'u9',
-          name: 'User Nine',
-          profile_picture: 'pic9.png',
-        },
-        replies: [],
-      };
-
-      (prisma.question.findUnique as jest.Mock).mockResolvedValue(mockPost);
+      (prisma.question.findUnique as jest.Mock).mockResolvedValue(
+        mockAnonymousPost,
+      );
 
       const result = await service.getPostById('q2');
 

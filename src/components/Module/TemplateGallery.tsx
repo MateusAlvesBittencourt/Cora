@@ -154,7 +154,7 @@ const Categories = styled.div`
 
 const CategoryButton = styled.button.withConfig({
   shouldForwardProp: (prop) => prop !== "active",
-})<{ active: boolean }>`
+}) <{ active: boolean }>`
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -215,7 +215,7 @@ const Grid = styled.div`
 
 const TemplateCard = styled.div.withConfig({
   shouldForwardProp: (prop) => prop !== "available" && prop !== "colorIndex",
-})<{ available: boolean; colorIndex: number }>`
+}) <{ available: boolean; colorIndex: number }>`
   background: white;
   border-radius: 1.75rem;
   cursor: pointer;
@@ -266,7 +266,7 @@ const CardHeaderLeft = styled.div`
 
 const CardIcon = styled.div.withConfig({
   shouldForwardProp: (prop) => prop !== "available",
-})<{ available: boolean }>`
+}) <{ available: boolean }>`
   width: 3.5rem;
   height: 3.5rem;
   border-radius: 1.25rem;
@@ -375,7 +375,7 @@ export function TemplateGallery({
     { id: "text", name: "Texto", icon: <Type size={icon16} /> },
     {
       id: "image-text",
-      name: "Imagem + Texto",
+      name: "Conteúdo + Texto",
       icon: <ImageIcon size={icon16} />,
     },
     { id: "lists", name: "Listas", icon: <List size={icon16} /> },
@@ -550,6 +550,57 @@ export function TemplateGallery({
           id: "right-image",
           name: "Imagem à Direita",
         },
+      ],
+      available: true,
+    },
+     {
+      id: "video-text-lr",
+      name: "Vídeo + Texto",
+      description: "Combinação de vídeo e texto lado a lado",
+      category: "image-text",
+      icon: <ImageIcon size={icon24} />, // sem novo import
+      preview: (
+        <div
+          style={{
+            background: "white",
+            padding: "1.25rem",
+            borderRadius: "0.9rem",
+            border: "3px dashed #cbd5e1",
+            minHeight: "110px",
+          }}
+        >
+          <div style={{ display: "flex", gap: "1rem", alignItems: "center" }}>
+            <div
+              style={{
+                width: "3.5rem",
+                height: "3.5rem",
+                background: "#7dd3fc",
+                borderRadius: ".6rem",
+                display: "grid",
+                placeItems: "center",
+                position: "relative",
+              }}
+            >
+              <div
+                style={{
+                  width: 0,
+                  height: 0,
+                  borderTop: "10px solid transparent",
+                  borderBottom: "10px solid transparent",
+                  borderLeft: "16px solid #fff",
+                }}
+              />
+            </div>
+            <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: ".65rem" }}>
+              <div style={{ height: ".65rem", background: "#cbd5e1", borderRadius: ".3rem", width: "100%" }} />
+              <div style={{ height: ".65rem", background: "#cbd5e1", borderRadius: ".3rem", width: "66%" }} />
+            </div>
+          </div>
+        </div>
+      ),
+      variants: [
+        { id: "left-image", name: "Vídeo à Esquerda" },
+        { id: "right-image", name: "Vídeo à Direita" },
       ],
       available: true,
     },

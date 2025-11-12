@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { ForumController } from './forum.controller';
 import { ForumService } from './forum.service';
+import { HttpException, HttpStatus } from '@nestjs/common';
 import { AuthGuard } from '../auth/auth.guard';
 import { GetForumPostsDto, CreateReplyDto } from './dtos/forum.dto';
 import { AuthenticatedRequest } from '../auth/dtos/auth.dto';
@@ -13,6 +14,7 @@ describe('ForumController', () => {
   const mockForumService = {
     getForumPosts: jest.fn(),
     createReply: jest.fn(),
+    getPostById: jest.fn(),
     create: jest.fn(),
   };
 
@@ -92,10 +94,12 @@ describe('ForumController', () => {
 
       mockForumService.getForumPosts.mockResolvedValue(mockResponse);
 
-      const result = await controller.getpost(query, req);
+      const result: any = await controller.getpost(query, req);
 
-      // eslint-disable-next-line @typescript-eslint/unbound-method
-      expect(service.getForumPosts).toHaveBeenCalledWith(query, 'user-123');
+      expect(mockForumService.getForumPosts).toHaveBeenCalledWith(
+        query,
+        'user-123',
+      );
       expect(result).toEqual(mockResponse);
     });
   });
@@ -119,8 +123,7 @@ describe('ForumController', () => {
 
       const result = await controller.createReply(postId, data, req);
 
-      // eslint-disable-next-line @typescript-eslint/unbound-method
-      expect(service.createReply).toHaveBeenCalledWith(
+      expect(mockForumService.createReply).toHaveBeenCalledWith(
         postId,
         'user-123',
         data,
@@ -153,18 +156,50 @@ describe('ForumController', () => {
 
       const result = await controller.createReply(postId, data, req);
 
-      // eslint-disable-next-line @typescript-eslint/unbound-method
-      expect(service.createReply).toHaveBeenCalledWith(
+      expect(mockForumService.createReply).toHaveBeenCalledWith(
         postId,
         'user-123',
         data,
       );
+
       expect(result.user).toEqual({
         user_id: null,
         name: 'Anônimo',
         profile_picture: null,
       });
       expect(result.text).toBe('Anônimo');
+    });
+  });
+
+  describe('getPostById', () => {
+    it('should return a post when service resolves', async () => {
+      const postId = 'post1';
+      const mockPost = { question_id: 'post1', title: 'Pergunta teste' };
+
+      mockForumService.getPostById.mockResolvedValue(mockPost);
+
+      const result = await controller.getPostById(postId);
+
+      expect(mockForumService.getPostById).toHaveBeenCalledWith(postId);
+      expect(result).toEqual(mockPost);
+    });
+
+    it('should throw HttpException if service throws a HttpException', async () => {
+      const postId = 'post2';
+      const error = new HttpException('Não encontrado', HttpStatus.NOT_FOUND);
+
+      mockForumService.getPostById.mockRejectedValue(error);
+
+      await expect(controller.getPostById(postId)).rejects.toThrow(error);
+    });
+
+    it('should propagate unknown errors directly', async () => {
+      const postId = 'post3';
+      const error = new Error('Erro inesperado');
+
+      mockForumService.getPostById.mockRejectedValue(error);
+
+      await expect(controller.getPostById(postId)).rejects.toThrow(error);
     });
   });
 });

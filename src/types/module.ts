@@ -8,7 +8,7 @@ export interface ModuleCardResponseDto {
 }
 
 // Tipos compatíveis com o backend (DTO de create)
-export type BackendTemplate = "TEXT" | "TEXT_HEADING" | "IMAGE_TEXT";
+export type BackendTemplate = "TEXT" | "TEXT_HEADING" | "IMAGE_TEXT" | "VIDEO_TEXT";
 export type ImageVariant = "left-image" | "right-image" | "default";
 
 export interface ContentCreateDto {

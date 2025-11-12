@@ -7,7 +7,9 @@ type ImageVariant = "left-image" | "right-image";
 type Props = {
   text: string;
   setText?: (v: string) => void;
-  image: File | null;
+  /** accepts File (create) or URL string (edit) */
+  image: File | string | null;
+  /** file input still returns File; keep API */
   setImage?: (file: File | null) => void;
   variant?: ImageVariant;
   setVariant?: (v: ImageVariant) => void;
@@ -25,16 +27,17 @@ export default function ModuleImageText({
   readOnly = false,
   showLayoutToggle = true,
 }: Props) {
-  const previewUrl = useMemo(
-    () => (image ? URL.createObjectURL(image) : ""),
-    [image]
-  );
+  const previewUrl = useMemo(() => {
+    if (!image) return "";
+    if (typeof image === "string") return image; // backend URL
+    return URL.createObjectURL(image); // File
+  }, [image]);
 
   useEffect(() => {
-    return () => {
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
-    };
-  }, [previewUrl]);
+    if (image && typeof image !== "string" && previewUrl) {
+      return () => URL.revokeObjectURL(previewUrl);
+    }
+  }, [image, previewUrl]);
 
   const isLeft = variant === "left-image";
   const dirStyle: React.CSSProperties = {
@@ -68,20 +71,18 @@ export default function ModuleImageText({
     <div className="mit-container">
       <div className="mit-row" style={dirStyle}>
         <div className="mit-media">
-          {/* input invisível que cobre toda a área */}
           {setImage && (
             <input
               type="file"
               accept="image/*"
               className="mit-file"
               onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) setImage(f);
+                const f = e.target.files?.[0] ?? null;
+                setImage(f);
               }}
             />
           )}
 
-          {/* preview ou placeholder */}
           {image ? (
             <img
               className="mit-preview"
@@ -92,7 +93,6 @@ export default function ModuleImageText({
             <div className="mit-upload-placeholder" />
           )}
 
-          {/* overlay visual apenas no hover */}
           <div className="mit-upload-overlay">
             <svg
               xmlns="http://www.w3.org/2000/svg"

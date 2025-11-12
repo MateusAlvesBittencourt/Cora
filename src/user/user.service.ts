@@ -109,8 +109,19 @@ export class UserService {
     if (!id) {
       throw new BadRequestException('User id is required.');
     }
+    const requesterUser = await this.prisma.user.findUnique({
+      where: { user_id: requesterId },
+      select: { user_type: true },
+    });
 
-    if (id !== requesterId) {
+    if (!requesterUser) {
+      throw new ForbiddenException('Invalid requester credentials.');
+    }
+
+    const isAdmin = (requesterUser.user_type as UserType) === UserType.ADMIN;
+    const isSelf = id === requesterId;
+
+    if (!isAdmin && !isSelf) {
       throw new ForbiddenException(
         'You are not allowed to access this resource.',
       );
@@ -131,6 +142,10 @@ export class UserService {
         profile: true,
       },
     });
+
+    if (user?.user_type === UserType.PARENT && isAdmin) {
+      throw new ForbiddenException('Admins cannot access parent profiles.');
+    }
 
     if (!user) {
       throw new NotFoundException('User not found');

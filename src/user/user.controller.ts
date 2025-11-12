@@ -9,11 +9,15 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { UserService } from './user.service';
-import { CreateUserDto, UserResponseDto } from './dtos/user.dto';
-import { IsPublic } from 'src/auth/decorators/isPublic.decorator';
+import {
+  CreateUserDto,
+  SpecialistUserResponseDto,
+  UserResponseDto,
+} from './dtos/user.dto';
+import { IsPublic } from '../auth/decorators/isPublic.decorator';
 import { UserCreationGuard } from './guards/user-creation.guard';
-import { AuthGuard } from 'src/auth/auth.guard';
-import type { AuthenticatedRequest } from 'src/auth/dtos/auth.dto';
+import { AuthGuard } from '../auth/auth.guard';
+import type { AuthenticatedRequest } from '../auth/dtos/auth.dto';
 
 @ApiTags('User')
 @ApiBearerAuth('Authorization')
@@ -39,7 +43,7 @@ export class UserController {
   async getUserById(
     @Param('id') id: string,
     @Req() req: AuthenticatedRequest,
-  ): Promise<UserResponseDto> {
+  ): Promise<UserResponseDto | SpecialistUserResponseDto> {
     return await this.userService.getUserById(id, req.payload.userId);
   }
 }

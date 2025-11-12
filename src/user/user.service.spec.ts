@@ -64,14 +64,29 @@ describe('UserService.getUserById', () => {
     });
   });
 
-  it('allows admin to fetch other users', async () => {
+  it('throws ForbiddenException when admin requests a non-specialist user', async () => {
     prisma.user.findUnique.mockResolvedValueOnce(mockAdminUser);
     prisma.user.findUnique.mockResolvedValueOnce(mockParentUser);
 
-    const res = (await service.getUserById('u1', 'admin1')) as UserResponseDto;
+    await expect(service.getUserById('u1', 'admin1')).rejects.toThrow(
+      ForbiddenException,
+    );
 
-    expect(res.user_id).toBe('u1');
-    expect(res.email).toBe('parent@example.com');
+    expect(prisma.user.findUnique).toHaveBeenCalledTimes(2);
+  });
+
+  it('allows admin to fetch a specialist user', async () => {
+    prisma.user.findUnique.mockResolvedValueOnce(mockAdminUser);
+    prisma.user.findUnique.mockResolvedValueOnce(mockSpecialistUser);
+
+    const res = (await service.getUserById(
+      's1',
+      'admin1',
+    )) as SpecialistUserResponseDto;
+
+    expect(res.user_type).toBe(UserType.SPECIALIST);
+    expect(res.specialist_profile).toBeDefined();
+    expect(res.specialist_profile.specialty).toBe('Psicologia Infantil');
     expect(prisma.user.findUnique).toHaveBeenCalledTimes(2);
   });
 

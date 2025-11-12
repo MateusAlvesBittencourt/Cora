@@ -10,6 +10,7 @@ import {
   GetForumPostsDto,
   CreateReplyDto,
   NotFoundResponseDto,
+  GetPostByIdResponseDto,
 } from './dtos/forum.dto';
 import { CreateQuestionDto, QuestionResponseDto } from './dtos/question.dto';
 
@@ -174,7 +175,7 @@ export class ForumService {
     return reply;
   }
 
-  async getPostById(postId: string) {
+  async getPostById(postId: string): Promise<GetPostByIdResponseDto> {
     const post = await this.prisma.question.findUnique({
       where: { question_id: postId },
       include: {
@@ -208,7 +209,7 @@ export class ForumService {
       throw new HttpException(error, HttpStatus.NOT_FOUND);
     }
 
-    const formattedPost = {
+    return {
       id: post.question_id,
       title: post.title,
       body: post.text,
@@ -227,7 +228,5 @@ export class ForumService {
           : { name: reply.user.name, avatar: reply.user.profile_picture },
       })),
     };
-
-    return formattedPost;
   }
 }

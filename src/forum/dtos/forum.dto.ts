@@ -101,3 +101,51 @@ export class NotFoundResponseDto {
   })
   statusCode: number;
 }
+
+class AuthorDto {
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty({ nullable: true })
+  avatar: string | null;
+}
+
+class ReplyDto {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  content: string;
+
+  @ApiProperty()
+  created_at: Date;
+
+  @ApiProperty({ type: AuthorDto })
+  author: AuthorDto;
+}
+
+export class GetPostByIdResponseDto {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  title: string;
+
+  @ApiProperty()
+  body: string;
+
+  @ApiProperty({ type: [String] })
+  tags: string[];
+
+  @ApiProperty()
+  created_at: Date;
+
+  @ApiProperty()
+  is_anonymous: boolean;
+
+  @ApiProperty({ type: AuthorDto })
+  author: AuthorDto;
+
+  @ApiProperty({ type: [ReplyDto] })
+  replies: ReplyDto[];
+}

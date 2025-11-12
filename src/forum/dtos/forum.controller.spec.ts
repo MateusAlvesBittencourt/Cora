@@ -1,11 +1,11 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { ForumController } from './forum.controller';
-import { ForumService } from './forum.service';
+import { ForumController } from '../forum.controller';
+import { ForumService } from '../forum.service';
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { AuthGuard } from '../auth/auth.guard';
-import { GetForumPostsDto, CreateReplyDto } from './dtos/forum.dto';
-import { AuthenticatedRequest } from '../auth/dtos/auth.dto';
-import { mockCreateQuestionDto, mockQuestionResponseDto } from './forum.mock';
+import { AuthGuard } from '../../auth/auth.guard';
+import { GetForumPostsDto, CreateReplyDto } from './forum.dto';
+import { AuthenticatedRequest } from '../../auth/dtos/auth.dto';
+import { mockCreateQuestionDto, mockQuestionResponseDto } from '../forum.mock';
 
 describe('ForumController', () => {
   let controller: ForumController;
@@ -94,11 +94,12 @@ describe('ForumController', () => {
 
       mockForumService.getForumPosts.mockResolvedValue(mockResponse);
 
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-      const result = await controller.getpost(query, req);
+      const result: any = await controller.getpost(query, req);
 
-      // eslint-disable-next-line @typescript-eslint/unbound-method
-      expect(service.getForumPosts).toHaveBeenCalledWith(query, 'user-123');
+      expect(mockForumService.getForumPosts).toHaveBeenCalledWith(
+        query,
+        'user-123',
+      );
       expect(result).toEqual(mockResponse);
     });
   });
@@ -122,8 +123,7 @@ describe('ForumController', () => {
 
       const result = await controller.createReply(postId, data, req);
 
-      // eslint-disable-next-line @typescript-eslint/unbound-method
-      expect(service.createReply).toHaveBeenCalledWith(
+      expect(mockForumService.createReply).toHaveBeenCalledWith(
         postId,
         'user-123',
         data,
@@ -156,12 +156,12 @@ describe('ForumController', () => {
 
       const result = await controller.createReply(postId, data, req);
 
-      // eslint-disable-next-line @typescript-eslint/unbound-method
-      expect(service.createReply).toHaveBeenCalledWith(
+      expect(mockForumService.createReply).toHaveBeenCalledWith(
         postId,
         'user-123',
         data,
       );
+
       expect(result.user).toEqual({
         user_id: null,
         name: 'Anônimo',
@@ -180,8 +180,7 @@ describe('ForumController', () => {
 
       const result = await controller.getPostById(postId);
 
-      // eslint-disable-next-line @typescript-eslint/unbound-method
-      expect(service.getPostById).toHaveBeenCalledWith(postId);
+      expect(mockForumService.getPostById).toHaveBeenCalledWith(postId);
       expect(result).toEqual(mockPost);
     });
 
@@ -194,18 +193,13 @@ describe('ForumController', () => {
       await expect(controller.getPostById(postId)).rejects.toThrow(error);
     });
 
-    it('should throw internal server error if service throws unknown error', async () => {
+    it('should propagate unknown errors directly', async () => {
       const postId = 'post3';
       const error = new Error('Erro inesperado');
 
       mockForumService.getPostById.mockRejectedValue(error);
 
-      await expect(controller.getPostById(postId)).rejects.toThrow(
-        new HttpException(
-          'Erro interno do servidor.',
-          HttpStatus.INTERNAL_SERVER_ERROR,
-        ),
-      );
+      await expect(controller.getPostById(postId)).rejects.toThrow(error);
     });
   });
 });

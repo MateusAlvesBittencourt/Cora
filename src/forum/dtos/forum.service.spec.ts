@@ -1,10 +1,10 @@
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 /* eslint-disable @typescript-eslint/unbound-method */
 import { Test, TestingModule } from '@nestjs/testing';
-import { ForumService } from './forum.service';
-import { PrismaService } from '../prisma/prisma.service';
-import { GetForumPostsDto } from './dtos/forum.dto';
-import { mockCreateQuestionDto, mockQuestionResponseDto } from './forum.mock';
+import { ForumService } from '../forum.service';
+import { PrismaService } from '../../prisma/prisma.service';
+import { GetForumPostsDto } from './forum.dto';
+import { mockCreateQuestionDto, mockQuestionResponseDto } from '../forum.mock';
 import { ConflictException } from '@nestjs/common';
 
 describe('ForumService', () => {

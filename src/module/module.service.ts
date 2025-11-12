@@ -19,12 +19,12 @@ interface RandomModuleResult {
   title: string;
   synopsis: string;
   thumbnail: string;
-  age_group: string[];
+  age_group: string;
 }
 
 @Injectable()
 export class ModuleService {
-  constructor(private prisma: PrismaService) { }
+  constructor(private prisma: PrismaService) {}
 
   async create(
     dto: Omit<ModuleCardRequestDto, 'module_id'>,
@@ -47,16 +47,16 @@ export class ModuleService {
         user_id: userId,
         contents: dto.contents?.length
           ? {
-            create: dto.contents.map(c => ({
-              title: c.title ?? null,
-              text: c.text ?? null,
-              image: c.image ?? null,
-              video_link: c.video_link ?? null,
-              template: c.template,
-              variant: c.variant,
-              block_id: c.block_id
-            })),
-          }
+              create: dto.contents.map((c) => ({
+                title: c.title ?? null,
+                text: c.text ?? null,
+                image: c.image ?? null,
+                video_link: c.video_link ?? null,
+                template: c.template,
+                variant: c.variant,
+                block_id: c.block_id,
+              })),
+            }
           : undefined,
       },
       include: { contents: true },
@@ -68,7 +68,7 @@ export class ModuleService {
       synopsis: module.synopsis,
       thumbnail: module.thumbnail,
       age_group: module.age_group,
-      contents: module.contents.map(c => ({
+      contents: module.contents.map((c) => ({
         content_id: c.content_id,
         title: c.title ?? '',
         text: c.text ?? '',
@@ -76,7 +76,7 @@ export class ModuleService {
         video_link: c.video_link ?? '',
         template: c.template,
         variant: c.variant,
-        block_id: c.block_id
+        block_id: c.block_id,
       })),
     };
   }
@@ -91,8 +91,6 @@ export class ModuleService {
     const contents = await this.prisma.content.findMany({
       where: { module_id: mod.module_id },
     });
-
-    console.log('contents', contents)
 
     return {
       title: mod.title,
@@ -114,18 +112,21 @@ export class ModuleService {
     };
   }
 
-  async getRecentModules(ageGroups?: string[]): Promise<ModuleCardResponseDto[]> {
+  async getRecentModules(
+    ageGroups?: string[],
+  ): Promise<ModuleCardResponseDto[]> {
     const where: Prisma.ModuleWhereInput = { deletedAt: null };
     if (ageGroups?.length) {
-      // text[] overlap
-      where.age_group = { hasSome: ageGroups };
+      // string in array
+      where.age_group = { in: ageGroups };
     }
 
     const modules = await this.prisma.module.findMany({
       where,
       orderBy: { creation_date: 'desc' },
     });
-    if (!modules.length) throw new BadRequestException('No recent modules found');
+    if (!modules.length)
+      throw new BadRequestException('No recent modules found');
 
     return modules.map((m) => ({
       module_id: m.module_id,
@@ -136,17 +137,20 @@ export class ModuleService {
     }));
   }
 
-  async getPopularModules(ageGroups?: string[]): Promise<ModuleCardResponseDto[]> {
+  async getPopularModules(
+    ageGroups?: string[],
+  ): Promise<ModuleCardResponseDto[]> {
     const where: Prisma.ModuleWhereInput = { deletedAt: null };
     if (ageGroups?.length) {
-      where.age_group = { hasSome: ageGroups };
+      where.age_group = { in: ageGroups };
     }
 
     const modules = await this.prisma.module.findMany({
       where,
       orderBy: { views: 'desc' },
     });
-    if (!modules.length) throw new BadRequestException('No popular modules found');
+    if (!modules.length)
+      throw new BadRequestException('No popular modules found');
 
     return modules.map((m) => ({
       module_id: m.module_id,
@@ -157,7 +161,9 @@ export class ModuleService {
     }));
   }
 
-  async getRecommendedModules(ageGroups?: string[]): Promise<ModuleCardResponseDto[]> {
+  async getRecommendedModules(
+    ageGroups?: string[],
+  ): Promise<ModuleCardResponseDto[]> {
     // Use raw SQL for ORDER BY RANDOM() and text[] overlap (&&)
     const ageGroupFilter =
       ageGroups && ageGroups.length > 0
@@ -171,7 +177,8 @@ export class ModuleService {
       ${ageGroupFilter}
       ORDER BY RANDOM()
     `;
-    if (!modules.length) throw new BadRequestException('No recommended modules found');
+    if (!modules.length)
+      throw new BadRequestException('No recommended modules found');
 
     return modules.map((m) => ({
       module_id: m.module_id,
@@ -196,7 +203,7 @@ export class ModuleService {
 
     const where: Prisma.ModuleWhereInput =
       ageGroups && ageGroups.length > 0
-        ? { AND: [base, { age_group: { hasSome: ageGroups } }] }
+        ? { AND: [base, { age_group: { in: ageGroups } }] }
         : base;
 
     const modules = await this.prisma.module.findMany({
@@ -289,15 +296,19 @@ export class ModuleService {
   // }
 
   async deleteModule(moduleId: string, userId: string): Promise<void> {
-    const user = await this.prisma.user.findUnique({ where: { user_id: userId } });
-    if (!user) throw new UnauthorizedException(`User with ID ${userId} does not exist`);
+    const user = await this.prisma.user.findUnique({
+      where: { user_id: userId },
+    });
+    if (!user)
+      throw new UnauthorizedException(`User with ID ${userId} does not exist`);
     if (user.user_type !== 'admin')
       throw new ForbiddenException(`User ${userId} is not authorized`);
 
     const existingModule = await this.prisma.module.findUnique({
       where: { module_id: moduleId },
     });
-    if (!existingModule) throw new NotFoundException(`Module with ID ${moduleId} not found`);
+    if (!existingModule)
+      throw new NotFoundException(`Module with ID ${moduleId} not found`);
 
     await this.prisma.module.update({
       where: { module_id: moduleId },

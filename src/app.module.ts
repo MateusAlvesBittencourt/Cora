@@ -6,6 +6,7 @@ import { ModuleModule } from './module/module.module';
 import { AuthModule } from './auth/auth.module';
 import { UserModule } from './user/user.module';
 import { ForumModule } from './forum/forum.module';
+import { SpecialistModule } from './specialist/specialist.module';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { ForumModule } from './forum/forum.module';
     AuthModule,
     UserModule,
     ForumModule,
+    SpecialistModule,
   ],
 })
 export class AppModule {}

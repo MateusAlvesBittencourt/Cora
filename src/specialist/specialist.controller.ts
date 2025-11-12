@@ -1,0 +1,63 @@
+import {
+  Controller,
+  Get,
+  Query,
+  HttpException,
+  HttpStatus,
+} from '@nestjs/common';
+import { ApiBearerAuth, ApiTags, ApiQuery, ApiResponse } from '@nestjs/swagger';
+import { SpecialistService } from './specialist.service';
+import { SpecialistResponseDto } from './dtos/specialist.dto';
+
+const DEFAULT_PAGE = 1;
+const DEFAULT_LIMIT = 10;
+
+@ApiTags('Specialist')
+@ApiBearerAuth('Authorization')
+@Controller('specialists')
+export class SpecialistController {
+  constructor(private readonly specialistService: SpecialistService) {}
+
+  @Get()
+  @ApiQuery({ name: 'page', required: false, type: Number })
+  @ApiQuery({ name: 'limit', required: false, type: Number })
+  @ApiQuery({ name: 'name', required: false, type: String })
+  @ApiQuery({ name: 'specialty', required: false, type: String })
+  @ApiResponse({
+    status: 200,
+    description: 'Lista de especialistas retornada com sucesso.',
+    type: [SpecialistResponseDto],
+  })
+  @ApiResponse({ status: 204, description: 'Nenhum especialista encontrado.' })
+  async getSpecialists(
+    @Query('page') page: string = '1',
+    @Query('limit') limit: string = '10',
+    @Query('name') name?: string,
+    @Query('specialty') specialty?: string,
+  ): Promise<SpecialistResponseDto[]> {
+    const parsedPage = Number.parseInt(page, 10);
+    const parsedLimit = Number.parseInt(limit, 10);
+
+    const pageNum = Math.max(
+      DEFAULT_PAGE,
+      Number.isNaN(parsedPage) ? DEFAULT_PAGE : parsedPage,
+    );
+    const limitNum = Math.max(
+      DEFAULT_LIMIT,
+      Number.isNaN(parsedLimit) ? DEFAULT_LIMIT : parsedLimit,
+    );
+
+    const specialists = await this.specialistService.getActiveSpecialists(
+      pageNum,
+      limitNum,
+      name,
+      specialty,
+    );
+
+    if (specialists.length === 0) {
+      throw new HttpException('', HttpStatus.NO_CONTENT);
+    }
+
+    return specialists;
+  }
+}

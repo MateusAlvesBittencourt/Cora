@@ -1,8 +1,5 @@
-import React from "react";
-import EditAccount from "../components/EditAccount";
+import Account from "../components/Account";
 
-const Account: React.FC = () => {
-  return <EditAccount />;
-};
+const AccountPage: React.FC = () => <Account />;
 
-export default Account;
+export default AccountPage;

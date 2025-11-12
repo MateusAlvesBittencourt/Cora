@@ -9,17 +9,18 @@ import CardModule from "./components/CardModule";
 import { AdminNavbar } from "./components/Navbar/AdminNavbar";
 import { Navbar } from "./components/Navbar/Navbar";
 import { AuthProvider } from "./context/AuthContext";
-import Account from "./pages/Account";
 import AdminContents from "./pages/AdminContents";
 import Contents from "./pages/Contents";
 import Login from "./pages/Login";
 import Registration from "./pages/Registration";
+import Account from "./pages/Account";
 import SpecialistRegistration from "./pages/SpecialistRegistration";
 import EditChildren from "./pages/EditChildren";
 import Forum from "./pages/Forum";
 import PostYourQuestion from "./pages/PostYourQuestion";
 import ViewModule from "./pages/ViewModule";
 import Module from "./pages/Module";
+import ForumAdmin from "./pages/ForumAdmin";
 
 const Layout = () => (
   <>
@@ -84,7 +85,7 @@ function App() {
                 </div>
               }
             />
-            <Route path="forum" element={<Forum />} />
+            <Route path="forum" element={<ForumAdmin />} />
             <Route path="contents" element={<AdminContents />} />
           </Route>
           <Route

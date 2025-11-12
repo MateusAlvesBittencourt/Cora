@@ -21,7 +21,7 @@ body .modal-content {
   height: auto;
 }
 
-.ok-button {
+.ok-button-save {
   justify-content: center;
   box-sizing: border-box;
   min-width: 150px;

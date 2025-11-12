@@ -35,19 +35,19 @@
   box-shadow: 0 0 0 3px rgba(122,187,215,0.28);
 }
 
-/* estado selecionado */
+
 .avatar-button.selected{
-  box-shadow: 0 0 0 4px red; /* borda amarela do projeto */
+  box-shadow: 0 0 0 4px red;
 }
 
-/* pequena variante para tamanho menor em telas pequenas */
+
 @media (max-width:480px){
   .avatar-selector{
     gap:10px;
   }
 }
 
-/* Wrapper to align control button */
+
 .avatar-selector-wrapper{
   display:flex;
   align-items:center;
@@ -83,21 +83,41 @@
   background: #fff;
   border-radius: 12px;
   padding: 20px;
-  width: min(720px, 92%);
+  width: min(500px, 92%);
   box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+hr{
+  border: none;          /* remove o estilo padrão */
+  height: 2px;           /* define a espessura */
+  background-color: #EEEEEE; /* cor da linha */
+  width: calc(100% + 40px); /* 100% + padding esquerdo e direito (20px + 20px) */
+  margin-left: -20px;
+}
+
+.ok-button{
+  display: flex;
+  justify-self: center;
+  box-sizing: border-box;
+  padding: 1rem 3rem;
+  margin-top: 2rem;
+  font-size: 16px;
+  border: none;
+  border-radius: 100px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  background-color: #ED67A3;
+  color: #FFFFFF;
 }
 
 .avatar-modal-header{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
+  text-align: center;
   margin-bottom:12px;
 }
 
 .avatar-modal-header h3{
-  margin:0;
   font-size:20px;
   color:#333;
+  font-weight: 500;
 }
 
 .modal-close{
@@ -112,6 +132,7 @@
   grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
   gap: 16px;
   align-items:center;
+  margin-top: 2rem;
 }
 
 .modal-avatar{
@@ -119,9 +140,8 @@
   height: 120px;
 }
 
-/* ensure selected state stands out in modal */
 .avatar-button.selected{
-  box-shadow: 0 0 0 4px #FDC647; /* cor do projeto */
+  box-shadow: 0 0 0 4px #FDC647; 
 }
 
 @media (max-width:560px){

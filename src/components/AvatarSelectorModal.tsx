@@ -74,15 +74,9 @@ function AvatarSelector({ onSelect, initialSelected, size = 80 }: Props) {
         aria-label="Selecionar avatar"
       >
         <div className="avatar-modal-header">
-          <h3>Escolha seu avatar</h3>
-          <button
-            className="modal-close"
-            onClick={closeModal}
-            aria-label="Fechar"
-          >
-            ✕
-          </button>
+          <h3>Selecione seu avatar</h3>
         </div>
+        <hr />
 
         <div className="avatar-modal-grid">
           {AVATARS.map((a) => (
@@ -103,8 +97,12 @@ function AvatarSelector({ onSelect, initialSelected, size = 80 }: Props) {
             >
               <img src={a.src} alt={a.alt} className="avatar-image" />
             </button>
+            
+            
+
           ))}
         </div>
+        <button className="ok-button" onClick={closeModal}>Ok</button>
       </div>
     </div>
   );
@@ -126,6 +124,8 @@ function AvatarSelector({ onSelect, initialSelected, size = 80 }: Props) {
           className="avatar-image"
         />
       </button>
+
+      
 
       {/* Modal via Portal */}
       {modalOpen && createPortal(modalContent, document.body)}

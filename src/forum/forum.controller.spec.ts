@@ -1,11 +1,11 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { ForumController } from '../forum.controller';
-import { ForumService } from '../forum.service';
+import { ForumController } from './forum.controller';
+import { ForumService } from './forum.service';
 import { HttpException, HttpStatus } from '@nestjs/common';
-import { AuthGuard } from '../../auth/auth.guard';
-import { GetForumPostsDto, CreateReplyDto } from './forum.dto';
-import { AuthenticatedRequest } from '../../auth/dtos/auth.dto';
-import { mockCreateQuestionDto, mockQuestionResponseDto } from '../forum.mock';
+import { AuthGuard } from '../auth/auth.guard';
+import { GetForumPostsDto, CreateReplyDto } from './dtos/forum.dto';
+import { AuthenticatedRequest } from '../auth/dtos/auth.dto';
+import { mockCreateQuestionDto, mockQuestionResponseDto } from './forum.mock';
 
 describe('ForumController', () => {
   let controller: ForumController;

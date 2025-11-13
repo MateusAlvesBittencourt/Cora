@@ -17,6 +17,7 @@ describe('ModuleService', () => {
   const mockPrismaService = {
     module: {
       findUnique: jest.fn(),
+      findFirst: jest.fn(),
       findMany: jest.fn(),
     },
     content: {
@@ -50,7 +51,7 @@ describe('ModuleService', () => {
   describe('getModuleById', () => {
     it('should return a module with contents if it exists', async () => {
       const moduleId = 'test-module-id';
-      mockPrismaService.module.findUnique.mockResolvedValue(mockModule);
+      mockPrismaService.module.findFirst.mockResolvedValue(mockModule);
       mockPrismaService.content.findMany.mockResolvedValue([
         mockContentResponseDto,
       ]);
@@ -60,7 +61,7 @@ describe('ModuleService', () => {
 
     it('should return a module with empty contents array when no contents exist', async () => {
       const moduleId = 'test-module-id';
-      mockPrismaService.module.findUnique.mockResolvedValue(mockModule);
+      mockPrismaService.module.findFirst.mockResolvedValue(mockModule);
       mockPrismaService.content.findMany.mockResolvedValue([]);
       const result = await service.getModuleById(moduleId);
       expect(result).toEqual(mockModuleResponseNoContentsDto);
@@ -68,7 +69,7 @@ describe('ModuleService', () => {
 
     it('should throw when module does not exist', async () => {
       const moduleId = 'non-existent';
-      mockPrismaService.module.findUnique.mockResolvedValue(null);
+      mockPrismaService.module.findFirst.mockResolvedValue(null);
       await expect(service.getModuleById(moduleId)).rejects.toThrow(
         'Module not found',
       );
@@ -131,7 +132,7 @@ describe('ModuleService', () => {
                 { synopsis: { contains: keyword, mode: 'insensitive' } },
               ],
             },
-            { age_group: { in: ageGroups } },
+            { age_group: { hasSome: ageGroups } },
           ],
         },
         select: {
@@ -155,7 +156,7 @@ describe('ModuleService', () => {
       const result = await service.getRecentModules(ageGroups);
       expect(result).toEqual(mockModulesCardResponseDto);
       expect(mockPrismaService.module.findMany).toHaveBeenCalledWith({
-        where: { deletedAt: null, age_group: { in: ageGroups } },
+        where: { deletedAt: null, age_group: { hasSome: ageGroups } },
         orderBy: { creation_date: 'desc' },
       });
     });
@@ -193,7 +194,7 @@ describe('ModuleService', () => {
       const result = await service.getPopularModules(ageGroups);
       expect(result).toEqual([mockModuleCardResponseDto]);
       expect(mockPrismaService.module.findMany).toHaveBeenCalledWith({
-        where: { deletedAt: null, age_group: { in: ageGroups } },
+        where: { deletedAt: null, age_group: { hasSome: ageGroups } },
         orderBy: { views: 'desc' },
       });
     });
@@ -232,7 +233,7 @@ describe('ModuleService', () => {
           title: 'Module 1',
           synopsis: 'Synopsis 1',
           thumbnail: 'thumb1.jpg',
-          age_group: '5-7',
+          age_group: ['5-7'],
         },
       ];
 

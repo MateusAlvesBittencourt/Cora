@@ -6,21 +6,22 @@ import {
   Patch,
   UseGuards,
   Req,
-  Param,
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags, ApiResponse } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { UserService } from './user.service';
 import { CreateUserDto, UserResponseDto } from './dtos/user.dto';
-import { IsPublic } from 'src/auth/decorators/isPublic.decorator';
+import { IsPublic } from '../auth/decorators/isPublic.decorator';
 import { UserCreationGuard } from './guards/user-creation.guard';
-import { AuthGuard } from 'src/auth/auth.guard';
-import type { AuthenticatedRequest } from 'src/auth/dtos/auth.dto';
+import { AuthGuard } from '../auth/auth.guard';
+import { RolesGuard } from '../auth/roles.guard';
+import { Roles } from '../auth/decorators/roles.decorator';
+import type { AuthenticatedRequest } from '../auth/dtos/auth.dto';
 import {
   UpdateChildrenDto,
   ChildResponseDto,
-} from './dtos/update-children.dto';
+} from './dtos/user.dto';
 
 @ApiTags('User')
 @ApiBearerAuth('Authorization')
@@ -49,26 +50,17 @@ export class UserController {
     return await this.userService.getUserById(req.payload.userId);
   }
 
-  @UseGuards(AuthGuard)
-  @Patch('/:id/children')
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles('PARENT')
+  @Patch('/children')
   @HttpCode(HttpStatus.OK)
-  @ApiResponse({
-    status: 200,
-    description: 'Filhos atualizados com sucesso',
-    type: [ChildResponseDto],
-  })
-  @ApiResponse({
-    status: 400,
-    description: 'Dados inválidos',
-  })
-  @ApiResponse({
-    status: 404,
-    description: 'Usuário não encontrado',
-  })
   async updateChildren(
-    @Param('id') userId: string,
+    @Req() req: AuthenticatedRequest,
     @Body() updateChildrenDto: UpdateChildrenDto,
   ): Promise<ChildResponseDto[]> {
-    return await this.userService.updateChildren(userId, updateChildrenDto);
+    return await this.userService.updateChildren(
+      req.payload.userId,
+      updateChildrenDto,
+    );
   }
 }

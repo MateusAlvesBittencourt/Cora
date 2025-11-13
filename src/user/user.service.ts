@@ -10,6 +10,7 @@ import {
   CreateUserDto,
   UserResponseDto,
   SpecialistProfileResponseDto,
+  SpecialistResponseDto,
 } from './dtos/user.dto';
 import { UserType } from './enum/user-type-enum';
 import { HashService } from '../auth/hash.service';
@@ -130,6 +131,46 @@ export class UserService {
     };
 
     return response;
+  }
+
+  async findSpecialists(search: string): Promise<SpecialistResponseDto[]> {
+    const specialists = await this.prisma.user.findMany({
+      where: {
+        user_type: UserType.SPECIALIST,
+        OR: [
+          {
+            name: {
+              contains: search,
+              mode: 'insensitive',
+            },
+          },
+          {
+            profile: {
+              specialty: {
+                contains: search,
+                mode: 'insensitive',
+              },
+            },
+          },
+        ],
+      },
+      include: {
+        profile: true,
+      },
+    });
+
+    if (!specialists.length) {
+      throw new NotFoundException('Nenhum especialista encontrado.');
+    }
+
+    return specialists.map((user) => ({
+      id: user.user_id,
+      nome_completo: user.name,
+      foto: user.profile_picture,
+      especialidade: user.profile?.specialty || '',
+      numero_conselho: user.profile?.council_number || '',
+      biografia: user.profile?.description || '',
+    }));
   }
 
   async runSeed(): Promise<string> {

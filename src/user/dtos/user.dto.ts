@@ -12,6 +12,26 @@ import {
 import { UserType } from '../enum/user-type-enum';
 import { ApiProperty } from '@nestjs/swagger';
 
+export class SpecialistResponseDto {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  nome_completo: string;
+
+  @ApiProperty()
+  foto: string;
+
+  @ApiProperty()
+  especialidade: string;
+
+  @ApiProperty()
+  numero_conselho: string;
+
+  @ApiProperty()
+  biografia: string;
+}
+
 export class CreateChildDto {
   @ApiProperty({
     example: 'João Silva',

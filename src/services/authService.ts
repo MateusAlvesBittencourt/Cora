@@ -21,7 +21,7 @@ class AuthService {
       const data = await response.json();
       return data;
     } catch (error) {
-      console.error('❌ Auth API call failed:', error);
+      console.error('Auth API call failed:', error);
       throw error;
     }
   }

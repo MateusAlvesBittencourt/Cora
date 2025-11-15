@@ -13,9 +13,54 @@ import EmptyState from "../components/EmptyState";
 import SpecialistService from "../services/SpecialistService";
 import type { Specialist } from "../types/specialist";
 import { useAuth } from "../context/AuthContext";
-import EditIcon from '@mui/icons-material/Edit';
+import EditIcon from "@mui/icons-material/Edit";
 
 const ITEMS_PER_PAGE = 5;
+
+// Normaliza QUALQUER formato vindo da API para o tipo Specialist usado na tela
+const normalizeSpecialistsResponse = (raw: any[]): Specialist[] => {
+  if (!Array.isArray(raw)) return [];
+
+  return raw.map((item) => {
+    // caso o backend já devolva no formato "user" com specialist_profile
+    if (item.specialist_profile) {
+      return {
+        user_id: item.user_id ?? item.id ?? "",
+        name: item.name ?? "",
+        profile_picture: item.profile_picture ?? null,
+        specialist_profile: {
+          specialty:
+            item.specialist_profile.specialty ??
+            item.specialist_profile.especialidade ??
+            item.especialidade ??
+            "",
+          council_number:
+            item.specialist_profile.council_number ??
+            item.specialist_profile.numero_conselho ??
+            item.numero_conselho ??
+            "",
+          description:
+            item.specialist_profile.description ??
+            item.specialist_profile.biografia ??
+            item.biografia ??
+            "",
+        },
+      } as Specialist;
+    }
+
+    // caso seja o DTO em português (id / nome_completo / foto / especialidade / numero_conselho / biografia)
+    return {
+      user_id: item.user_id ?? item.id ?? "",
+      name: item.name ?? item.nome_completo ?? "",
+      profile_picture: item.profile_picture ?? item.foto ?? null,
+      specialist_profile: {
+        specialty: item.especialidade ?? item.specialty ?? "",
+        council_number: item.numero_conselho ?? item.council_number ?? "",
+        description: item.biografia ?? item.description ?? "",
+      },
+    } as Specialist;
+  });
+};
 
 const Specialists: React.FC = () => {
   const { userType } = useAuth();
@@ -26,24 +71,29 @@ const Specialists: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState(false);
-  const [cursor, setCursor] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
 
+  // Carrega a primeira página (ou recarrega quando muda a busca)
   const loadInitial = useCallback(async () => {
     setLoading(true);
     setError(false);
-    setCursor(null);
+    setSpecialists([]);
+    setPage(1);
+    setHasMore(true);
+
     try {
-      const res = await SpecialistService.getSpecialists({
+      const raw = await SpecialistService.getSpecialists({
         search: searchTerm || undefined,
-        cursor: null,
-        take: ITEMS_PER_PAGE,
+        page: 1,
+        limit: ITEMS_PER_PAGE,
       });
-      setSpecialists(res.data || []);
-      setCursor(res.nextCursor ?? null);
-      setHasMore(Boolean(res.nextCursor));
+
+      const data = normalizeSpecialistsResponse(raw || []);
+      setSpecialists(data);
+      setHasMore(data.length === ITEMS_PER_PAGE);
     } catch (e) {
-      console.error(e);
+      console.error("Erro ao carregar especialistas:", e);
       setError(true);
     } finally {
       setLoading(false);
@@ -57,41 +107,47 @@ const Specialists: React.FC = () => {
   const loadMore = useCallback(async () => {
     if (loadingMore || !hasMore) return;
     setLoadingMore(true);
+
     try {
-      const res = await SpecialistService.getSpecialists({
+      const nextPage = page + 1;
+      const raw = await SpecialistService.getSpecialists({
         search: searchTerm || undefined,
-        cursor: cursor || undefined,
-        take: ITEMS_PER_PAGE,
+        page: nextPage,
+        limit: ITEMS_PER_PAGE,
       });
-      setSpecialists((p) => [...p, ...(res.data || [])]);
-      setCursor(res.nextCursor ?? null);
-      setHasMore(Boolean(res.nextCursor));
+
+      const data = normalizeSpecialistsResponse(raw || []);
+      setSpecialists((prev) => [...prev, ...data]);
+      setPage(nextPage);
+      setHasMore(data.length === ITEMS_PER_PAGE);
     } catch (e) {
-      console.error(e);
+      console.error("Erro ao carregar mais especialistas:", e);
       setError(true);
     } finally {
       setLoadingMore(false);
     }
-  }, [loadingMore, hasMore, searchTerm, cursor]);
+  }, [loadingMore, hasMore, page, searchTerm]);
 
   const observer = useRef<IntersectionObserver | null>(null);
   const loadMoreRef = useCallback(
     (node: HTMLDivElement | null) => {
-      if (loadingMore) return;
+      if (loading || loadingMore) return;
       if (observer.current) observer.current.disconnect();
+
       observer.current = new IntersectionObserver((entries) => {
-        if (entries[0].isIntersecting && hasMore && !loadingMore) {
+        if (entries[0].isIntersecting && hasMore && !error) {
           loadMore();
         }
       });
+
       if (node) observer.current.observe(node);
     },
-    [loadingMore, hasMore, loadMore]
+    [loadMore, loading, loadingMore, hasMore, error]
   );
 
   return (
-    <>
-  <div className={styles.backgroundElements}>
+    <div>
+      <div className={styles.backgroundElements}>
         <FatCircleIcon
           className={`${styles.bgCircle} ${styles.topLeft}`}
           color="#7ABBD7"
@@ -117,13 +173,31 @@ const Specialists: React.FC = () => {
           height="25rem"
         />
       </div>
+
       <div className={styles.characterImages}>
-        <img src={ClaraImg} alt="Clara character" className={`${styles.characterImg} ${styles.clara}`} />
-        <img src={CoraImg} alt="Cora character" className={`${styles.characterImg} ${styles.cora}`} />
-        <img src={RafaImg} alt="Rafa character" className={`${styles.characterImg} ${styles.rafa}`} />
-        <img src={VitorImg} alt="Vitor character" className={`${styles.characterImg} ${styles.vitorUpside}`} />
+        <img
+          src={ClaraImg}
+          alt="Clara character"
+          className={`${styles.characterImg} ${styles.clara}`}
+        />
+        <img
+          src={CoraImg}
+          alt="Cora character"
+          className={`${styles.characterImg} ${styles.cora}`}
+        />
+        <img
+          src={RafaImg}
+          alt="Rafa character"
+          className={`${styles.characterImg} ${styles.rafa}`}
+        />
+        <img
+          src={VitorImg}
+          alt="Vitor character"
+          className={`${styles.characterImg} ${styles.vitorUpside}`}
+        />
       </div>
-  <div className={styles.specialistsPage}>
+
+      <div className={styles.specialistsPage}>
         <div className={styles.headerSearchSection}>
           <div className={styles.headerRow}>
             <div className={styles.headerText}>
@@ -132,6 +206,7 @@ const Specialists: React.FC = () => {
             </div>
             <div />
           </div>
+
           <div className={styles.searchContainer}>
             <div className={styles.searchBarWrap}>
               <SearchBar onSearch={setSearchTerm} />
@@ -140,75 +215,92 @@ const Specialists: React.FC = () => {
         </div>
 
         <div className={styles.listWrap}>
-        {loading ? (
-          <div className={styles.loading}>Carregando especialistas...</div>
-        ) : error ? (
-          <div className={styles.errorContainer}>
-            <p>Ocorreu um erro ao carregar os especialistas.</p>
-            <button className={styles.publishBtn} onClick={loadInitial}>
-              Tentar novamente
-            </button>
-          </div>
-        ) : specialists.length === 0 ? (
-          <EmptyState
-            icon="👩‍⚕️"
-            title="Nenhum especialista encontrado."
-            description={
-              searchTerm.trim()
-                ? "Nenhum especialista corresponde à sua busca."
-                : "Ainda não há especialistas cadastrados."
-            }
-            type={searchTerm.trim() ? "search" : "empty"}
-          />
-        ) : (
-          <>
-            <div className={styles.cards}>
-              {specialists.map((s) => (
-                <div key={s.user_id} className={styles.card}>
-                  <div className={styles.avatar}>
-                    {s.profile_picture ? (
-                      <img src={s.profile_picture} alt={`${s.name} avatar`} />
-                    ) : (
-                      <div className={styles.avatarPlaceholder}>👤</div>
-                    )}
-                  </div>
-                  <div className={styles.cardBody}>
-                    <div className={styles.cardHeader}>
-                      <div>
-                        <div className={styles.name}>{s.name} - {s.specialist_profile.specialty}</div>
-                        <div className={styles.council}>Número do Conselho: {s.specialist_profile.council_number}</div>
-                      </div>
-                      {isAdmin && (
-                        <button className={styles.editBtn} aria-label="Editar especialista" onClick={() => { }}>
-                          <EditIcon className={styles.editIcon} />
-                        </button>
+          {loading ? (
+            <div className={styles.loading}>Carregando especialistas...</div>
+          ) : error && specialists.length === 0 ? (
+            <div className={styles.errorContainer}>
+              <p>Ocorreu um erro ao carregar os especialistas.</p>
+              <button className={styles.publishBtn} onClick={loadInitial}>
+                Tentar novamente
+              </button>
+            </div>
+          ) : specialists.length === 0 ? (
+            <EmptyState
+              icon="👩‍⚕️"
+              title="Nenhum especialista encontrado."
+              description={
+                searchTerm.trim()
+                  ? "Nenhum especialista corresponde à sua busca."
+                  : "Ainda não há especialistas cadastrados."
+              }
+              type={searchTerm.trim() ? "search" : "empty"}
+            />
+          ) : (
+            <>
+              <div className={styles.cards}>
+                {specialists.map((s) => (
+                  <div key={s.user_id} className={styles.card}>
+                    <div className={styles.avatar}>
+                      {s.profile_picture ? (
+                        <img
+                          src={s.profile_picture}
+                          alt={`${s.name} avatar`}
+                        />
+                      ) : (
+                        <div className={styles.avatarPlaceholder}>👤</div>
                       )}
                     </div>
-                    <p className={styles.bio}>{s.specialist_profile.description}</p>
+                    <div className={styles.cardBody}>
+                      <div className={styles.cardHeader}>
+                        <div>
+                          <div className={styles.name}>
+                            {s.name} - {s.specialist_profile.specialty}
+                          </div>
+                          <div className={styles.council}>
+                            Número do Conselho:{" "}
+                            {s.specialist_profile.council_number}
+                          </div>
+                        </div>
+                        {isAdmin && (
+                          <button
+                            className={styles.editBtn}
+                            aria-label="Editar especialista"
+                            onClick={() => {}}
+                          >
+                            <EditIcon className={styles.editIcon} />
+                          </button>
+                        )}
+                      </div>
+                      <p className={styles.bio}>
+                        {s.specialist_profile.description}
+                      </p>
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
 
-            <div className={styles.footerActions}>
-              {loadingMore ? (
-                <div className={styles.loading}>Carregando mais...</div>
-              ) : error && hasMore ? (
-                <div className={styles.errorContainer}>
-                  <p>Falha ao carregar mais especialistas.</p>
-                  <button className={styles.publishBtn} onClick={loadMore}>
-                    Tentar novamente
-                  </button>
-                </div>
-              ) : hasMore ? (
-                <div ref={loadMoreRef} />
-              ) : null}
-            </div>
-          </>
-        )}
+              <div className={styles.footerActions}>
+                {loadingMore ? (
+                  <div className={styles.loading}>Carregando mais...</div>
+                ) : error && hasMore ? (
+                  <div className={styles.errorContainer}>
+                    <p>Falha ao carregar mais especialistas.</p>
+                    <button
+                      className={styles.publishBtn}
+                      onClick={loadMore}
+                    >
+                      Tentar novamente
+                    </button>
+                  </div>
+                ) : hasMore ? (
+                  <div ref={loadMoreRef} />
+                ) : null}
+              </div>
+            </>
+          )}
+        </div>
       </div>
     </div>
-    </>
   );
 };
 

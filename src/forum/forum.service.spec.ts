@@ -4,6 +4,13 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { ForumService } from './forum.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { GetForumPostsDto } from './dtos/forum.dto';
+import {
+  mockAnonymousPost,
+  mockCreateQuestionDto,
+  mockPostWithReplies,
+  mockQuestionResponseDto,
+} from './forum.mock';
+import { ConflictException } from '@nestjs/common';
 
 describe('ForumService', () => {
   let service: ForumService;
@@ -13,6 +20,8 @@ describe('ForumService', () => {
     question: {
       findMany: jest.fn(),
       findUnique: jest.fn(),
+      findFirst: jest.fn(),
+      create: jest.fn(),
     },
     reply: {
       create: jest.fn(),
@@ -41,6 +50,53 @@ describe('ForumService', () => {
 
   it('should be defined', () => {
     expect(service).toBeDefined();
+  });
+
+  describe('create', () => {
+    const userId = 'test-user-id';
+
+    it('creates a forum question when none exists', async () => {
+      mockPrismaService.question.findFirst.mockResolvedValue(null);
+
+      mockPrismaService.question.create.mockResolvedValue(
+        mockQuestionResponseDto,
+      );
+
+      const result = await service.create(mockCreateQuestionDto, userId);
+
+      expect(result).toEqual(mockQuestionResponseDto);
+      expect(mockPrismaService.question.findFirst).toHaveBeenCalledWith({
+        where: { title: mockCreateQuestionDto.title },
+      });
+    });
+
+    it('throws ConflictException when a question with same title exists', async () => {
+      mockPrismaService.question.findFirst.mockResolvedValue({
+        question_id: 'existing-id',
+        title: mockCreateQuestionDto.title,
+      });
+
+      await expect(
+        service.create(mockCreateQuestionDto, userId),
+      ).rejects.toBeInstanceOf(ConflictException);
+
+      expect(mockPrismaService.question.findFirst).toHaveBeenCalledWith({
+        where: { title: mockCreateQuestionDto.title },
+      });
+    });
+
+    it('propagates errors thrown during transaction', async () => {
+      mockPrismaService.question.findFirst.mockResolvedValue(null);
+      mockPrismaService.question.create.mockRejectedValue(
+        new Error('DB transaction failed'),
+      );
+
+      await expect(
+        service.create(mockCreateQuestionDto, userId),
+      ).rejects.toThrow('DB transaction failed');
+
+      expect(mockPrismaService.question.findFirst).toHaveBeenCalled();
+    });
   });
 
   describe('getForumPosts', () => {
@@ -220,6 +276,90 @@ describe('ForumService', () => {
       await expect(
         service.createReply('q999', 'user1', { text: 'teste' }),
       ).rejects.toThrow('A pergunta informada não existe.');
+    });
+  });
+
+  describe('getPostById', () => {
+    it('should return a post with replies and correct mapping', async () => {
+      (prisma.question.findUnique as jest.Mock).mockResolvedValue(
+        mockPostWithReplies,
+      );
+
+      const result = await service.getPostById('q1');
+
+      expect(prisma.question.findUnique).toHaveBeenCalledWith({
+        where: { question_id: 'q1' },
+        include: {
+          user: {
+            select: {
+              user_id: true,
+              name: true,
+              profile_picture: true,
+            },
+          },
+          replies: {
+            orderBy: { creation_date: 'asc' },
+            include: {
+              user: {
+                select: {
+                  user_id: true,
+                  name: true,
+                  profile_picture: true,
+                },
+              },
+            },
+          },
+        },
+      });
+
+      expect(result).toEqual({
+        id: 'q1',
+        title: 'Post Teste',
+        body: 'Conteúdo do post',
+        tags: ['nestjs', 'forum'],
+        created_at: mockPostWithReplies.creation_date,
+        is_anonymous: false,
+        author: { name: 'User One', avatar: 'pic.png' },
+        replies: [
+          {
+            id: 'r1',
+            content: 'Primeira resposta',
+            created_at: mockPostWithReplies.replies[0].creation_date,
+            author: { name: 'User Two', avatar: 'avatar2.png' },
+          },
+          {
+            id: 'r2',
+            content: 'Resposta anônima',
+            created_at: mockPostWithReplies.replies[1].creation_date,
+            author: { name: 'Anônimo', avatar: null },
+          },
+        ],
+      });
+    });
+
+    it('should handle anonymous post author correctly', async () => {
+      (prisma.question.findUnique as jest.Mock).mockResolvedValue(
+        mockAnonymousPost,
+      );
+
+      const result = await service.getPostById('q2');
+
+      expect(result.author).toEqual({
+        name: 'Anônimo',
+        avatar: null,
+      });
+    });
+
+    it('should throw HttpException when post is not found', async () => {
+      (prisma.question.findUnique as jest.Mock).mockResolvedValue(null);
+
+      await expect(service.getPostById('not-found-id')).rejects.toMatchObject({
+        response: {
+          message: 'Publicação não encontrada.',
+          statusCode: 404,
+        },
+        status: 404,
+      });
     });
   });
 });

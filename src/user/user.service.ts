@@ -1,8 +1,10 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import {
@@ -154,7 +156,7 @@ export class UserService {
 
     if (!user) throw new NotFoundException('Usuário não encontrado.');
 
-    if (dto.email && dto.email !== user.email) {
+    if (dto.email !== user.email) {
       const existingEmail = await this.prisma.user.findUnique({
         where: { email: dto.email },
       });
@@ -179,5 +181,39 @@ export class UserService {
     });
 
     return updated;
+  }
+
+  async validateUpdateUser(authUserId: string, targetId: string) {
+    const authUser = await this.prisma.user.findUnique({
+      where: { user_id: authUserId },
+    });
+
+    if (!authUser) throw new UnauthorizedException();
+
+    const authType = authUser.user_type as UserType;
+
+    if (authType === UserType.SPECIALIST) {
+      throw new ForbiddenException('Specialist não pode atualizar usuários.');
+    }
+
+    if (authType === UserType.PARENT && authUserId !== targetId) {
+      throw new ForbiddenException('Parent só pode atualizar a si mesmo.');
+    }
+
+    if (authType === UserType.ADMIN) {
+      const target = await this.prisma.user.findUnique({
+        where: { user_id: targetId },
+      });
+
+      if (!target) throw new NotFoundException('Usuário não encontrado.');
+
+      const targetType = target.user_type as UserType;
+
+      if (targetType === UserType.PARENT) {
+        throw new ForbiddenException(
+          'Admin não tem permissão para atualizar usuários do tipo Parent.',
+        );
+      }
+    }
   }
 }

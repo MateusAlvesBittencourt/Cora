@@ -35,6 +35,45 @@ export const mockUpdateUserDto: UpdateUserDto = {
   profile_picture: 'https://example.com/new.jpg',
 };
 
+export const mockDbUserParent = {
+  user_id: 'u123',
+  name: 'Enzo',
+  email: 'enzo@example.com',
+  password: 'hashedpassword',
+  user_type: 'parent',
+  profile_picture: 'https://example.com/profile.jpg',
+  creation_date: new Date('2024-01-01'),
+  deletedAt: null,
+
+  children: [],
+  replies: [],
+  questions: [],
+  modules: [],
+  profile: null,
+};
+
+export const mockDbUserSpecialist = {
+  user_id: 'u456',
+  name: 'Dra. Ana',
+  email: 'ana@example.com',
+  password: 'hashed',
+  user_type: 'specialist',
+  profile_picture: 'https://example.com/ana.jpg',
+  creation_date: new Date(),
+  deletedAt: null,
+
+  children: [],
+  replies: [],
+  questions: [],
+  modules: [],
+  profile: {
+    specialist_id: 'u456',
+    specialty: 'Psicologia',
+    description: '10 anos de experiência',
+    council_number: 'CRP 1234',
+  },
+};
+
 export const mockUserResponse: UserResponseDto = {
   user_id: 'u123',
   name: 'Enzo',

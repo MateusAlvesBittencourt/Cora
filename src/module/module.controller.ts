@@ -17,6 +17,7 @@ import {
   ModuleCardRequestDto,
   ModuleCardResponseDto,
   ModuleCardResponseDtoWithContent,
+  ModuleFullResponseDto,
   ModuleResponseDto,
   UpdateModuleDto,
 } from './dtos/module.dto';

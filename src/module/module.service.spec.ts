@@ -15,15 +15,36 @@ describe('ModuleService', () => {
   let service: ModuleService;
 
   const mockPrismaService = {
+    user: {
+      findUnique: jest.fn(),
+    },
     module: {
       findUnique: jest.fn(),
       findFirst: jest.fn(),
       findMany: jest.fn(),
+      create: jest.fn(),
+      update: jest.fn(),
     },
     content: {
       findMany: jest.fn(),
+      deleteMany: jest.fn(),
+      update: jest.fn(),
+      create: jest.fn(),
     },
     $queryRaw: jest.fn(),
+    $transaction: jest.fn((cb: any) =>
+      cb({
+        module: {
+          findUnique: mockPrismaService.module.findUnique,
+          update: mockPrismaService.module.update,
+        },
+        content: {
+          deleteMany: mockPrismaService.content.deleteMany,
+          update: mockPrismaService.content.update,
+          create: mockPrismaService.content.create,
+        },
+      }),
+    ),
   };
 
   beforeEach(async () => {
@@ -46,6 +67,124 @@ describe('ModuleService', () => {
 
   it('should be defined', () => {
     expect(service).toBeDefined();
+  });
+
+  describe('create', () => {
+    it('should create module with contents when user exists', async () => {
+      const userId = 'user-1';
+
+      mockPrismaService.user.findUnique.mockResolvedValue({ user_id: userId });
+
+      const dto = {
+        title: 'Title',
+        synopsis: 'Synopsis',
+        thumbnail: 'thumb.jpg',
+        age_group: ['5-7'],
+        contents: [
+          {
+            title: 'Block 1',
+            text: 'Text',
+            image: 'img.jpg',
+            video_link: 'https://yt',
+            template: 'TEXT',
+            variant: 'left-image',
+            block_id: 'block-1',
+          },
+        ],
+      };
+
+      const created = {
+        module_id: 'mod-1',
+        title: dto.title,
+        synopsis: dto.synopsis,
+        thumbnail: dto.thumbnail,
+        age_group: dto.age_group,
+        user_id: userId,
+        contents: [
+          {
+            content_id: 'c-1',
+            title: dto.contents![0].title,
+            text: dto.contents![0].text,
+            image: dto.contents![0].image,
+            video_link: dto.contents![0].video_link,
+            template: dto.contents![0].template,
+            variant: dto.contents![0].variant,
+            block_id: dto.contents![0].block_id,
+            module_id: 'mod-1',
+          },
+        ],
+      };
+
+      mockPrismaService.module.create.mockResolvedValue(created);
+
+      const result = await service.create(dto as any, userId);
+
+      expect(mockPrismaService.user.findUnique).toHaveBeenCalledWith({
+        where: { user_id: userId },
+        select: { user_id: true },
+      });
+
+      expect(mockPrismaService.module.create).toHaveBeenCalledWith({
+        data: {
+          title: dto.title,
+          synopsis: dto.synopsis,
+          thumbnail: dto.thumbnail,
+          age_group: dto.age_group,
+          user_id: userId,
+          contents: {
+            create: [
+              {
+                title: dto.contents![0].title,
+                text: dto.contents![0].text,
+                image: dto.contents![0].image,
+                video_link: dto.contents![0].video_link,
+                template: dto.contents![0].template,
+                variant: dto.contents![0].variant,
+                block_id: dto.contents![0].block_id,
+              },
+            ],
+          },
+        },
+        include: { contents: true },
+      });
+
+      expect(result).toEqual({
+        module_id: created.module_id,
+        title: created.title,
+        synopsis: created.synopsis,
+        thumbnail: created.thumbnail,
+        age_group: created.age_group,
+        contents: [
+          {
+            content_id: created.contents[0].content_id,
+            title: created.contents[0].title,
+            text: created.contents[0].text,
+            image: created.contents[0].image,
+            video_link: created.contents[0].video_link,
+            template: created.contents[0].template,
+            variant: created.contents[0].variant,
+            block_id: created.contents[0].block_id,
+          },
+        ],
+      });
+    });
+
+    it('should throw when user does not exist', async () => {
+      const userId = 'user-1';
+      mockPrismaService.user.findUnique.mockResolvedValue(null);
+
+      await expect(
+        service.create(
+          {
+            title: 't',
+            synopsis: 's',
+            thumbnail: 'x',
+            age_group: ['5-7'],
+          } as any,
+          userId,
+        ),
+      ).rejects.toThrow(`User with ID ${userId} does not exist`);
+    });
   });
 
   describe('getModuleById', () => {
@@ -237,7 +376,6 @@ describe('ModuleService', () => {
         },
       ];
 
-      // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
       (mockPrismaService.$queryRaw as jest.Mock).mockResolvedValue(
         mockRandomModules,
       );
@@ -255,6 +393,235 @@ describe('ModuleService', () => {
         'No recommended modules found',
       );
       expect(mockPrismaService.$queryRaw).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('updateModule', () => {
+    it('should update module and its contents when user is admin', async () => {
+      const moduleId = 'mod-1';
+      const userId = 'admin-1';
+
+      mockPrismaService.user.findUnique.mockResolvedValue({
+        user_id: userId,
+        user_type: 'admin',
+      });
+
+      const existingModule = {
+        module_id: moduleId,
+        title: 'Old',
+        synopsis: 'Old syn',
+        thumbnail: 'old.jpg',
+        age_group: ['5-7'],
+        contents: [
+          {
+            content_id: 'c-1',
+            title: 'Old block',
+            text: 'Old text',
+            image: null,
+            video_link: null,
+            template: 'TEXT',
+            variant: 'left-image',
+            block_id: 'block-1',
+            module_id: moduleId,
+          },
+        ],
+      };
+
+      mockPrismaService.module.findFirst.mockResolvedValue(existingModule);
+
+      const updatedModule = {
+        ...existingModule,
+        title: 'New',
+        synopsis: 'New syn',
+        thumbnail: 'new.jpg',
+        age_group: ['8-10'],
+        contents: [
+          {
+            ...existingModule.contents[0],
+            title: 'Updated block',
+          },
+          {
+            content_id: 'c-2',
+            title: 'New block',
+            text: 'New text',
+            image: 'img.jpg',
+            video_link: null,
+            template: 'TEXT',
+            variant: 'right-image',
+            block_id: 'block-2',
+            module_id: moduleId,
+          },
+        ],
+      };
+
+      mockPrismaService.module.findUnique.mockResolvedValue(updatedModule);
+
+      const dto = {
+        title: 'New',
+        synopsis: 'New syn',
+        thumbnail: 'new.jpg',
+        age_group: ['8-10'],
+        contents: [
+          {
+            content_id: 'c-1',
+            title: 'Updated block',
+            text: 'Old text',
+            image: null,
+            video_link: null,
+            template: 'TEXT',
+            variant: 'left-image',
+            block_id: 'block-1',
+          },
+          {
+            title: 'New block',
+            text: 'New text',
+            image: 'img.jpg',
+            video_link: null,
+            template: 'TEXT',
+            variant: 'right-image',
+            block_id: 'block-2',
+          },
+        ],
+      } as any;
+
+      const result = await service.updateModule(moduleId, dto, userId);
+
+      expect(mockPrismaService.user.findUnique).toHaveBeenCalledWith({
+        where: { user_id: userId },
+      });
+
+      expect(mockPrismaService.module.update).toHaveBeenCalledWith({
+        where: { module_id: moduleId },
+        data: {
+          title: dto.title,
+          synopsis: dto.synopsis,
+          thumbnail: dto.thumbnail,
+          age_group: dto.age_group,
+        },
+      });
+
+      expect(result).toEqual({
+        module_id: updatedModule.module_id,
+        title: updatedModule.title,
+        synopsis: updatedModule.synopsis,
+        thumbnail: updatedModule.thumbnail,
+        age_group: updatedModule.age_group,
+        contents: updatedModule.contents.map((c) => ({
+          content_id: c.content_id,
+          title: c.title ?? '',
+          text: c.text ?? '',
+          image: c.image ?? '',
+          video_link: c.video_link ?? '',
+          template: c.template ?? '',
+          variant: c.variant,
+          block_id: c.block_id,
+          module_id: c.module_id,
+        })),
+      });
+    });
+
+    it('should throw UnauthorizedException when user does not exist', async () => {
+      const moduleId = 'mod-1';
+      const userId = 'user-1';
+      mockPrismaService.user.findUnique.mockResolvedValue(null);
+
+      await expect(
+        service.updateModule(moduleId, {} as any, userId),
+      ).rejects.toThrow(`User with ID ${userId} does not exist`);
+    });
+
+    it('should throw ForbiddenException when user is not admin', async () => {
+      const moduleId = 'mod-1';
+      const userId = 'user-1';
+      mockPrismaService.user.findUnique.mockResolvedValue({
+        user_id: userId,
+        user_type: 'teacher',
+      });
+
+      await expect(
+        service.updateModule(moduleId, {} as any, userId),
+      ).rejects.toThrow(`User ${userId} is not authorized`);
+    });
+
+    it('should throw NotFoundException when module does not exist', async () => {
+      const moduleId = 'mod-1';
+      const userId = 'admin-1';
+      mockPrismaService.user.findUnique.mockResolvedValue({
+        user_id: userId,
+        user_type: 'admin',
+      });
+      mockPrismaService.module.findFirst.mockResolvedValue(null);
+
+      await expect(
+        service.updateModule(moduleId, {} as any, userId),
+      ).rejects.toThrow(`Module with ID ${moduleId} not found`);
+    });
+  });
+
+  describe('deleteModule', () => {
+    it('should soft delete module when user is admin', async () => {
+      const moduleId = 'mod-1';
+      const userId = 'admin-1';
+
+      mockPrismaService.user.findUnique.mockResolvedValue({
+        user_id: userId,
+        user_type: 'admin',
+      });
+
+      mockPrismaService.module.findUnique.mockResolvedValue({
+        module_id: moduleId,
+      });
+
+      await service.deleteModule(moduleId, userId);
+
+      expect(mockPrismaService.user.findUnique).toHaveBeenCalledWith({
+        where: { user_id: userId },
+      });
+
+      expect(mockPrismaService.module.update).toHaveBeenCalledWith({
+        where: { module_id: moduleId },
+        data: { deletedAt: expect.any(Date) },
+      });
+    });
+
+    it('should throw UnauthorizedException when user does not exist', async () => {
+      const moduleId = 'mod-1';
+      const userId = 'user-1';
+      mockPrismaService.user.findUnique.mockResolvedValue(null);
+
+      await expect(service.deleteModule(moduleId, userId)).rejects.toThrow(
+        `User with ID ${userId} does not exist`,
+      );
+    });
+
+    it('should throw ForbiddenException when user is not admin', async () => {
+      const moduleId = 'mod-1';
+      const userId = 'user-1';
+
+      mockPrismaService.user.findUnique.mockResolvedValue({
+        user_id: userId,
+        user_type: 'teacher',
+      });
+
+      await expect(service.deleteModule(moduleId, userId)).rejects.toThrow(
+        `User ${userId} is not authorized`,
+      );
+    });
+
+    it('should throw NotFoundException when module does not exist', async () => {
+      const moduleId = 'mod-1';
+      const userId = 'admin-1';
+
+      mockPrismaService.user.findUnique.mockResolvedValue({
+        user_id: userId,
+        user_type: 'admin',
+      });
+
+      mockPrismaService.module.findUnique.mockResolvedValue(null);
+
+      await expect(service.deleteModule(moduleId, userId)).rejects.toThrow(
+        `Module with ID ${moduleId} not found`,
+      );
     });
   });
 });

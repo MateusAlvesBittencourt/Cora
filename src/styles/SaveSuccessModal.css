@@ -22,7 +22,6 @@ body .modal-content {
 }
 
 .ok-button-save {
-  justify-content: center;
   box-sizing: border-box;
   min-width: 150px;
   padding: 24px 50px;

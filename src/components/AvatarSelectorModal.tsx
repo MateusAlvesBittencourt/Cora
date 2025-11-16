@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import Clara from "../assets/Clara.png";
-import Vitor from "../assets/Vitor.png";
-import Rafa from "../assets/Rafa.png";
-import Cora from "../assets/Cora.png";
+import Clara from "../assets/claraProfile.png";
+import Vitor from "../assets/vitorProfile.png";
+import Rafa from "../assets/rafaProfile.png";
+import Cora from "../assets/coraProfile.png";
+import Lia from "../assets/liaProfile.png";
 import "../styles/AvatarSelector.css";
 
 type Avatar = {
@@ -13,10 +14,11 @@ type Avatar = {
 };
 
 const AVATARS: Avatar[] = [
-  { id: "clara", src: Clara, alt: "Clara" },
-  { id: "vitor", src: Vitor, alt: "Vitor" },
   { id: "rafa", src: Rafa, alt: "Rafa" },
   { id: "cora", src: Cora, alt: "Cora" },
+  { id: "lia", src: Lia, alt: "Lia" },
+  { id: "vitor", src: Vitor, alt: "Vitor" },
+  { id: "clara", src: Clara, alt: "Clara" },
 ];
 
 interface Props {
@@ -26,8 +28,8 @@ interface Props {
 }
 
 function AvatarSelector({ onSelect, initialSelected, size = 80 }: Props) {
-  const [selected, setSelected] = useState<string>(
-    initialSelected ?? AVATARS[0].id
+  const [selected, setSelected] = useState<string | null>(
+    initialSelected ?? null
   );
   const [modalOpen, setModalOpen] = useState(false);
 
@@ -107,22 +109,26 @@ function AvatarSelector({ onSelect, initialSelected, size = 80 }: Props) {
     </div>
   );
 
-  const selectedAvatar = AVATARS.find((a) => a.id === selected);
+  const selectedAvatar = AVATARS.find((a) => a.id === selected) ?? null;
 
   return (
     <div className="avatar-selector-wrapper">
       <button
         type="button"
-        className="avatar-button selected"
+        className={`avatar-button ${selectedAvatar ? "selected" : ""}`}
         onClick={openModal}
         aria-label="Abrir seleção de avatar"
         style={{ width: size, height: size }}
       >
-        <img
-          src={selectedAvatar?.src}
-          alt={selectedAvatar?.alt}
-          className="avatar-image"
-        />
+        {selectedAvatar ? (
+          <img
+            src={selectedAvatar.src}
+            alt={selectedAvatar.alt}
+            className="avatar-image"
+          />
+        ) : (
+          <div className="empty-avatar" />
+        )}
       </button>
 
       

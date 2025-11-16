@@ -17,7 +17,7 @@ const SaveSuccessModal: React.FC<SaveSuccessModalProps> = ({
     <div className="modal-overlay">
       <div className="modal-content">
         <h3>Dados salvos com sucesso!</h3>
-        <button className="ok-button" onClick={onClose}>
+        <button className="ok-button-save" onClick={onClose}>
           OK
         </button>
       </div>

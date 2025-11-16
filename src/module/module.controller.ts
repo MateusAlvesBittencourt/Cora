@@ -8,7 +8,6 @@ import {
   Patch,
   HttpStatus,
   HttpCode,
-  Put,
   ParseArrayPipe,
   Req,
   Delete,
@@ -18,7 +17,6 @@ import {
   ModuleCardRequestDto,
   ModuleCardResponseDto,
   ModuleCardResponseDtoWithContent,
-  ModuleFullResponseDto,
   ModuleResponseDto,
   UpdateModuleDto,
 } from './dtos/module.dto';

@@ -32,7 +32,6 @@ export class ModuleCardResponseDto {
   age_group: string[];
 }
 
-
 export class ModuleCardResponseDtoWithContent {
   @IsString()
   @IsNotEmpty()
@@ -52,11 +51,11 @@ export class ModuleCardResponseDtoWithContent {
 
   @IsArray()
   age_group: string[];
-  
-  @IsArray() @Type(() => ContentCreateDto)
+
+  @IsArray()
+  @Type(() => ContentCreateDto)
   contents!: ContentCreateDto[];
 }
-
 
 export class ModuleCardRequestDto {
   @IsString()
@@ -78,7 +77,8 @@ export class ModuleCardRequestDto {
   @IsArray()
   age_group: string[];
 
-  @IsArray() @Type(() => ContentCreateDto)
+  @IsArray()
+  @Type(() => ContentCreateDto)
   contents!: ContentCreateDto[];
 }
 

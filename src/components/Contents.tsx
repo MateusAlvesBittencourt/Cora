@@ -1,15 +1,15 @@
-import React, { useState, useEffect, useRef } from "react";
-import "../styles/Contents.css";
-import SearchBar from "../components/SearchBar";
-import { Categories } from "../components/Categories/Categories";
-import Popup from "../components/Popup";
+import React, { useEffect, useRef, useState } from "react";
 import CardModule from "../components/CardModule";
+import { Categories } from "../components/Categories/Categories";
 import EmptyState from "../components/EmptyState";
+import Popup from "../components/Popup";
+import SearchBar from "../components/SearchBar";
+import CircleGreenHeartIcon from "../icons/CircleGreenHeartIcon";
 import CircleIcon from "../icons/CircleIcon";
 import FatCircleIcon from "../icons/FatCircleIcon";
 import RedHeartIcon from "../icons/RedHeartIcon";
-import CircleGreenHeartIcon from "../icons/CircleGreenHeartIcon";
 import moduleService from "../services/moduleService";
+import "../styles/Contents.css";
 import type { ModuleCardResponseDto } from "../types/module";
 
 const Contents: React.FC = () => {
@@ -39,7 +39,7 @@ const Contents: React.FC = () => {
     if (filterBtnRef.current) {
       const rect = filterBtnRef.current.getBoundingClientRect();
       setPopupPosition({
-        top: rect.bottom + window.scrollY + 8, 
+        top: rect.bottom + window.scrollY + 8,
         left: rect.left + window.scrollX,
       });
     }
@@ -181,18 +181,23 @@ const Contents: React.FC = () => {
           <EmptyState
             icon="📚"
             title="Nenhum módulo disponível no momento"
+            description={
+              searchTerm.trim()
+                ? "Não encontramos módulos com esse termo de busca."
+                : "Não há módulos disponíveis no momento para os filtros selecionados."
+            }
             suggestions={
               searchTerm.trim()
                 ? [
-                    "Verificar se digitou corretamente",
-                    "Tentar palavras mais simples",
-                    "Modificar os filtros de idade",
-                  ]
+                  "Verificar se digitou corretamente",
+                  "Tentar palavras mais simples",
+                  "Modificar os filtros de idade",
+                ]
                 : [
-                    "Experimentar outras faixas etárias",
-                    "Navegar pelas diferentes categorias",
-                    "Aguardar novos conteúdos em breve",
-                  ]
+                  "Experimentar outras faixas etárias",
+                  "Navegar pelas diferentes categorias",
+                  "Aguardar novos conteúdos em breve",
+                ]
             }
             type={searchTerm.trim() ? "search" : "empty"}
           />

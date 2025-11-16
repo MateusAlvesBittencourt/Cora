@@ -143,3 +143,31 @@ export class SpecialistProfileResponseDto {
   description: string;
   council_number: string;
 }
+
+export class UpdateSpecialistProfileDto {
+  @IsString()
+  @IsOptional()
+  @IsNotEmpty()
+  full_name?: string;
+
+  @IsString()
+  @IsOptional()
+  @IsNotEmpty()
+  specialty?: string;
+
+  @IsString()
+  @IsOptional()
+  @IsNotEmpty()
+  council_number?: string;
+
+  @IsString()
+  @IsOptional()
+  @IsNotEmpty()
+  biography?: string;
+
+  @IsString()
+  @IsOptional()
+  photo?: string;
+  nome_completo: string;
+  foto: string;
+}

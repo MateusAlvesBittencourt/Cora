@@ -1,11 +1,26 @@
-import { Body, Controller, Get, Post, UseGuards, Req } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Post,
+  UseGuards,
+  Req,
+  Patch,
+  Param,
+  ForbiddenException,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { UserService } from './user.service';
-import { CreateUserDto, UserResponseDto } from './dtos/user.dto';
-import { IsPublic } from 'src/auth/decorators/isPublic.decorator';
+import {
+  CreateUserDto,
+  UpdateSpecialistProfileDto,
+  UserResponseDto,
+} from './dtos/user.dto';
+import { IsPublic } from '../auth/decorators/isPublic.decorator';
 import { UserCreationGuard } from './guards/user-creation.guard';
-import { AuthGuard } from 'src/auth/auth.guard';
-import type { AuthenticatedRequest } from 'src/auth/dtos/auth.dto';
+import { AuthGuard } from '../auth/auth.guard';
+import type { AuthenticatedRequest } from '../auth/dtos/auth.dto';
+import { UserType } from './enum/user-type-enum';
 
 @ApiTags('User')
 @ApiBearerAuth('Authorization')
@@ -32,5 +47,21 @@ export class UserController {
     @Req() req: AuthenticatedRequest,
   ): Promise<UserResponseDto> {
     return await this.userService.getUserById(req.payload.userId);
+  }
+
+  @UseGuards(AuthGuard)
+  @Patch('/specialists/:id')
+  async updateSpecialistProfile(
+    @Param('id') specialistId: string,
+    @Body() body: UpdateSpecialistProfileDto,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    if ((req.payload.userType as UserType) !== UserType.ADMIN) {
+      throw new ForbiddenException(
+        'Acesso negado: apenas administradores podem editar especialistas',
+      );
+    }
+
+    return await this.userService.updateSpecialistProfile(specialistId, body);
   }
 }

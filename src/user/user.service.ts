@@ -1,19 +1,25 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { Child } from '@prisma/client';
 import {
   ChildrenResponseDto,
   CreateUserDto,
   UserResponseDto,
   SpecialistProfileResponseDto,
+  UpdateUserDto,
+  SpecialistUserResponseDto,
 } from './dtos/user.dto';
 import { UserType } from './enum/user-type-enum';
 import { HashService } from '../auth/hash.service';
 import { seedDatabase } from '../../prisma/seed';
+import { UpdateChildrenDto, ChildResponseDto } from './dtos/user.dto';
 
 @Injectable()
 export class UserService {
@@ -100,7 +106,31 @@ export class UserService {
     return result;
   }
 
-  async getUserById(id: string): Promise<UserResponseDto> {
+  async getUserById(
+    id: string,
+    requesterId: string,
+  ): Promise<UserResponseDto | SpecialistUserResponseDto> {
+    if (!id) {
+      throw new BadRequestException('User id is required.');
+    }
+    const requesterUser = await this.prisma.user.findUnique({
+      where: { user_id: requesterId },
+      select: { user_type: true },
+    });
+
+    if (!requesterUser) {
+      throw new ForbiddenException('Invalid requester credentials.');
+    }
+
+    const isAdmin = (requesterUser.user_type as UserType) === UserType.ADMIN;
+    const isSelf = id === requesterId;
+
+    if (!isAdmin && !isSelf) {
+      throw new ForbiddenException(
+        'You are not allowed to access this resource.',
+      );
+    }
+
     const user = await this.prisma.user.findUnique({
       where: { user_id: id },
       include: {
@@ -117,11 +147,28 @@ export class UserService {
       },
     });
 
+    if (user?.user_type === UserType.PARENT && isAdmin) {
+      throw new ForbiddenException('Admins cannot access parent profiles.');
+    }
+
     if (!user) {
       throw new NotFoundException('User not found');
     }
 
     const { password, profile, ...rest } = user;
+
+    if ((rest.user_type as UserType) === UserType.SPECIALIST) {
+      const specialistResponse: SpecialistUserResponseDto = {
+        user_id: rest.user_id,
+        name: rest.name,
+        email: rest.email,
+        user_type: rest.user_type,
+        profile_picture: rest.profile_picture ?? undefined,
+        specialist_profile: profile as SpecialistProfileResponseDto,
+      };
+
+      return specialistResponse;
+    }
 
     const response: UserResponseDto = {
       ...rest,
@@ -134,7 +181,8 @@ export class UserService {
 
   async runSeed(): Promise<string> {
     try {
-      await seedDatabase();
+      const seedFn = seedDatabase as unknown as () => Promise<void>;
+      await seedFn();
       return 'Database seeded successfully! Created users, children, modules, contents, questions and replies.';
     } catch (error) {
       if (error instanceof Error) {
@@ -144,5 +192,178 @@ export class UserService {
       }
       throw new BadRequestException('Failed to seed database');
     }
+  }
+
+  async updateUser(userId: string, dto: UpdateUserDto) {
+    const user = await this.prisma.user.findUnique({
+      where: { user_id: userId },
+    });
+
+    if (!user) throw new NotFoundException('Usuário não encontrado.');
+
+    if (dto.email && dto.email !== user.email) {
+      const existingEmail = await this.prisma.user.findUnique({
+        where: { email: dto.email },
+      });
+      if (existingEmail) throw new BadRequestException('Email já está em uso.');
+    }
+
+    const updated = await this.prisma.user.update({
+      where: { user_id: userId },
+      data: {
+        name: dto.name ?? user.name,
+        email: dto.email ?? user.email,
+        profile_picture: dto.profile_picture ?? user.profile_picture,
+      },
+      select: {
+        user_id: true,
+        name: true,
+        email: true,
+        profile_picture: true,
+        user_type: true,
+        creation_date: true,
+      },
+    });
+
+    return updated;
+  }
+
+  async validateUpdateUser(authUserId: string, targetId: string) {
+    const authUser = await this.prisma.user.findUnique({
+      where: { user_id: authUserId },
+    });
+
+    if (!authUser) throw new UnauthorizedException();
+
+    const authType = authUser.user_type as UserType;
+
+    if (authType === UserType.SPECIALIST) {
+      throw new ForbiddenException('Specialist não pode atualizar usuários.');
+    }
+
+    if (authType === UserType.PARENT && authUserId !== targetId) {
+      throw new ForbiddenException('Parent só pode atualizar a si mesmo.');
+    }
+
+    if (authType === UserType.ADMIN) {
+      const target = await this.prisma.user.findUnique({
+        where: { user_id: targetId },
+      });
+
+      if (!target) throw new NotFoundException('Usuário não encontrado.');
+
+      const targetType = target.user_type as UserType;
+
+      if (targetType === UserType.PARENT) {
+        throw new ForbiddenException(
+          'Admin não tem permissão para atualizar usuários do tipo Parent.',
+        );
+      }
+    }
+  }
+  async updateChildren(
+    userId: string,
+    updateChildrenDto: UpdateChildrenDto,
+  ): Promise<ChildResponseDto[]> {
+    return await this.prisma.$transaction(async (prisma) => {
+      // Validar se o usuário existe
+      const user = await prisma.user.findUnique({
+        where: { user_id: userId },
+      });
+
+      if (!user) {
+        throw new NotFoundException('User not found');
+      }
+
+      // Validar se o array de filhos não está vazio
+      if (
+        !updateChildrenDto.children ||
+        updateChildrenDto.children.length === 0
+      ) {
+        throw new BadRequestException('Children array cannot be empty');
+      }
+
+      // Validar todas as datas antes de processar
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+
+      for (const child of updateChildrenDto.children) {
+        const birthDate = new Date(child.birth_date);
+        if (isNaN(birthDate.getTime())) {
+          throw new BadRequestException('Invalid birth date format');
+        }
+
+        if (birthDate > now) {
+          throw new BadRequestException('Birth date cannot be in the future');
+        }
+
+        if (!child.name || child.name.trim() === '') {
+          throw new BadRequestException('Child name is required');
+        }
+      }
+
+      // Obter IDs dos filhos fornecidos
+      const incomingChildIds = new Set(
+        updateChildrenDto.children
+          .filter((c) => c.child_id)
+          .map((c) => c.child_id),
+      );
+
+      // Obter filhos existentes do usuário
+      const existingChildren = await prisma.child.findMany({
+        where: { parent_id: userId },
+      });
+
+      const existingChildIds = new Set(existingChildren.map((c) => c.child_id));
+
+      // Identificar filhos a remover
+      const childrenToDelete = existingChildren
+        .filter((c) => !incomingChildIds.has(c.child_id))
+        .map((c) => c.child_id);
+
+      // Remover filhos que não estão mais na lista
+      if (childrenToDelete.length > 0) {
+        await prisma.child.deleteMany({
+          where: { child_id: { in: childrenToDelete } },
+        });
+      }
+
+      const updatedChildren: ChildResponseDto[] = [];
+
+      for (const childData of updateChildrenDto.children) {
+        const childExists =
+          childData.child_id && existingChildIds.has(childData.child_id);
+        const createdOrUpdatedChild: Child | undefined = childExists
+          ? await prisma.child.update({
+              where: { child_id: childData.child_id || '' },
+              data: {
+                name: childData.name,
+                birth_date: new Date(childData.birth_date),
+                age_group: childData.age_group,
+              },
+            })
+          : await prisma.child.create({
+              data: {
+                name: childData.name,
+                birth_date: new Date(childData.birth_date),
+                age_group: childData.age_group,
+                parent_id: userId,
+              },
+            });
+
+        if (createdOrUpdatedChild) {
+          updatedChildren.push({
+            child_id: createdOrUpdatedChild.child_id,
+            name: createdOrUpdatedChild.name,
+            birth_date: createdOrUpdatedChild.birth_date
+              .toISOString()
+              .split('T')[0],
+            age_group: createdOrUpdatedChild.age_group,
+          });
+        }
+      }
+
+      return updatedChildren;
+    });
   }
 }

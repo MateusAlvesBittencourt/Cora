@@ -1,9 +1,73 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { SpecialistResponseDto } from './dtos/specialist.dto';
+import { UserType } from '../user/enum/user-type-enum';
 
 @Injectable()
 export class SpecialistService {
-  constructor(private readonly prisma: PrismaService) {}
+  private readonly MAX_LIMIT = 100;
+
+  constructor(private prisma: PrismaService) {}
+
+  async getActiveSpecialists(
+    page: number = 1,
+    limit: number = 10,
+    name?: string,
+    specialty?: string,
+  ): Promise<SpecialistResponseDto[]> {
+    const normalizedPage = Math.max(1, page);
+    const normalizedLimit = Math.max(1, Math.min(this.MAX_LIMIT, limit));
+    const skip = (normalizedPage - 1) * normalizedLimit;
+
+    const where: Prisma.UserWhereInput = {
+      user_type: UserType.SPECIALIST,
+      profile: {
+        isNot: null,
+      },
+    };
+
+    if (name) {
+      where.name = {
+        contains: name,
+        mode: 'insensitive',
+      };
+    }
+
+    if (specialty) {
+      where.profile = {
+        specialty: {
+          contains: specialty,
+          mode: 'insensitive',
+        },
+      };
+    }
+
+    const specialists = await this.prisma.user.findMany({
+      where,
+      include: {
+        profile: true,
+      },
+      skip,
+      take: normalizedLimit,
+      orderBy: {
+        name: 'asc',
+      },
+    });
+
+    return specialists
+      .filter((user) => user.profile !== null)
+      .map(
+        (user): SpecialistResponseDto => ({
+          id: user.user_id,
+          nome_completo: user.name,
+          foto: user.profile_picture || undefined,
+          especialidade: user.profile!.specialty,
+          numero_conselho: user.profile!.council_number,
+          biografia: user.profile!.description,
+        }),
+      );
+  }
 
   async remove(id: string) {
     const specialist = await this.prisma.specialistProfile.findUnique({

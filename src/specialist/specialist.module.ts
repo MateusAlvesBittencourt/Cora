@@ -1,8 +1,10 @@
 import { Module } from '@nestjs/common';
-import { SpecialistService } from './specialist.service';
 import { SpecialistController } from './specialist.controller';
+import { SpecialistService } from './specialist.service';
+import { PrismaModule } from '../prisma/prisma.module';
 
 @Module({
+  imports: [PrismaModule],
   controllers: [SpecialistController],
   providers: [SpecialistService],
 })

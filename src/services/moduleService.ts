@@ -36,28 +36,28 @@ class ModuleService {
     return localStorage.getItem('accessToken');
   }
 
-async createModule(payload: ModuleCardRequestDto): Promise<ModuleCardResponseDto> {
-  const token = this.getAuthToken();
-  if (!token) throw new Error("Authentication required");
+  async createModule(payload: ModuleCardRequestDto): Promise<ModuleCardResponseDto> {
+    const token = this.getAuthToken();
+    if (!token) throw new Error("Authentication required");
 
-  const res = await fetch(`${API_BASE_URL}/module/create`, {
-    method: "POST",
-    headers: {
-      "Authorization": `Bearer ${token}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(payload),
-    mode: "cors",
-  });
+    const res = await fetch(`${API_BASE_URL}/module/create`, {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+      mode: "cors",
+    });
 
-  if (!res.ok) {
-    const msg = await res.text().catch(() => "");
-    throw new Error(`Create module failed: ${res.status} ${msg}`);
+    if (!res.ok) {
+      const msg = await res.text().catch(() => "");
+      throw new Error(`Create module failed: ${res.status} ${msg}`);
+    }
+
+    return (await res.json()) as ModuleCardResponseDto;
   }
 
-  return (await res.json()) as ModuleCardResponseDto;
-}
-  
   async getRecentModules(ageGroups?: string[]): Promise<ModuleCardResponseDto[]> {
     let url = '/module/recents';
     if (ageGroups && ageGroups.length > 0) {
@@ -98,6 +98,49 @@ async createModule(payload: ModuleCardRequestDto): Promise<ModuleCardResponseDto
 
   async getModuleById(id: string): Promise<any> {
     return this.fetchData<any>(`/module/id/${id}`);
+  }
+
+  async updateModule(id: string, payload: any): Promise<any> {
+    const token = this.getAuthToken();
+    if (!token) throw new Error("Authentication required");
+
+    const res = await fetch(`${API_BASE_URL}/module/id/${id}`, {
+      method: "PATCH",
+      headers: {
+        "Authorization": `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+      mode: "cors",
+    });
+
+    if (!res.ok) {
+      const msg = await res.text().catch(() => "");
+      throw new Error(`Update module failed: ${res.status} ${msg}`);
+    }
+
+    return (await res.json()) as any;
+  }
+
+  async deleteModule(id: string): Promise<{ message: string; statusCode: number }> {
+    const token = this.getAuthToken();
+    if (!token) throw new Error("Authentication required");
+
+    const res = await fetch(`${API_BASE_URL}/module/id/${id}`, {
+      method: "DELETE",
+      headers: {
+        "Authorization": `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      mode: "cors",
+    });
+
+    if (!res.ok) {
+      const msg = await res.text().catch(() => "");
+      throw new Error(`Delete module failed: ${res.status} ${msg}`);
+    }
+
+    return (await res.json()) as { message: string; statusCode: number };
   }
 }
 

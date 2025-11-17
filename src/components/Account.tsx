@@ -195,7 +195,6 @@ const Account: React.FC = () => {
       setSaving(true);
       await userService.updateProfile({
         name: form.name,
-        phone: form.phone,
         email: form.email,
       });
       

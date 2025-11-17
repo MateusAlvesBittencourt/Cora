@@ -80,7 +80,9 @@ describe('UserController', () => {
     it('should throw BadRequestException for empty search', async () => {
       const emptyDto = { children: [] };
 
-      mockUserService.updateChildren.mockRejectedValue(new BadRequestException('Children array cannot be empty'));
+      mockUserService.updateChildren.mockRejectedValue(
+        new BadRequestException('Children array cannot be empty'),
+      );
 
       await expect(
         controller.updateChildren(mockRequest, emptyDto),

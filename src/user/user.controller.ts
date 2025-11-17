@@ -18,10 +18,8 @@ import { AuthGuard } from '../auth/auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
 import type { AuthenticatedRequest } from '../auth/dtos/auth.dto';
-import {
-  UpdateChildrenDto,
-  ChildResponseDto,
-} from './dtos/user.dto';
+import { UpdateChildrenDto, ChildResponseDto } from './dtos/user.dto';
+import { UserType } from './enum/user-type-enum';
 
 @ApiTags('User')
 @ApiBearerAuth('Authorization')
@@ -51,7 +49,7 @@ export class UserController {
   }
 
   @UseGuards(AuthGuard, RolesGuard)
-  @Roles('PARENT')
+  @Roles(UserType.PARENT)
   @Patch('/children')
   @HttpCode(HttpStatus.OK)
   async updateChildren(

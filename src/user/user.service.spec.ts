@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-unsafe-call */
+/* eslint-disable @typescript-eslint/no-unsafe-return */
 import { Test, TestingModule } from '@nestjs/testing';
 import { UserService } from './user.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -40,7 +42,9 @@ describe('UserService', () => {
     it('should throw NotFoundException when user does not exist', async () => {
       mockPrismaService.user.findUnique.mockResolvedValue(null);
 
-      await expect(service.getUserById('u1')).rejects.toThrow(NotFoundException);
+      await expect(service.getUserById('u1')).rejects.toThrow(
+        NotFoundException,
+      );
     });
   });
 
@@ -49,7 +53,7 @@ describe('UserService', () => {
       mockPrismaService.user.findUnique.mockResolvedValue(mockUser);
       mockPrismaService.child.findMany.mockResolvedValue([mockChild]);
       mockPrismaService.child.update.mockResolvedValue(mockChild);
-      mockPrismaService.$transaction.mockImplementation(async (callback) => {
+      mockPrismaService.$transaction.mockImplementation((callback) => {
         return callback(mockPrismaService);
       });
 
@@ -61,25 +65,30 @@ describe('UserService', () => {
 
     it('should throw NotFoundException when user does not exist', async () => {
       mockPrismaService.user.findUnique.mockResolvedValue(null);
-      mockPrismaService.$transaction.mockImplementation(async (callback) => {
+      mockPrismaService.$transaction.mockImplementation((callback) => {
         return callback(mockPrismaService);
       });
 
-      await expect(service.updateChildren('u1', mockUpdateChildrenDto)).rejects.toThrow(NotFoundException);
+      await expect(
+        service.updateChildren('u1', mockUpdateChildrenDto),
+      ).rejects.toThrow(NotFoundException);
     });
 
     it('should throw BadRequestException for invalid birth date', async () => {
       const invalidDto = {
-        children: [{ ...mockUpdateChildrenDto.children[0], birth_date: 'invalid-date' }],
+        children: [
+          { ...mockUpdateChildrenDto.children[0], birth_date: 'invalid-date' },
+        ],
       };
 
       mockPrismaService.user.findUnique.mockResolvedValue(mockUser);
-      mockPrismaService.$transaction.mockImplementation(async (callback) => {
+      mockPrismaService.$transaction.mockImplementation((callback) => {
         return callback(mockPrismaService);
       });
 
-      await expect(service.updateChildren('u1', invalidDto)).rejects.toThrow(BadRequestException);
+      await expect(service.updateChildren('u1', invalidDto)).rejects.toThrow(
+        BadRequestException,
+      );
     });
   });
 });
-

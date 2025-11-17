@@ -15,10 +15,7 @@ import {
 import { UserType } from './enum/user-type-enum';
 import { HashService } from '../auth/hash.service';
 import { seedDatabase } from '../../prisma/seed';
-import {
-  UpdateChildrenDto,
-  ChildResponseDto,
-} from './dtos/user.dto';
+import { UpdateChildrenDto, ChildResponseDto } from './dtos/user.dto';
 
 @Injectable()
 export class UserService {
@@ -166,7 +163,10 @@ export class UserService {
       }
 
       // Validar se o array de filhos não está vazio
-      if (!updateChildrenDto.children || updateChildrenDto.children.length === 0) {
+      if (
+        !updateChildrenDto.children ||
+        updateChildrenDto.children.length === 0
+      ) {
         throw new BadRequestException('Children array cannot be empty');
       }
 
@@ -218,7 +218,8 @@ export class UserService {
       const updatedChildren: ChildResponseDto[] = [];
 
       for (const childData of updateChildrenDto.children) {
-        const childExists = childData.child_id && existingChildIds.has(childData.child_id);
+        const childExists =
+          childData.child_id && existingChildIds.has(childData.child_id);
         const createdOrUpdatedChild: Child | undefined = childExists
           ? await prisma.child.update({
               where: { child_id: childData.child_id || '' },

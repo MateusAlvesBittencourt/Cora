@@ -10,6 +10,7 @@ import {
   ModuleCardResponseDto,
   ModuleCardResponseDtoWithContent,
   ModuleFullResponseDto,
+  UpdateModuleDto,
 } from './dtos/module.dto';
 import { PrismaService } from '../prisma/prisma.service';
 import { Prisma } from '@prisma/client';
@@ -82,7 +83,6 @@ export class ModuleService {
   }
 
   async getModuleById(moduleId: string): Promise<ModuleFullResponseDto> {
-    // findUnique cannot include non-unique filters; use findFirst or findUnique then check deletedAt
     const mod = await this.prisma.module.findFirst({
       where: { module_id: moduleId, deletedAt: null },
     });
@@ -219,74 +219,101 @@ export class ModuleService {
     }));
   }
 
-  // async updateModule(
-  //   moduleId: string,
-  //   updateModuleDto: Partial<Omit<ModuleFullResponseDto, 'module_id'>>,
-  //   userId: string,
-  // ): Promise<ModuleFullResponseDto> {
-  //   const user = await this.prisma.user.findUnique({ where: { user_id: userId } });
-  //   if (!user) throw new UnauthorizedException(`User with ID ${userId} does not exist`);
-  //   if (user.user_type !== 'admin')
-  //     throw new UnauthorizedException(`User ${userId} is not authorized`);
+  async updateModule(
+    moduleId: string,
+    dto: UpdateModuleDto,
+    userId: string,
+  ): Promise<ModuleFullResponseDto> {
+    const user = await this.prisma.user.findUnique({ where: { user_id: userId } });
+    if (!user) throw new UnauthorizedException(`User with ID ${userId} does not exist`);
+    if (user.user_type !== 'admin') throw new ForbiddenException(`User ${userId} is not authorized`);
 
-  //   const existingModule = await this.prisma.module.findFirst({
-  //     where: { module_id: moduleId, deletedAt: null },
-  //   });
-  //   if (!existingModule) throw new NotFoundException(`Module with ID ${moduleId} not found`);
+    const existingModule = await this.prisma.module.findFirst({
+      where: { module_id: moduleId, deletedAt: null },
+      include: { contents: true },
+    });
+    if (!existingModule) throw new NotFoundException(`Module with ID ${moduleId} not found`);
 
-  //   const result = await this.prisma.$transaction(async (tx) => {
-  //     await tx.module.update({
-  //       where: { module_id: moduleId },
-  //       data: {
-  //         title: updateModuleDto.title ?? existingModule.title,
-  //         synopsis: updateModuleDto.synopsis ?? existingModule.synopsis,
-  //         thumbnail: updateModuleDto.thumbnail ?? existingModule.thumbnail,
-  //         age_group: updateModuleDto.age_group ?? existingModule.age_group, // string[]
-  //       },
-  //     });
+    const result = await this.prisma.$transaction(async (tx) => {
+      await tx.module.update({
+        where: { module_id: moduleId },
+        data: {
+          title: dto.title ?? existingModule.title,
+          synopsis: dto.synopsis ?? existingModule.synopsis,
+          thumbnail: dto.thumbnail ?? existingModule.thumbnail,
+          age_group: dto.age_group ?? existingModule.age_group,
+        },
+      });
 
-  //     if (updateModuleDto.contents?.length) {
-  //       await Promise.all(
-  //         updateModuleDto.contents.map((c) =>
-  //           tx.content.update({
-  //             where: { content_id: c.content_id },
-  //             data: {
-  //               text: c.text,
-  //               image: c.image,
-  //               template: c.template,
-  //               video_link: c.video_link,
-  //             },
-  //           }),
-  //         ),
-  //       );
-  //     }
+      if (dto.contents) {
+        const incoming = dto.contents;
 
-  //     return tx.module.findUnique({
-  //       where: { module_id: moduleId },
-  //       include: { contents: true },
-  //     });
-  //   });
+        const existingIds = new Set(existingModule.contents.map((c) => c.content_id));
+        const incomingIds = new Set(
+          incoming.filter((c) => !!c.content_id).map((c) => c.content_id as string),
+        );
 
-  //   if (!result) {
-  //     throw new NotFoundException(`Module with ID ${moduleId} not found after update`);
-  //   }
+        const idsToDelete = [...existingIds].filter((id) => !incomingIds.has(id));
+        if (idsToDelete.length) {
+          await tx.content.deleteMany({
+            where: { module_id: moduleId, content_id: { in: idsToDelete } },
+          });
+        }
 
-  //   return {
-  //     module_id: result.module_id,
-  //     title: result.title,
-  //     synopsis: result.synopsis,
-  //     thumbnail: result.thumbnail,
-  //     age_group: result.age_group,
-  //     contents: result.contents.map((c) => ({
-  //       content_id: c.content_id,
-  //       text: c.text ?? '',
-  //       image: c.image ?? '',
-  //       template: c.template ?? '',
-  //       video_link: c.video_link ?? '',
-  //       module_id: c.module_id,
-  //     })),
-  //   };
-  // }
+        for (const c of incoming) {
+          const data = {
+            title: c.title ?? null,
+            text: c.text ?? null,
+            image: c.image ?? null,
+            video_link: c.video_link ?? null,
+            template: c.template,
+            variant: c.variant,
+            block_id: c.block_id,
+          };
+
+          if (c.content_id && existingIds.has(c.content_id)) {
+            await tx.content.update({
+              where: { content_id: c.content_id },
+              data,
+            });
+          } else {
+            await tx.content.create({
+              data: { ...data, module_id: moduleId },
+            });
+          }
+        }
+      }
+
+      const refreshed = await tx.module.findUnique({
+        where: { module_id: moduleId },
+        include: { contents: true },
+      });
+
+      if (!refreshed) {
+        throw new NotFoundException(`Module with ID ${moduleId} not found after update`);
+      }
+      return refreshed;
+    });
+
+    return {
+      module_id: result.module_id,
+      title: result.title,
+      synopsis: result.synopsis,
+      thumbnail: result.thumbnail,
+      age_group: result.age_group,
+      contents: result.contents.map((c) => ({
+        content_id: c.content_id,
+        title: c.title ?? '',
+        text: c.text ?? '',
+        image: c.image ?? '',
+        video_link: c.video_link ?? '',
+        template: c.template ?? '',
+        variant: c.variant,
+        block_id: c.block_id,
+        module_id: c.module_id,
+      })),
+    };
+  }
 
   async deleteModule(moduleId: string, userId: string): Promise<void> {
     const user = await this.prisma.user.findUnique({ where: { user_id: userId } });

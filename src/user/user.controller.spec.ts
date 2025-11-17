@@ -1,95 +1,126 @@
+/* eslint-disable @typescript-eslint/unbound-method */
 import { Test, TestingModule } from '@nestjs/testing';
 import { UserController } from './user.controller';
 import { UserService } from './user.service';
-import { AuthGuard } from '../auth/auth.guard';
-import { RolesGuard } from '../auth/roles.guard';
+import { CreateUserDto, UserResponseDto } from './dtos/user.dto';
 import { UserCreationGuard } from './guards/user-creation.guard';
+import { AuthGuard } from '../auth/auth.guard';
 import type { AuthenticatedRequest } from '../auth/dtos/auth.dto';
-import {
-  mockCreateUserDto,
-  mockUpdateUserDto,
-  mockUserResponse,
-} from './user.mocks';
+import { UserType } from './enum/user-type-enum';
+
+const mockUserService = {
+  runSeed: jest.fn(),
+  create: jest.fn(),
+  getUserById: jest.fn(),
+};
 
 describe('UserController', () => {
   let controller: UserController;
+  let service: UserService;
 
-  const mockUserService = {
-    create: jest.fn(),
-    updateUser: jest.fn(),
-    getUserById: jest.fn(),
-    runSeed: jest.fn(),
-    validateUpdateUser: jest.fn(),
-  };
+  const EXPECTED_CALLS = 1;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [UserController],
-      providers: [{ provide: UserService, useValue: mockUserService }],
+      providers: [
+        {
+          provide: UserService,
+          useValue: mockUserService,
+        },
+      ],
     })
-      .overrideGuard(AuthGuard)
-      .useValue({ canActivate: jest.fn(() => true) })
-      .overrideGuard(RolesGuard)
-      .useValue({ canActivate: jest.fn(() => true) })
       .overrideGuard(UserCreationGuard)
-      .useValue({ canActivate: jest.fn(() => true) })
+      .useValue({ canActivate: () => true })
+      .overrideGuard(AuthGuard)
+      .useValue({ canActivate: () => true })
       .compile();
 
     controller = module.get<UserController>(UserController);
+    service = module.get<UserService>(UserService);
   });
 
   afterEach(() => {
     jest.clearAllMocks();
   });
 
-  describe('create', () => {
-    it('should create a new user', async () => {
-      mockUserService.create.mockResolvedValue(mockUserResponse);
+  it('should be defined', () => {
+    expect(controller).toBeDefined();
+  });
 
-      const result = await controller.create(mockCreateUserDto);
+  describe('seedDatabase', () => {
+    it('should call userService.runSeed and return its result', async () => {
+      const seedResult = 'Database seeded!';
+      mockUserService.runSeed.mockResolvedValue(seedResult);
 
-      expect(result).toEqual(mockUserResponse);
+      const result = await controller.seedDatabase();
 
-      expect(mockUserService.create).toHaveBeenCalledWith(mockCreateUserDto);
+      expect(result).toBe(seedResult);
+      expect(service.runSeed).toHaveBeenCalledTimes(EXPECTED_CALLS);
+      expect(service.runSeed).toHaveBeenCalledWith();
     });
   });
 
-  describe('updateUser', () => {
-    it('should update user data and return message', async () => {
-      const req = { payload: { userId: '123' } } as AuthenticatedRequest;
-      const updatedUser = {
-        user_id: '123',
-        name: mockUpdateUserDto.name ?? 'Updated',
+  describe('create', () => {
+    it('should call userService.create with the DTO and return the new user', async () => {
+      const createUserDto: CreateUserDto = {
+        name: 'Test User',
+        email: 'test@example.com',
+        password: 'password123',
+        user_type: UserType.PARENT,
       };
 
-      mockUserService.updateUser.mockResolvedValue(updatedUser);
+      const expectedUser: UserResponseDto = {
+        user_id: 'new-uuid',
+        name: 'Test User',
+        email: 'test@example.com',
+        user_type: UserType.PARENT,
+        children: [],
+        specialist_profile: null,
+      };
 
-      const result = await controller.updateUser(
-        req.payload.userId,
-        req,
-        mockUpdateUserDto,
-      );
+      mockUserService.create.mockResolvedValue(expectedUser);
 
-      expect(result).toEqual({
-        message: 'Dados atualizados com sucesso.',
-        data: updatedUser,
-      });
-      expect(mockUserService.updateUser).toHaveBeenCalledWith(
-        '123',
-        mockUpdateUserDto,
-      );
+      const result = await controller.create(createUserDto);
+
+      expect(result).toBe(expectedUser);
+      expect(service.create).toHaveBeenCalledTimes(EXPECTED_CALLS);
+      expect(service.create).toHaveBeenCalledWith(createUserDto);
     });
   });
 
   describe('getUserById', () => {
-    it('should return user by id', async () => {
-      const req = { payload: { userId: 'u1' } } as AuthenticatedRequest;
-      mockUserService.getUserById.mockResolvedValue(mockUserResponse);
+    it('should call userService.getUserById with correct IDs and return the user', async () => {
+      const targetUserId = 'target-user-id';
+      const requesterUserId = 'requester-user-id';
 
-      const result = await controller.getUserById(req);
+      const mockReqPayload = {
+        payload: {
+          userId: requesterUserId,
+          userType: UserType.PARENT,
+        },
+      };
 
-      expect(result).toEqual(mockUserResponse);
-      expect(mockUserService.getUserById).toHaveBeenCalledWith('u1');
+      const mockReq = mockReqPayload as AuthenticatedRequest;
+      const expectedUserResponse: UserResponseDto = {
+        user_id: targetUserId,
+        name: 'Target User',
+        email: 'target@example.com',
+        user_type: UserType.PARENT,
+        children: [],
+        specialist_profile: null,
+      };
+
+      mockUserService.getUserById.mockResolvedValue(expectedUserResponse);
+
+      const result = await controller.getUserById(targetUserId, mockReq);
+
+      expect(result).toBe(expectedUserResponse);
+      expect(service.getUserById).toHaveBeenCalledTimes(EXPECTED_CALLS);
+      expect(service.getUserById).toHaveBeenCalledWith(
+        targetUserId,
+        requesterUserId,
+      );
     });
   });
 });

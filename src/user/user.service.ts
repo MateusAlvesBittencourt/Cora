@@ -137,6 +137,9 @@ export class UserService {
     const specialists = await this.prisma.user.findMany({
       where: {
         user_type: UserType.SPECIALIST,
+        profile: {
+          isNot: null,
+        },
         OR: [
           {
             name: {
@@ -157,20 +160,24 @@ export class UserService {
       include: {
         profile: true,
       },
+      orderBy: {
+        name: 'asc',
+      },
+      take: 50,
     });
 
-    if (!specialists.length) {
-      throw new NotFoundException('Nenhum especialista encontrado.');
-    }
-
-    return specialists.map((user) => ({
-      id: user.user_id,
-      nome_completo: user.name,
-      foto: user.profile_picture,
-      especialidade: user.profile?.specialty || '',
-      numero_conselho: user.profile?.council_number || '',
-      biografia: user.profile?.description || '',
-    }));
+    return specialists
+      .filter((user) => user.profile !== null)
+      .map(
+        (user): SpecialistResponseDto => ({
+          id: user.user_id,
+          nome_completo: user.name,
+          foto: user.profile_picture || '',
+          especialidade: user.profile!.specialty,
+          numero_conselho: user.profile!.council_number,
+          biografia: user.profile!.description,
+        }),
+      );
   }
 
   async runSeed(): Promise<string> {

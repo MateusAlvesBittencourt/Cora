@@ -1,7 +1,20 @@
-import { Body, Controller, Get, Post, UseGuards, Req, Param, BadRequestException } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import {
+  Body,
+  Controller,
+  Get,
+  Post,
+  UseGuards,
+  Req,
+  Param,
+  BadRequestException,
+} from '@nestjs/common';
+import { ApiBearerAuth, ApiTags, ApiParam } from '@nestjs/swagger';
 import { UserService } from './user.service';
-import { CreateUserDto, UserResponseDto } from './dtos/user.dto';
+import {
+  CreateUserDto,
+  UserResponseDto,
+  SpecialistResponseDto,
+} from './dtos/user.dto';
 import { IsPublic } from '../auth/decorators/isPublic.decorator';
 import { UserCreationGuard } from './guards/user-creation.guard';
 import { AuthGuard } from '../auth/auth.guard';
@@ -35,11 +48,24 @@ export class UserController {
   }
 
   @UseGuards(AuthGuard)
-  @Get('search/:search')
-  async findSpecialists(@Param('search') search: string) {
-    if (!search || search.trim() === '') {
-      throw new BadRequestException('O parâmetro de busca não pode ser vazio.');
+  @Get('specialist/:search')
+  @ApiParam({
+    name: 'search',
+    description: 'Termo de busca (mínimo 2 caracteres)',
+    example: 'Psicologia',
+  })
+  async findSpecialists(
+    @Param('search') search: string,
+  ): Promise<SpecialistResponseDto[]> {
+    const MIN_SEARCH_LENGTH = 2;
+    const trimmedSearch = search.trim();
+
+    if (!trimmedSearch || trimmedSearch.length < MIN_SEARCH_LENGTH) {
+      throw new BadRequestException(
+        'O parâmetro de busca deve ter pelo menos 2 caracteres.',
+      );
     }
-    return this.userService.findSpecialists(search);
+
+    return this.userService.findSpecialists(trimmedSearch);
   }
 }

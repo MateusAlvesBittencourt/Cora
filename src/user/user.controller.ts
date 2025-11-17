@@ -6,19 +6,29 @@ import {
   UseGuards,
   Req,
   Param,
+  Patch,
+  HttpCode,
+  HttpStatus,
   BadRequestException,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags, ApiParam } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiParam, ApiTags } from '@nestjs/swagger';
 import { UserService } from './user.service';
 import {
+  ChildResponseDto,
   CreateUserDto,
-  UserResponseDto,
   SpecialistResponseDto,
+  SpecialistUserResponseDto,
+  UpdateChildrenDto,
+  UpdateUserDto,
+  UserResponseDto,
 } from './dtos/user.dto';
 import { IsPublic } from '../auth/decorators/isPublic.decorator';
 import { UserCreationGuard } from './guards/user-creation.guard';
 import { AuthGuard } from '../auth/auth.guard';
-import type { AuthenticatedRequest } from 'src/auth/dtos/auth.dto';
+import type { AuthenticatedRequest } from '../auth/dtos/auth.dto';
+import { RolesGuard } from '../auth/roles.guard';
+import { Roles } from '../auth/decorators/roles.decorator';
+import { UserType } from './enum/user-type-enum';
 
 @ApiTags('User')
 @ApiBearerAuth('Authorization')
@@ -40,11 +50,38 @@ export class UserController {
   }
 
   @UseGuards(AuthGuard)
-  @Get()
+  @Get(':id')
   async getUserById(
+    @Param('id') id: string,
     @Req() req: AuthenticatedRequest,
+  ): Promise<UserResponseDto | SpecialistUserResponseDto> {
+    return await this.userService.getUserById(id, req.payload.userId);
+  }
+
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(UserType.PARENT)
+  @Patch('/children')
+  @HttpCode(HttpStatus.OK)
+  async updateChildren(
+    @Req() req: AuthenticatedRequest,
+    @Body() updateChildrenDto: UpdateChildrenDto,
+  ): Promise<ChildResponseDto[]> {
+    return await this.userService.updateChildren(
+      req.payload.userId,
+      updateChildrenDto,
+    );
+  }
+
+  @UseGuards(AuthGuard)
+  @Patch(':id')
+  async updateUser(
+    @Param('id') targetId: string,
+    @Req() req: AuthenticatedRequest,
+    @Body() dto: UpdateUserDto,
   ): Promise<UserResponseDto> {
-    return await this.userService.getUserById(req.payload.userId);
+    await this.userService.validateUpdateUser(req.payload.userId, targetId);
+
+    return this.userService.updateUser(targetId, dto);
   }
 
   @UseGuards(AuthGuard)

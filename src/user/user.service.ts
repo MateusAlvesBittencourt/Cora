@@ -13,13 +13,15 @@ import {
   CreateUserDto,
   UserResponseDto,
   SpecialistProfileResponseDto,
+  SpecialistResponseDto,
   UpdateUserDto,
   SpecialistUserResponseDto,
+  UpdateChildrenDto,
+  ChildResponseDto,
 } from './dtos/user.dto';
 import { UserType } from './enum/user-type-enum';
 import { HashService } from '../auth/hash.service';
 import { seedDatabase } from '../../prisma/seed';
-import { UpdateChildrenDto, ChildResponseDto } from './dtos/user.dto';
 
 @Injectable()
 export class UserService {
@@ -179,6 +181,53 @@ export class UserService {
     return response;
   }
 
+  async findSpecialists(search: string): Promise<SpecialistResponseDto[]> {
+    const specialists = await this.prisma.user.findMany({
+      where: {
+        user_type: UserType.SPECIALIST,
+        profile: {
+          isNot: null,
+        },
+        OR: [
+          {
+            name: {
+              contains: search,
+              mode: 'insensitive',
+            },
+          },
+          {
+            profile: {
+              specialty: {
+                contains: search,
+                mode: 'insensitive',
+              },
+            },
+          },
+        ],
+      },
+      include: {
+        profile: true,
+      },
+      orderBy: {
+        name: 'asc',
+      },
+      take: 50,
+    });
+
+    return specialists
+      .filter((user) => user.profile !== null)
+      .map(
+        (user): SpecialistResponseDto => ({
+          id: user.user_id,
+          nome_completo: user.name,
+          foto: user.profile_picture || '',
+          especialidade: user.profile!.specialty,
+          numero_conselho: user.profile!.council_number,
+          biografia: user.profile!.description,
+        }),
+      );
+  }
+
   async runSeed(): Promise<string> {
     try {
       const seedFn = seedDatabase as unknown as () => Promise<void>;
@@ -287,7 +336,9 @@ export class UserService {
       const now = new Date();
       now.setHours(0, 0, 0, 0);
 
-      for (const child of updateChildrenDto.children) {
+      const children = updateChildrenDto.children;
+
+      for (const child of children) {
         const birthDate = new Date(child.birth_date);
         if (isNaN(birthDate.getTime())) {
           throw new BadRequestException('Invalid birth date format');
@@ -304,9 +355,7 @@ export class UserService {
 
       // Obter IDs dos filhos fornecidos
       const incomingChildIds = new Set(
-        updateChildrenDto.children
-          .filter((c) => c.child_id)
-          .map((c) => c.child_id),
+        children.filter((c) => c.child_id).map((c) => c.child_id!),
       );
 
       // Obter filhos existentes do usuário
@@ -330,12 +379,12 @@ export class UserService {
 
       const updatedChildren: ChildResponseDto[] = [];
 
-      for (const childData of updateChildrenDto.children) {
+      for (const childData of children) {
         const childExists =
           childData.child_id && existingChildIds.has(childData.child_id);
-        const createdOrUpdatedChild: Child | undefined = childExists
+        const createdOrUpdatedChild: Child = childExists
           ? await prisma.child.update({
-              where: { child_id: childData.child_id || '' },
+              where: { child_id: childData.child_id! },
               data: {
                 name: childData.name,
                 birth_date: new Date(childData.birth_date),
@@ -351,16 +400,14 @@ export class UserService {
               },
             });
 
-        if (createdOrUpdatedChild) {
-          updatedChildren.push({
-            child_id: createdOrUpdatedChild.child_id,
-            name: createdOrUpdatedChild.name,
-            birth_date: createdOrUpdatedChild.birth_date
-              .toISOString()
-              .split('T')[0],
-            age_group: createdOrUpdatedChild.age_group,
-          });
-        }
+        updatedChildren.push({
+          child_id: createdOrUpdatedChild.child_id,
+          name: createdOrUpdatedChild.name,
+          birth_date: createdOrUpdatedChild.birth_date
+            .toISOString()
+            .split('T')[0],
+          age_group: createdOrUpdatedChild.age_group,
+        });
       }
 
       return updatedChildren;

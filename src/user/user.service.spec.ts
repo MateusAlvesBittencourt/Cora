@@ -141,3 +141,72 @@ describe('UserService.getUserById', () => {
     expect(prisma.user.findUnique).toHaveBeenCalledTimes(2);
   });
 });
+
+describe('UserService.findSpecialists', () => {
+  let service: UserService;
+  const prisma = {
+    user: {
+      findMany: jest.fn(),
+    },
+  };
+
+  beforeEach(async () => {
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        UserService,
+        { provide: PrismaService, useValue: prisma },
+        { provide: HashService, useValue: { hash: jest.fn() } },
+      ],
+    }).compile();
+
+    service = module.get<UserService>(UserService);
+  });
+
+  it('deve retornar especialistas que correspondem à busca', async () => {
+    const mockSpecialists = [
+      {
+        user_id: '1',
+        name: 'Dr. João',
+        profile_picture: 'url',
+        profile: {
+          specialty: 'Cardiologia',
+          council_number: 'CRM-123',
+          description: 'Especialista em cardiologia',
+        },
+      },
+    ];
+    prisma.user.findMany.mockResolvedValue(mockSpecialists);
+
+    const result = await service.findSpecialists('joão');
+    expect(result).toHaveLength(1);
+    expect(prisma.user.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          user_type: 'specialist',
+          profile: {
+            isNot: null,
+          },
+          OR: [
+            { name: { contains: 'joão', mode: 'insensitive' } },
+            {
+              profile: { specialty: { contains: 'joão', mode: 'insensitive' } },
+            },
+          ],
+        },
+        include: {
+          profile: true,
+        },
+        orderBy: {
+          name: 'asc',
+        },
+        take: 50,
+      }),
+    );
+  });
+
+  it('deve retornar array vazio se nenhum especialista for encontrado', async () => {
+    prisma.user.findMany.mockResolvedValue([]);
+    const result = await service.findSpecialists('inexistente');
+    expect(result).toEqual([]);
+  });
+});

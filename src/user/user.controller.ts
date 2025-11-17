@@ -9,12 +9,14 @@ import {
   Patch,
   HttpCode,
   HttpStatus,
+  BadRequestException,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiParam, ApiTags } from '@nestjs/swagger';
 import { UserService } from './user.service';
 import {
   ChildResponseDto,
   CreateUserDto,
+  SpecialistResponseDto,
   SpecialistUserResponseDto,
   UpdateChildrenDto,
   UpdateUserDto,
@@ -80,5 +82,27 @@ export class UserController {
     await this.userService.validateUpdateUser(req.payload.userId, targetId);
 
     return this.userService.updateUser(targetId, dto);
+  }
+
+  @UseGuards(AuthGuard)
+  @Get('specialist/:search')
+  @ApiParam({
+    name: 'search',
+    description: 'Termo de busca (mínimo 2 caracteres)',
+    example: 'Psicologia',
+  })
+  async findSpecialists(
+    @Param('search') search: string,
+  ): Promise<SpecialistResponseDto[]> {
+    const MIN_SEARCH_LENGTH = 2;
+    const trimmedSearch = search.trim();
+
+    if (!trimmedSearch || trimmedSearch.length < MIN_SEARCH_LENGTH) {
+      throw new BadRequestException(
+        'O parâmetro de busca deve ter pelo menos 2 caracteres.',
+      );
+    }
+
+    return this.userService.findSpecialists(trimmedSearch);
   }
 }

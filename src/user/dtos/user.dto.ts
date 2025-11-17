@@ -15,6 +15,26 @@ import {
 import { UserType } from '../enum/user-type-enum';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
+export class SpecialistResponseDto {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  nome_completo: string;
+
+  @ApiProperty()
+  foto: string;
+
+  @ApiProperty()
+  especialidade: string;
+
+  @ApiProperty()
+  numero_conselho: string;
+
+  @ApiProperty()
+  biografia: string;
+}
+
 export class CreateChildDto {
   @ApiProperty({
     example: 'João Silva',
@@ -146,6 +166,8 @@ export class SpecialistProfileResponseDto {
   council_number: string;
 }
 
+const MAX_NAME_LENGTH = 100;
+
 export class UpdateUserDto {
   @ApiPropertyOptional({
     description: 'Nome completo do usuário',
@@ -153,7 +175,7 @@ export class UpdateUserDto {
   })
   @IsOptional()
   @IsString()
-  @MaxLength(100)
+  @MaxLength(MAX_NAME_LENGTH)
   name?: string;
 
   @ApiPropertyOptional({
@@ -186,7 +208,7 @@ export class ChildInputDto {
     example: 'João Silva',
   })
   @IsString()
-  @IsOptional()
+  @IsNotEmpty()
   name: string;
 
   @ApiProperty({
@@ -194,6 +216,7 @@ export class ChildInputDto {
     example: '2020-05-15',
   })
   @IsDateString()
+  @IsNotEmpty()
   birth_date: string;
 
   @ApiProperty({
@@ -201,6 +224,7 @@ export class ChildInputDto {
     example: '5-7',
   })
   @IsString()
+  @IsNotEmpty()
   age_group: string;
 }
 
@@ -209,6 +233,7 @@ export class UpdateChildrenDto {
     description: 'Lista de filhos a atualizar/criar',
     type: [ChildInputDto],
   })
+  @IsArray()
   @ValidateNested({ each: true })
   @Type(() => ChildInputDto)
   @ArrayMinSize(0)
@@ -229,10 +254,21 @@ export class ChildResponseDto {
   age_group: string;
 }
 export class SpecialistUserResponseDto {
+  @ApiProperty()
   user_id: string;
+
+  @ApiProperty()
   name: string;
+
+  @ApiProperty()
   email: string;
+
+  @ApiProperty()
   user_type: string;
+
+  @ApiPropertyOptional()
   profile_picture?: string;
+
+  @ApiProperty()
   specialist_profile: SpecialistProfileResponseDto;
 }

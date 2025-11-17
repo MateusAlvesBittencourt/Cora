@@ -17,6 +17,7 @@ import {
   CreateUserDto,
   SpecialistUserResponseDto,
   UpdateChildrenDto,
+  UpdateUserDto,
   UserResponseDto,
 } from './dtos/user.dto';
 import { IsPublic } from '../auth/decorators/isPublic.decorator';
@@ -67,5 +68,17 @@ export class UserController {
       req.payload.userId,
       updateChildrenDto,
     );
+  }
+
+  @UseGuards(AuthGuard)
+  @Patch(':id')
+  async updateUser(
+    @Param('id') targetId: string,
+    @Req() req: AuthenticatedRequest,
+    @Body() dto: UpdateUserDto,
+  ): Promise<UserResponseDto> {
+    await this.userService.validateUpdateUser(req.payload.userId, targetId);
+
+    return this.userService.updateUser(targetId, dto);
   }
 }

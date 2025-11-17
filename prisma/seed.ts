@@ -23,7 +23,8 @@ export async function seedDatabase() {
         email: 'francisco@example.com',
         password: await hashService.hash('123@password'),
         user_type: 'parent',
-        profile_picture: 'profile1.jpg',
+        profile_picture:
+          'https://test-bucket-cora.s3.us-east-2.amazonaws.com/uploads/nationalgeographic_2756832_0.webp',
         creation_date: new Date(),
       },
       {
@@ -32,7 +33,8 @@ export async function seedDatabase() {
         email: 'ana.santos@example.com',
         password: await hashService.hash('123@password'),
         user_type: 'parent',
-        profile_picture: 'profile2.jpg',
+        profile_picture:
+          'https://test-bucket-cora.s3.us-east-2.amazonaws.com/uploads/nationalgeographic_2756832_0.webp',
         creation_date: new Date(),
       },
       {
@@ -41,7 +43,8 @@ export async function seedDatabase() {
         email: 'roberto.lima@example.com',
         password: await hashService.hash('123@password'),
         user_type: 'parent',
-        profile_picture: 'profile3.jpg',
+        profile_picture:
+          'https://test-bucket-cora.s3.us-east-2.amazonaws.com/uploads/nationalgeographic_2756832_0.webp',
         creation_date: new Date(),
       },
       {
@@ -50,7 +53,8 @@ export async function seedDatabase() {
         email: 'juliana.costa@example.com',
         password: await hashService.hash('123@password'),
         user_type: 'parent',
-        profile_picture: 'profile4.jpg',
+        profile_picture:
+          'https://test-bucket-cora.s3.us-east-2.amazonaws.com/uploads/nationalgeographic_2756832_0.webp',
         creation_date: new Date(),
       },
       {
@@ -59,7 +63,8 @@ export async function seedDatabase() {
         email: 'marcos.silva@example.com',
         password: await hashService.hash('123@password'),
         user_type: 'parent',
-        profile_picture: 'profile5.jpg',
+        profile_picture:
+          'https://test-bucket-cora.s3.us-east-2.amazonaws.com/uploads/nationalgeographic_2756832_0.webp',
         creation_date: new Date(),
       },
       {
@@ -68,7 +73,8 @@ export async function seedDatabase() {
         email: 'patricia.mendes@example.com',
         password: await hashService.hash('123@password'),
         user_type: 'parent',
-        profile_picture: 'profile6.jpg',
+        profile_picture:
+          'https://test-bucket-cora.s3.us-east-2.amazonaws.com/uploads/nationalgeographic_2756832_0.webp',
         creation_date: new Date(),
       },
       {
@@ -77,7 +83,8 @@ export async function seedDatabase() {
         email: 'fernando.rocha@example.com',
         password: await hashService.hash('123@password'),
         user_type: 'parent',
-        profile_picture: 'profile7.jpg',
+        profile_picture:
+          'https://test-bucket-cora.s3.us-east-2.amazonaws.com/uploads/nationalgeographic_2756832_0.webp',
         creation_date: new Date(),
       },
       {
@@ -96,7 +103,8 @@ export async function seedDatabase() {
         email: 'carlos.mendes@example.com',
         password: await hashService.hash('123@password'),
         user_type: 'specialist',
-        profile_picture: 'profile_sp2.jpg',
+        profile_picture:
+          'https://test-bucket-cora.s3.us-east-2.amazonaws.com/uploads/nationalgeographic_2756832_0.webp',
         creation_date: new Date(),
       },
       {
@@ -105,7 +113,8 @@ export async function seedDatabase() {
         email: 'beatriz.souza@example.com',
         password: await hashService.hash('123@password'),
         user_type: 'specialist',
-        profile_picture: 'profile_sp3.jpg',
+        profile_picture:
+          'https://test-bucket-cora.s3.us-east-2.amazonaws.com/uploads/nationalgeographic_2756832_0.webp',
         creation_date: new Date(),
       },
       {
@@ -114,7 +123,8 @@ export async function seedDatabase() {
         email: 'eduardo.ribeiro@example.com',
         password: await hashService.hash('123@password'),
         user_type: 'specialist',
-        profile_picture: 'profile_sp4.jpg',
+        profile_picture:
+          'https://test-bucket-cora.s3.us-east-2.amazonaws.com/uploads/nationalgeographic_2756832_0.webp',
         creation_date: new Date(),
       },
       {
@@ -123,7 +133,8 @@ export async function seedDatabase() {
         email: 'fernanda.oliveira@example.com',
         password: await hashService.hash('123@password'),
         user_type: 'specialist',
-        profile_picture: 'profile_sp5.jpg',
+        profile_picture:
+          'https://test-bucket-cora.s3.us-east-2.amazonaws.com/uploads/nationalgeographic_2756832_0.webp',
         creation_date: new Date(),
       },
       {
@@ -132,7 +143,8 @@ export async function seedDatabase() {
         email: 'gabriel.martins@example.com',
         password: await hashService.hash('123@password'),
         user_type: 'specialist',
-        profile_picture: 'profile_sp6.jpg',
+        profile_picture:
+          'https://test-bucket-cora.s3.us-east-2.amazonaws.com/uploads/nationalgeographic_2756832_0.webp',
         creation_date: new Date(),
       },
       {
@@ -141,7 +153,8 @@ export async function seedDatabase() {
         email: 'helena.alves@example.com',
         password: await hashService.hash('123@password'),
         user_type: 'specialist',
-        profile_picture: 'profile_sp7.jpg',
+        profile_picture:
+          'https://test-bucket-cora.s3.us-east-2.amazonaws.com/uploads/nationalgeographic_2756832_0.webp',
         creation_date: new Date(),
       },
       {
@@ -150,7 +163,8 @@ export async function seedDatabase() {
         email: 'igor.pereira@example.com',
         password: await hashService.hash('123@password'),
         user_type: 'specialist',
-        profile_picture: 'profile_sp8.jpg',
+        profile_picture:
+          'https://test-bucket-cora.s3.us-east-2.amazonaws.com/uploads/nationalgeographic_2756832_0.webp',
         creation_date: new Date(),
       },
       {
@@ -159,7 +173,8 @@ export async function seedDatabase() {
         email: 'julia.cardoso@example.com',
         password: await hashService.hash('123@password'),
         user_type: 'specialist',
-        profile_picture: 'profile_sp9.jpg',
+        profile_picture:
+          'https://test-bucket-cora.s3.us-east-2.amazonaws.com/uploads/nationalgeographic_2756832_0.webp',
         creation_date: new Date(),
       },
       {
@@ -168,7 +183,8 @@ export async function seedDatabase() {
         email: 'lucas.fernandes@example.com',
         password: await hashService.hash('123@password'),
         user_type: 'specialist',
-        profile_picture: 'profile_sp10.jpg',
+        profile_picture:
+          'https://test-bucket-cora.s3.us-east-2.amazonaws.com/uploads/nationalgeographic_2756832_0.webp',
         creation_date: new Date(),
       },
     ],

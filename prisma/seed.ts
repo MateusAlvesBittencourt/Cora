@@ -13,7 +13,8 @@ export async function seedDatabase() {
         email: 'thiago@example.com',
         password: await hashService.hash('123@password'),
         user_type: 'admin',
-        profile_picture: 'profile1.jpg',
+        profile_picture:
+          'https://test-bucket-cora.s3.us-east-2.amazonaws.com/uploads/nationalgeographic_2756832_0.webp',
         creation_date: new Date(),
       },
       {
@@ -85,7 +86,8 @@ export async function seedDatabase() {
         email: 'maria@example.com',
         password: await hashService.hash('123@password'),
         user_type: 'specialist',
-        profile_picture: 'profile1.jpg',
+        profile_picture:
+          'https://test-bucket-cora.s3.us-east-2.amazonaws.com/uploads/nationalgeographic_2756832_0.webp',
         creation_date: new Date(),
       },
       {
@@ -414,7 +416,8 @@ export async function seedDatabase() {
         title: 'Conhecendo Meu Corpo (5-7 anos)',
         synopsis:
           'Aprenda como conversar com crianças sobre as partes do corpo, higiene íntima e diferenças entre meninos e meninas de forma leve e educativa.',
-        thumbnail: 'module_body_57.jpg',
+        thumbnail:
+          'https://test-bucket-cora.s3.us-east-2.amazonaws.com/uploads/nationalgeographic_2756832_0.webp',
         age_group: ['5-7'],
         user_id: user3.user_id,
       },
@@ -423,7 +426,8 @@ export async function seedDatabase() {
         title: 'Limites e Consentimento (5-7 anos)',
         synopsis:
           'Ensine conceitos de privacidade, respeito ao próprio corpo e ao corpo do outro, e a importância de dizer "não".',
-        thumbnail: 'module_consent_57.jpg',
+        thumbnail:
+          'https://test-bucket-cora.s3.us-east-2.amazonaws.com/uploads/nationalgeographic_2756832_0.webp',
         age_group: ['5-7'],
         user_id: specialists.find(
           (s) => s.email === 'beatriz.souza@example.com',
@@ -434,7 +438,8 @@ export async function seedDatabase() {
         title: 'Mudanças no Corpo (8-10 anos)',
         synopsis:
           'Prepare as crianças para as mudanças da puberdade: desenvolvimento físico, emoções e cuidados com o corpo.',
-        thumbnail: 'module_puberty_810.jpg',
+        thumbnail:
+          'https://test-bucket-cora.s3.us-east-2.amazonaws.com/uploads/nationalgeographic_2756832_0.webp',
         age_group: ['8-10'],
         user_id: specialists.find(
           (s) => s.email === 'eduardo.ribeiro@example.com',
@@ -445,7 +450,8 @@ export async function seedDatabase() {
         title: 'Relacionamentos Saudáveis (8-10 anos)',
         synopsis:
           'Aborde amizade, respeito, comunicação e como identificar comportamentos inadequados.',
-        thumbnail: 'module_relationships_810.jpg',
+        thumbnail:
+          'https://test-bucket-cora.s3.us-east-2.amazonaws.com/uploads/nationalgeographic_2756832_0.webp',
         age_group: ['8-10'],
         user_id: specialists.find(
           (s) => s.email === 'helena.alves@example.com',
@@ -456,11 +462,126 @@ export async function seedDatabase() {
         title: 'Puberdade e Sexualidade (11+ anos)',
         synopsis:
           'Converse sobre menstruação, ejaculação, mudanças emocionais, atração e identidade de gênero de forma acolhedora.',
-        thumbnail: 'module_sexuality_11plus.jpg',
+        thumbnail:
+          'https://test-bucket-cora.s3.us-east-2.amazonaws.com/uploads/nationalgeographic_2756832_0.webp',
         age_group: ['11+'],
         user_id: specialists.find(
           (s) => s.email === 'julia.cardoso@example.com',
         )!.user_id,
+      },
+    ],
+  });
+
+  // Add meaningful contents for each module created above
+  await prisma.content.createMany({
+    data: [
+      // Module 1 - Conhecendo Meu Corpo (5-7 anos)
+      {
+        content_id: 'c-mod1-1',
+        title: 'Partes do Corpo e Nomes Corretos',
+        text: 'Apresente as principais partes do corpo com linguagem simples e os nomes corretos (pênis, vulva, barriga, braços, pernas). Use imagens educativas e atividades de desenho.',
+        image:
+          'https://test-bucket-cora.s3.us-east-2.amazonaws.com/uploads/nationalgeographic_2756832_0.webp',
+        template: 'text_image',
+        variant: 'lesson',
+        block_id: 'mod1-block-1',
+        module_id: 'mod1-8f8e-8f8e-4f8e-8f8e-module1',
+      },
+      {
+        content_id: 'c-mod1-2',
+        title: 'Higiene e Rotina',
+        text: 'Exercícios práticos sobre higiene diária: banho, troca de roupa e higiene íntima apropriada para a idade.',
+        image:
+          'https://test-bucket-cora.s3.us-east-2.amazonaws.com/uploads/nationalgeographic_2756832_0.webp',
+        template: 'text_image',
+        variant: 'activity',
+        block_id: 'mod1-block-2',
+        module_id: 'mod1-8f8e-8f8e-4f8e-8f8e-module1',
+      },
+
+      // Module 2 - Limites e Consentimento (5-7 anos)
+      {
+        content_id: 'c-mod2-1',
+        title: 'Meu Corpo, Minhas Regras',
+        text: 'História curta para crianças mostrando situações onde dizer "não" é importante e como respeitar os limites dos outros.',
+        image:
+          'https://test-bucket-cora.s3.us-east-2.amazonaws.com/uploads/nationalgeographic_2756832_0.webp',
+        template: 'story',
+        variant: 'lesson',
+        block_id: 'mod2-block-1',
+        module_id: 'mod2-8f8e-8f8e-4f8e-8f8e-module2',
+      },
+      {
+        content_id: 'c-mod2-2',
+        title: 'Atividade: Sinais de Desconforto',
+        text: 'Atividade para pais e crianças praticarem identificar sinais de desconforto e criar um plano de ação simples (falar com um adulto de confiança).',
+        template: 'activity',
+        variant: 'worksheet',
+        block_id: 'mod2-block-2',
+        module_id: 'mod2-8f8e-8f8e-4f8e-8f8e-module2',
+      },
+
+      // Module 3 - Mudanças no Corpo (8-10 anos)
+      {
+        content_id: 'c-mod3-1',
+        title: 'O que é Puberdade?',
+        text: 'Explicação sobre as mudanças físicas e emocionais que começam a ocorrer, com ênfase em normalização e cuidados.',
+        template: 'text',
+        variant: 'lesson',
+        block_id: 'mod3-block-1',
+        module_id: 'mod3-8f8e-8f8e-4f8e-8f8e-module3',
+      },
+      {
+        content_id: 'c-mod3-2',
+        title: 'Vídeo: Como lidar com mudanças no corpo',
+        text: 'Vídeo educativo de 4 minutos explicando alterações na voz, crescimento de pelos e mudanças emocionais.',
+        video_link: 'https://www.youtube.com/watch?v=INnieyJ_QPE',
+        template: 'video',
+        variant: 'media',
+        block_id: 'mod3-block-2',
+        module_id: 'mod3-8f8e-8f8e-4f8e-8f8e-module3',
+      },
+
+      // Module 4 - Relacionamentos Saudáveis (8-10 anos)
+      {
+        content_id: 'c-mod4-1',
+        title: 'Amizade e Respeito',
+        text: 'Dicas práticas para ensinar respeito mútuo, empatia e limites nas amizades.',
+        template: 'text',
+        variant: 'lesson',
+        block_id: 'mod4-block-1',
+        module_id: 'mod4-8f8e-8f8e-4f8e-8f8e-module4',
+      },
+      {
+        content_id: 'c-mod4-2',
+        title: 'Exercício: Conversa sobre sentimentos',
+        text: 'Roteiro de conversa para pais ajudarem crianças a nomear emoções e praticar comunicação',
+        template: 'activity',
+        variant: 'guide',
+        block_id: 'mod4-block-2',
+        module_id: 'mod4-8f8e-8f8e-4f8e-8f8e-module4',
+      },
+
+      // Module 5 - Puberdade e Sexualidade (11+ anos)
+      {
+        content_id: 'c-mod5-1',
+        title: 'Menstruação e Cuidados',
+        text: 'Guia prático sobre menstruação: ciclo, higiene, absorventes e como lidar com dúvidas.',
+        image:
+          'https://test-bucket-cora.s3.us-east-2.amazonaws.com/uploads/nationalgeographic_2756832_0.webp',
+        template: 'guide',
+        variant: 'lesson',
+        block_id: 'mod5-block-1',
+        module_id: 'mod5-8f8e-8f8e-4f8e-8f8e-module5',
+      },
+      {
+        content_id: 'c-mod5-2',
+        title: 'Identidade e Atração',
+        text: 'Conteúdo para conversar sobre identidade de gênero, orientação e respeito às diferenças.',
+        template: 'text',
+        variant: 'discussion',
+        block_id: 'mod5-block-2',
+        module_id: 'mod5-8f8e-8f8e-4f8e-8f8e-module5',
       },
     ],
   });
@@ -697,7 +818,15 @@ export async function seedDatabase() {
 
 if (require.main === module) {
   seedDatabase()
-    .catch(() => {
+    .catch((err: unknown) => {
+      if (err instanceof Error) {
+        // log message only (safe access to Error.message)
+        // eslint-disable-next-line no-console
+        console.error('Seed failed:', err.message);
+      } else {
+        // eslint-disable-next-line no-console
+        console.error('Seed failed with non-error:', err);
+      }
       process.exit(1);
     })
     // eslint-disable-next-line @typescript-eslint/no-misused-promises

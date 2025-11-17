@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -10,6 +11,7 @@ import {
   CreateUserDto,
   UserResponseDto,
   SpecialistProfileResponseDto,
+  SpecialistUserResponseDto,
 } from './dtos/user.dto';
 import { UserType } from './enum/user-type-enum';
 import { HashService } from '../auth/hash.service';
@@ -100,7 +102,31 @@ export class UserService {
     return result;
   }
 
-  async getUserById(id: string): Promise<UserResponseDto> {
+  async getUserById(
+    id: string,
+    requesterId: string,
+  ): Promise<UserResponseDto | SpecialistUserResponseDto> {
+    if (!id) {
+      throw new BadRequestException('User id is required.');
+    }
+    const requesterUser = await this.prisma.user.findUnique({
+      where: { user_id: requesterId },
+      select: { user_type: true },
+    });
+
+    if (!requesterUser) {
+      throw new ForbiddenException('Invalid requester credentials.');
+    }
+
+    const isAdmin = (requesterUser.user_type as UserType) === UserType.ADMIN;
+    const isSelf = id === requesterId;
+
+    if (!isAdmin && !isSelf) {
+      throw new ForbiddenException(
+        'You are not allowed to access this resource.',
+      );
+    }
+
     const user = await this.prisma.user.findUnique({
       where: { user_id: id },
       include: {
@@ -117,11 +143,28 @@ export class UserService {
       },
     });
 
+    if (user?.user_type === UserType.PARENT && isAdmin) {
+      throw new ForbiddenException('Admins cannot access parent profiles.');
+    }
+
     if (!user) {
       throw new NotFoundException('User not found');
     }
 
     const { password, profile, ...rest } = user;
+
+    if ((rest.user_type as UserType) === UserType.SPECIALIST) {
+      const specialistResponse: SpecialistUserResponseDto = {
+        user_id: rest.user_id,
+        name: rest.name,
+        email: rest.email,
+        user_type: rest.user_type,
+        profile_picture: rest.profile_picture ?? undefined,
+        specialist_profile: profile as SpecialistProfileResponseDto,
+      };
+
+      return specialistResponse;
+    }
 
     const response: UserResponseDto = {
       ...rest,
@@ -134,7 +177,8 @@ export class UserService {
 
   async runSeed(): Promise<string> {
     try {
-      await seedDatabase();
+      const seedFn = seedDatabase as unknown as () => Promise<void>;
+      await seedFn();
       return 'Database seeded successfully! Created users, children, modules, contents, questions and replies.';
     } catch (error) {
       if (error instanceof Error) {

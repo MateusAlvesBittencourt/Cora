@@ -118,6 +118,13 @@ export class CreateUserDto {
   @IsOptional()
   specialist_profile?: CreateSpecialistProfileDto;
 }
+export class ChildrenResponseDto {
+  child_id: string;
+  name: string;
+  birth_date: Date;
+  age_group: string;
+  parent_id: string;
+}
 
 export class UserResponseDto {
   user_id: string;
@@ -129,17 +136,18 @@ export class UserResponseDto {
   specialist_profile?: SpecialistProfileResponseDto | null;
 }
 
-export class ChildrenResponseDto {
-  child_id: string;
-  name: string;
-  birth_date: Date;
-  age_group: string;
-  parent_id: string;
-}
-
 export class SpecialistProfileResponseDto {
   specialist_id: string;
   specialty: string;
   description: string;
   council_number: string;
+}
+
+export class SpecialistUserResponseDto {
+  user_id: string;
+  name: string;
+  email: string;
+  user_type: string;
+  profile_picture?: string;
+  specialist_profile: SpecialistProfileResponseDto;
 }

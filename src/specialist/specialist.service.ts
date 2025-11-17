@@ -69,7 +69,7 @@ export class SpecialistService {
       );
   }
 
-  async remove(id: string) {
+  async removeSpecialist(id: string): Promise<{ message: string }> {
     const specialist = await this.prisma.specialistProfile.findUnique({
       where: { specialist_id: id },
     });

@@ -5,7 +5,7 @@ import { UserService } from './user.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { HashService } from '../auth/hash.service';
 import { UserType } from './enum/user-type-enum';
-import { UserResponseDto, SpecialistUserResponseDto } from './dtos/user.dto';
+import { SpecialistUserResponseDto } from './dtos/user.dto';
 
 import { mockParentUser, mockAdminUser, mockSpecialistUser } from './user.mock';
 
@@ -48,7 +48,7 @@ describe('UserService.getUserById', () => {
     prisma.user.findUnique.mockResolvedValueOnce(mockParentUser);
     prisma.user.findUnique.mockResolvedValueOnce(mockParentUser);
 
-    const res = (await service.getUserById('u1', 'u1')) as UserResponseDto;
+    const res = await service.getUserById('u1', 'u1');
 
     expect(res.user_id).toBe('u1');
     expect(res.email).toBe('parent@example.com');

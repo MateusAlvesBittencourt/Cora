@@ -2,16 +2,20 @@
 import { IsOptional, IsString } from 'class-validator';
 
 export class ContentCreateDto {
-  @IsOptional() @IsString()
+  @IsOptional()
+  @IsString()
   title?: string;
 
-  @IsOptional() @IsString()
+  @IsOptional()
+  @IsString()
   text?: string;
 
-  @IsOptional() @IsString()
+  @IsOptional()
+  @IsString()
   image?: string;
 
-  @IsOptional() @IsString()
+  @IsOptional()
+  @IsString()
   video_link?: string;
 
   @IsString()

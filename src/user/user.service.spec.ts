@@ -38,6 +38,7 @@ describe('UserService.getUserById', () => {
     }).compile();
 
     service = module.get<UserService>(UserService);
+    jest.clearAllMocks();
   });
 
   afterEach(() => {

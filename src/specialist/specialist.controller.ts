@@ -4,10 +4,15 @@ import {
   Query,
   HttpException,
   HttpStatus,
+  UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags, ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { SpecialistService } from './specialist.service';
 import { SpecialistResponseDto } from './dtos/specialist.dto';
+import { RolesGuard } from '../auth/roles.guard';
+import { AuthGuard } from '../auth/auth.guard';
+import { UserType } from 'src/user/enum/user-type-enum';
+import { Roles } from 'src/auth/decorators/roles.decorator';
 
 const DEFAULT_PAGE = 1;
 const DEFAULT_LIMIT = 10;
@@ -18,6 +23,8 @@ const DEFAULT_LIMIT = 10;
 export class SpecialistController {
   constructor(private readonly specialistService: SpecialistService) {}
 
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(UserType.ADMIN)
   @Get()
   @ApiQuery({ name: 'page', required: false, type: Number })
   @ApiQuery({ name: 'limit', required: false, type: Number })
@@ -55,7 +62,7 @@ export class SpecialistController {
     );
 
     if (specialists.length === 0) {
-      throw new HttpException('', HttpStatus.NO_CONTENT);
+      throw new HttpException('No specialist found', HttpStatus.NO_CONTENT);
     }
 
     return specialists;

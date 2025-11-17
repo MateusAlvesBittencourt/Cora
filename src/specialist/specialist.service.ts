@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { SpecialistResponseDto } from './dtos/specialist.dto';
@@ -67,5 +67,21 @@ export class SpecialistService {
           biografia: user.profile!.description,
         }),
       );
+  }
+
+  async removeSpecialist(id: string): Promise<{ message: string }> {
+    const specialist = await this.prisma.specialistProfile.findUnique({
+      where: { specialist_id: id },
+    });
+
+    if (!specialist) {
+      throw new NotFoundException(`Specialist with ID ${id} not found`);
+    }
+
+    await this.prisma.specialistProfile.delete({
+      where: { specialist_id: id },
+    });
+
+    return { message: `Specialist with ID ${id} deleted successfully` };
   }
 }

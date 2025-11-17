@@ -5,14 +5,16 @@ import {
   HttpException,
   HttpStatus,
   UseGuards,
+  Delete,
+  Param,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags, ApiQuery, ApiResponse } from '@nestjs/swagger';
 import { SpecialistService } from './specialist.service';
 import { SpecialistResponseDto } from './dtos/specialist.dto';
 import { RolesGuard } from '../auth/roles.guard';
 import { AuthGuard } from '../auth/auth.guard';
-import { UserType } from 'src/user/enum/user-type-enum';
-import { Roles } from 'src/auth/decorators/roles.decorator';
+import { UserType } from '../user/enum/user-type-enum';
+import { Roles } from '../auth/decorators/roles.decorator';
 
 const DEFAULT_PAGE = 1;
 const DEFAULT_LIMIT = 10;
@@ -66,5 +68,12 @@ export class SpecialistController {
     }
 
     return specialists;
+  }
+
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(UserType.ADMIN)
+  @Delete(':id')
+  remove(@Param('id') id: string): Promise<{ message: string }> {
+    return this.specialistService.removeSpecialist(id);
   }
 }

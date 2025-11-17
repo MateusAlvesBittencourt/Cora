@@ -13,13 +13,13 @@ import {
 
 describe('UserController', () => {
   let controller: UserController;
-  let service: jest.Mocked<UserService>;
 
   const mockUserService = {
     create: jest.fn(),
     updateUser: jest.fn(),
     getUserById: jest.fn(),
     runSeed: jest.fn(),
+    validateUpdateUser: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -36,7 +36,6 @@ describe('UserController', () => {
       .compile();
 
     controller = module.get<UserController>(UserController);
-    service = module.get(UserService);
   });
 
   afterEach(() => {
@@ -65,7 +64,11 @@ describe('UserController', () => {
 
       mockUserService.updateUser.mockResolvedValue(updatedUser);
 
-      const result = await controller.updateUser(req, mockUpdateUserDto);
+      const result = await controller.updateUser(
+        req.payload.userId,
+        req,
+        mockUpdateUserDto,
+      );
 
       expect(result).toEqual({
         message: 'Dados atualizados com sucesso.',

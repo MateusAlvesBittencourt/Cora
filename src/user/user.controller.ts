@@ -49,7 +49,7 @@ export class UserController {
     @Param('id') targetId: string,
     @Req() req: AuthenticatedRequest,
     @Body() dto: UpdateUserDto,
-  ) {
+  ): Promise<UserResponseDto> {
     await this.userService.validateUpdateUser(req.payload.userId, targetId);
 
     return this.userService.updateUser(targetId, dto);

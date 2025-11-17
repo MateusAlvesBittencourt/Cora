@@ -396,24 +396,6 @@ const Registration: React.FC = () => {
               </div>
 
               <div className="form-group">
-                <label htmlFor="phone">
-                  Telefone<span className="required">*</span>
-                </label>
-                <input
-                  type="tel"
-                  id="phone"
-                  name="phone"
-                  value={userData.phone}
-                  onChange={handleUserDataChange}
-                  placeholder="DDD + número (Ex: 99 99999-9999)"
-                  required
-                />
-                {errors.phone && (
-                  <span className="error-message">{errors.phone}</span>
-                )}
-              </div>
-
-              <div className="form-group">
                 <label htmlFor="email">
                   Email<span className="required">*</span>
                 </label>

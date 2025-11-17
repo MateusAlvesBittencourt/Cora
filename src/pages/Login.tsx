@@ -23,12 +23,14 @@ const Login: React.FC = () => {
   useEffect(() => {
     if (import.meta.env.DEV) {
       // Verificar se é um reload/restart da aplicação
-      const isAppRestart = !sessionStorage.getItem('appStarted');
-      
+      const isAppRestart = !sessionStorage.getItem("appStarted");
+
       if (isAppRestart) {
-        console.log("🔄 Primeira inicialização - resetando login (modo desenvolvimento)");
+        console.log(
+          "🔄 Primeira inicialização - resetando login (modo desenvolvimento)",
+        );
         authService.logout();
-        sessionStorage.setItem('appStarted', 'true');
+        sessionStorage.setItem("appStarted", "true");
       }
     }
   }, []);
@@ -40,17 +42,17 @@ const Login: React.FC = () => {
         try {
           // Validar se o token ainda é válido
           await authService.validateToken();
-          
+
           // Se chegou aqui, token é válido, redirecionar baseado no tipo
           const userType = authService.getCurrentUserType();
           switch (userType) {
-            case 'admin':
-              navigate("/admin/contents");
+            case "admin":
+              navigate("/admin/contents"); // TODO: trocar para "/admin/dashboard"
               break;
-            case 'specialist':
-              navigate("/contents");
+            case "specialist":
+              navigate("/contents"); // TODO: trocar para "/admin/specialist-registration"
               break;
-            case 'parent':
+            case "parent":
             default:
               navigate("/contents");
               break;
@@ -73,7 +75,6 @@ const Login: React.FC = () => {
     setPasswordError("");
 
     let hasErrors = false;
-    
     // Validações do frontend
     if (!email.trim()) {
       setEmailError("Digite seu email!");
@@ -84,14 +85,12 @@ const Login: React.FC = () => {
       setPasswordError("Digite sua senha!");
       hasErrors = true;
     }
-    
     if (hasErrors) {
       return;
     }
 
     try {
       setLoading(true);
-      
       // Chamada para o authService (seguindo padrão do moduleService)
       const response = await authService.loginAndStore({
         email: email.trim(),
@@ -100,23 +99,23 @@ const Login: React.FC = () => {
 
       console.log("✅ Login realizado com sucesso:", {
         userType: response.userType,
-        hasToken: !!response.accessToken
+        hasToken: !!response.accessToken,
       });
 
       // Navegação baseada no tipo de usuário
+      // TODO: Trocar os navigates quando as telas estiverem implementadas
       switch (response.userType) {
-        case 'admin':
-          navigate("/admin/contents");
+        case "admin":
+          navigate("/admin/contents"); // TODO: trocar para "/admin/dashboard"
           break;
-        case 'specialist':
-          navigate("/admin/specialist-registration");
+        case "specialist":
+          navigate("/admin/specialist-registration"); // TODO: trocar para "/admin/specialist-registration"
           break;
-        case 'parent':
+        case "parent":
         default:
           navigate("/contents");
           break;
       }
-
     } catch (err) {
       console.error("❌ Erro no login:", err);
       setError("Email ou senha incorretos. Tente novamente.");

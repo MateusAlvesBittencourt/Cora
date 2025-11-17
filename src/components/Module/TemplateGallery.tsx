@@ -154,7 +154,7 @@ const Categories = styled.div`
 
 const CategoryButton = styled.button.withConfig({
   shouldForwardProp: (prop) => prop !== "active",
-})<{ active: boolean }>`
+}) <{ active: boolean }>`
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -215,7 +215,7 @@ const Grid = styled.div`
 
 const TemplateCard = styled.div.withConfig({
   shouldForwardProp: (prop) => prop !== "available" && prop !== "colorIndex",
-})<{ available: boolean; colorIndex: number }>`
+}) <{ available: boolean; colorIndex: number }>`
   background: white;
   border-radius: 1.75rem;
   cursor: pointer;
@@ -266,7 +266,7 @@ const CardHeaderLeft = styled.div`
 
 const CardIcon = styled.div.withConfig({
   shouldForwardProp: (prop) => prop !== "available",
-})<{ available: boolean }>`
+}) <{ available: boolean }>`
   width: 3.5rem;
   height: 3.5rem;
   border-radius: 1.25rem;
@@ -316,7 +316,7 @@ const CardDescription = styled.p`
 `;
 
 const CardContent = styled.div`
-  padding: 0 2rem 2rem;
+  padding: 2rem 2rem 2rem;
 `;
 
 const Preview = styled.div`
@@ -325,90 +325,6 @@ const Preview = styled.div`
   border-radius: 1.25rem;
   margin-bottom: 1.25rem;
   border: 3px solid #e2e8f0;
-`;
-
-const VariantsSection = styled.div`
-  margin-top: 1.25rem;
-`;
-
-const VariantsHeader = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 1rem;
-`;
-
-const VariantsLabel = styled.span`
-  font-size: 1rem;
-  font-weight: 800;
-  color: #374151;
-`;
-
-const VariantsList = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-`;
-
-const VariantItem = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 1rem;
-  background: #f8fafc;
-  border: 3px solid #e2e8f0;
-  border-radius: 0.9rem;
-  transition: all 0.2s;
-
-  &:hover {
-    background: #f1f5f9;
-    border-color: #cbd5e1;
-  }
-`;
-
-const VariantContent = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 1.25rem;
-  width: 100%;
-`;
-
-const SwitchComponent = styled.input`
-  width: 3.75rem;
-  height: 2rem;
-  background: #e2e8f0;
-  border-radius: 1.25rem;
-  position: relative;
-  appearance: none;
-  cursor: pointer;
-  transition: background-color 0.2s;
-
-  &:checked {
-    background: #ec4899;
-  }
-
-  &::before {
-    content: "";
-    position: absolute;
-    width: 1.75rem;
-    height: 1.75rem;
-    border-radius: 50%;
-    background: white;
-    top: 0.125rem;
-    left: 0.125rem;
-    transition: transform 0.2s;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  }
-
-  &:checked::before {
-    transform: translateX(1.5rem);
-  }
-`;
-
-const VariantName = styled.span`
-  font-size: 1rem;
-  font-weight: 800;
-  color: #374151;
 `;
 
 interface TemplateGalleryProps {
@@ -424,7 +340,7 @@ interface Template {
   category: "text" | "image-text" | "lists" | "tips" | "quotes";
   icon: React.ReactNode;
   preview: React.ReactNode;
-  variants?: { id: string; name: string; preview: React.ReactNode }[];
+  variants?: { id: string; name: string; preview?: React.ReactNode }[];
   available: boolean;
 }
 
@@ -438,6 +354,8 @@ export function TemplateGallery({
     Record<string, string>
   >({});
   const [isClosing, setIsClosing] = useState(false);
+
+  console.log(setSelectedVariants)
 
   const handleClose = () => {
     setIsClosing(true);
@@ -457,7 +375,7 @@ export function TemplateGallery({
     { id: "text", name: "Texto", icon: <Type size={icon16} /> },
     {
       id: "image-text",
-      name: "Imagem + Texto",
+      name: "Conteúdo + Texto",
       icon: <ImageIcon size={icon16} />,
     },
     { id: "lists", name: "Listas", icon: <List size={icon16} /> },
@@ -627,85 +545,62 @@ export function TemplateGallery({
         {
           id: "left-image",
           name: "Imagem à Esquerda",
-          preview: (
-            <div style={{ display: "flex", gap: ".75rem" }}>
-              <div
-                style={{
-                  width: "2.25rem",
-                  height: "2.25rem",
-                  background: "#7dd3fc",
-                  borderRadius: ".45rem",
-                }}
-              />
-              <div
-                style={{
-                  flex: 1,
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: ".35rem",
-                }}
-              >
-                <div
-                  style={{
-                    height: ".5rem",
-                    background: "#cbd5e1",
-                    borderRadius: ".2rem",
-                    width: "100%",
-                  }}
-                />
-                <div
-                  style={{
-                    height: ".5rem",
-                    background: "#cbd5e1",
-                    borderRadius: ".2rem",
-                    width: "66%",
-                  }}
-                />
-              </div>
-            </div>
-          ),
         },
         {
           id: "right-image",
           name: "Imagem à Direita",
-          preview: (
-            <div style={{ display: "flex", gap: ".75rem" }}>
+        },
+      ],
+      available: true,
+    },
+     {
+      id: "video-text-lr",
+      name: "Vídeo + Texto",
+      description: "Combinação de vídeo e texto lado a lado",
+      category: "image-text",
+      icon: <ImageIcon size={icon24} />, // sem novo import
+      preview: (
+        <div
+          style={{
+            background: "white",
+            padding: "1.25rem",
+            borderRadius: "0.9rem",
+            border: "3px dashed #cbd5e1",
+            minHeight: "110px",
+          }}
+        >
+          <div style={{ display: "flex", gap: "1rem", alignItems: "center" }}>
+            <div
+              style={{
+                width: "3.5rem",
+                height: "3.5rem",
+                background: "#7dd3fc",
+                borderRadius: ".6rem",
+                display: "grid",
+                placeItems: "center",
+                position: "relative",
+              }}
+            >
               <div
                 style={{
-                  flex: 1,
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: ".35rem",
-                }}
-              >
-                <div
-                  style={{
-                    height: ".5rem",
-                    background: "#cbd5e1",
-                    borderRadius: ".2rem",
-                    width: "100%",
-                  }}
-                />
-                <div
-                  style={{
-                    height: ".5rem",
-                    background: "#cbd5e1",
-                    borderRadius: ".2rem",
-                    width: "66%",
-                  }}
-                />
-              </div>
-              <div
-                style={{
-                  width: "2.25rem",
-                  height: "2.25rem",
-                  background: "#7dd3fc",
-                  borderRadius: ".45rem",
+                  width: 0,
+                  height: 0,
+                  borderTop: "10px solid transparent",
+                  borderBottom: "10px solid transparent",
+                  borderLeft: "16px solid #fff",
                 }}
               />
             </div>
-          ),
-        },
+            <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: ".65rem" }}>
+              <div style={{ height: ".65rem", background: "#cbd5e1", borderRadius: ".3rem", width: "100%" }} />
+              <div style={{ height: ".65rem", background: "#cbd5e1", borderRadius: ".3rem", width: "66%" }} />
+            </div>
+          </div>
+        </div>
+      ),
+      variants: [
+        { id: "left-image", name: "Vídeo à Esquerda" },
+        { id: "right-image", name: "Vídeo à Direita" },
       ],
       available: true,
     },
@@ -891,10 +786,6 @@ export function TemplateGallery({
       ? templates
       : templates.filter((template) => template.category === selectedCategory);
 
-  const handleVariantChange = (templateId: string, variantId: string) => {
-    setSelectedVariants((prev) => ({ ...prev, [templateId]: variantId }));
-  };
-
   const handleTemplateSelect = (template: Template) => {
     if (!template.available) return;
     const variantId =
@@ -982,41 +873,6 @@ export function TemplateGallery({
                 </CardHeader>
                 <CardContent>
                   <Preview>{template.preview}</Preview>
-
-                  {template.variants && template.available && (
-                    <VariantsSection>
-                      <VariantsHeader>
-                        <VariantsLabel>Variações:</VariantsLabel>
-                      </VariantsHeader>
-                      <VariantsList>
-                        {template.variants.map((variant) => (
-                          <VariantItem key={variant.id}>
-                            <VariantContent>
-                              <SwitchComponent
-                                type="checkbox"
-                                checked={
-                                  selectedVariants[template.id] === variant.id
-                                }
-                                onChange={(e) => {
-                                  if (e.target.checked)
-                                    handleVariantChange(
-                                      template.id,
-                                      variant.id
-                                    );
-                                }}
-                              />
-                              <div>
-                                <VariantName>{variant.name}</VariantName>
-                                <div style={{ marginTop: ".35rem" }}>
-                                  {variant.preview}
-                                </div>
-                              </div>
-                            </VariantContent>
-                          </VariantItem>
-                        ))}
-                      </VariantsList>
-                    </VariantsSection>
-                  )}
                 </CardContent>
               </TemplateCard>
             ))}

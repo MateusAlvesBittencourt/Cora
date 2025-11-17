@@ -1,27 +1,43 @@
 import React, { useState } from "react";
 import "../../styles/Categories.css";
 
+type ContentCategory = "Para você" | "Recentes" | "Populares";
+
+type ForumCategory = "Todas" | "Recentes" | "Suas perguntas";
+
 interface CategoriesProps {
-  selectedCategory?: "Para você" | "Recentes" | "Populares";
-  onCategoryChange?: (category: "Para você" | "Recentes" | "Populares") => void;
+  selectedCategory?: ContentCategory | ForumCategory;
+  onCategoryChange?: (category: ContentCategory | ForumCategory) => void;
+  type?: "content" | "forum";
+  showTitle?: boolean;
 }
 
 export const Categories: React.FC<CategoriesProps> = ({
   selectedCategory: propSelectedCategory,
   onCategoryChange,
+  type = "content",
+  showTitle = true,
 }) => {
   const [localSelectedCategory, setLocalSelectedCategory] =
-    useState("Populares");
+    useState(type === "forum" ? "Todas" : "Populares");
   const abaSelecionada = propSelectedCategory || localSelectedCategory;
 
-  const abas: Array<"Para você" | "Recentes" | "Populares"> = [
+  const contentTabs: ContentCategory[] = [
     "Para você",
-    "Recentes",
+    "Recentes", 
     "Populares",
   ];
 
+  const forumTabs: ForumCategory[] = [
+    "Todas",
+    "Recentes",
+    "Suas perguntas",
+  ];
+
+  const abas = type === "forum" ? forumTabs : contentTabs;
+
   const handleCategorySelect = (
-    aba: "Para você" | "Recentes" | "Populares",
+    aba: ContentCategory | ForumCategory,
   ) => {
     if (onCategoryChange) {
       onCategoryChange(aba);
@@ -32,7 +48,7 @@ export const Categories: React.FC<CategoriesProps> = ({
 
   return (
     <div className="categories-container">
-      <h1 className="categories-title">Categorias</h1>
+      {showTitle && <h1 className="categories-title">Categorias</h1>}
 
       <div className="categories-tabs">
         {abas.map((aba) => (

@@ -16,7 +16,7 @@ interface CardModuleProps {
   title: string;
   sinopsys: string;
   thumbnail: string;
-  ageGroup: string;
+  ageGroups: string[];
 }
 
 const CardModule: FC<CardModuleProps> = ({
@@ -24,20 +24,19 @@ const CardModule: FC<CardModuleProps> = ({
   title,
   sinopsys,
   thumbnail,
-  ageGroup,
+  ageGroups,
 }) => {
   const navigate = useNavigate();
-
-  const ageParts = ageGroup.split(" ");
-  const randomColor = useMemo(() => {
-    return COLORS[Math.floor(Math.random() * COLORS.length)];
-  }, []);
+  const accent = useMemo(
+    () => COLORS[Math.floor(Math.random() * COLORS.length)],
+    []
+  );
 
   const handleCardClick = () => {
-    if (moduleId) {
-      navigate(`/view-module/${moduleId}`);
-    }
+    if (moduleId) navigate(`/view-module/${moduleId}`);
   };
+
+  console.log(thumbnail)
 
   return (
     <div
@@ -48,19 +47,30 @@ const CardModule: FC<CardModuleProps> = ({
       <div className={styles.card_inner}>
         <div
           className={styles.card_thumbnail}
-          style={{
-            borderColor: randomColor,
-          }}
+          style={{ borderColor: accent }}
         >
-          <img src={thumbnail} alt={title} />
+          <img src={String(thumbnail)} alt={title} />
         </div>
 
         <div className={styles.card_content}>
           <div className={styles.card_header}>
-            <h2 style={{ color: randomColor }}>{title}</h2>
-            <span className={styles.age_range}>
-              {ageParts[0]} <br /> {ageParts[1]}
-            </span>
+            <h2 style={{ color: accent }}>{title}</h2>
+            <div className={styles.age_groups}>
+              {ageGroups.length > 0 ? (
+                ageGroups.map((group) => (
+                  <span
+                    key={group}
+                    className={styles.age_badge}
+                  >
+                    {group}
+                  </span>
+                ))
+              ) : (
+                <span className={styles.age_badge_empty}>
+                  Sem faixa etária
+                </span>
+              )}
+            </div>
           </div>
           <p>{sinopsys}</p>
         </div>

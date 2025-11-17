@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+import userService from "../services/userService";
 import "../styles/AgeRangeStyle.css";
 
 interface AgeRangeProps {
@@ -6,7 +8,20 @@ interface AgeRangeProps {
 }
 
 function AgeRange({ ageFilters, onAgeFilterChange }: AgeRangeProps) {
-  const ageGroups = ["9-12 anos", "13-15 anos"];
+  const [ageGroups, setAgeGroups] = useState<string[]>([]);
+
+  useEffect(() => {
+    const userInfo = userService.getCurrentUser();
+    userInfo.then((data) => {
+      const children = data.children || [];
+      const uniqueAgeGroups = Array.from(
+        new Set(
+          children.map((child) => child.age_group).filter((group) => group)
+        )
+      ).sort();
+      setAgeGroups(uniqueAgeGroups);
+    })
+  }, []);
 
   return (
     <div className="age-range-container">

@@ -1,0 +1,159 @@
+.avatar-selector{
+  display:flex;
+  gap:16px;
+  align-items:center;
+  justify-content:flex-start;
+  padding:12px 0;
+}
+
+.avatar-button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 50%;
+  transition: box-shadow 160ms ease, transform 120ms ease;
+  outline: none;
+}
+
+.avatar-button .avatar-image{
+  width:100%;
+  height:100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display:block;
+}
+
+.avatar-button:hover{
+  transform: translateY(-3px);
+}
+
+.avatar-button:focus-visible{
+  box-shadow: 0 0 0 3px rgba(122,187,215,0.28);
+}
+
+
+.avatar-button.selected{
+  box-shadow: 0 0 0 4px red;
+}
+
+
+@media (max-width:480px){
+  .avatar-selector{
+    gap:10px;
+  }
+}
+
+
+.avatar-selector-wrapper{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.avatar-controls .open-avatar-modal{
+  background: #7ABBD7;
+  color: #fff;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.avatar-controls .open-avatar-modal:hover{
+  background:#69abd7;
+}
+
+/* Modal / overlay */
+.avatar-modal-overlay{
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.avatar-modal{
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  width: min(500px, 92%);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+hr{
+  border: none;          /* remove o estilo padrão */
+  height: 2px;           /* define a espessura */
+  background-color: #EEEEEE; /* cor da linha */
+  width: calc(100% + 40px); /* 100% + padding esquerdo e direito (20px + 20px) */
+  margin-left: -20px;
+}
+
+.ok-button{
+  display: flex;
+  justify-self: center;
+  box-sizing: border-box;
+  padding: 1rem 3rem;
+  margin-top: 2rem;
+  font-size: 16px;
+  border: none;
+  border-radius: 100px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  background-color: #ED67A3;
+  color: #FFFFFF;
+  margin: 2rem auto 0;
+}
+
+.avatar-modal-header{
+  text-align: center;
+  margin-bottom:12px;
+}
+
+.avatar-modal-header h3{
+  font-size:20px;
+  color:#333;
+  font-weight: 500;
+}
+
+.empty-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #D9D9D9;
+}
+
+.modal-close{
+  background: transparent;
+  border: none;
+  font-size:20px;
+  cursor:pointer;
+}
+
+.avatar-modal-grid{
+  display:grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 16px;
+  align-items:center;
+  margin-top: 2rem;
+}
+
+.modal-avatar{
+  width: 120px;
+  height: 120px;
+}
+
+.avatar-button.selected{
+  box-shadow: 0 0 0 4px #FDC647; 
+}
+
+@media (max-width:560px){
+  .avatar-modal-grid{
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

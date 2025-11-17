@@ -147,15 +147,27 @@ export class SpecialistProfileResponseDto {
 }
 
 export class UpdateUserDto {
+  @ApiPropertyOptional({
+    description: 'Nome completo do usuário',
+    example: 'João Silva',
+  })
   @IsOptional()
   @IsString()
   @MaxLength(100)
   name?: string;
 
+  @ApiPropertyOptional({
+    description: 'Email do usuário',
+    example: 'joao.silva@example.com',
+  })
   @IsOptional()
   @IsEmail()
   email?: string;
 
+  @ApiPropertyOptional({
+    description: 'URL da foto de perfil do usuário',
+    example: 'https://example.com/profile.jpg',
+  })
   @IsOptional()
   @IsString()
   profile_picture?: string;

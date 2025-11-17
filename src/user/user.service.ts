@@ -201,7 +201,7 @@ export class UserService {
 
     if (!user) throw new NotFoundException('Usuário não encontrado.');
 
-    if (dto.email !== user.email) {
+    if (dto.email && dto.email !== user.email) {
       const existingEmail = await this.prisma.user.findUnique({
         where: { email: dto.email },
       });

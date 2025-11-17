@@ -132,7 +132,7 @@ describe('ModuleService', () => {
                 { synopsis: { contains: keyword, mode: 'insensitive' } },
               ],
             },
-            { age_group: { in: ageGroups } },
+            { age_group: { hasSome: ageGroups } },
           ],
         },
         select: {
@@ -156,7 +156,7 @@ describe('ModuleService', () => {
       const result = await service.getRecentModules(ageGroups);
       expect(result).toEqual(mockModulesCardResponseDto);
       expect(mockPrismaService.module.findMany).toHaveBeenCalledWith({
-        where: { deletedAt: null, age_group: { in: ageGroups } },
+        where: { deletedAt: null, age_group: { hasSome: ageGroups } },
         orderBy: { creation_date: 'desc' },
       });
     });
@@ -194,7 +194,7 @@ describe('ModuleService', () => {
       const result = await service.getPopularModules(ageGroups);
       expect(result).toEqual([mockModuleCardResponseDto]);
       expect(mockPrismaService.module.findMany).toHaveBeenCalledWith({
-        where: { deletedAt: null, age_group: { in: ageGroups } },
+        where: { deletedAt: null, age_group: { hasSome: ageGroups } },
         orderBy: { views: 'desc' },
       });
     });

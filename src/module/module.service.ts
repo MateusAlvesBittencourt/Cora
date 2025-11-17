@@ -19,7 +19,7 @@ interface RandomModuleResult {
   title: string;
   synopsis: string;
   thumbnail: string;
-  age_group: string;
+  age_group: string[];
 }
 
 @Injectable()
@@ -118,7 +118,7 @@ export class ModuleService {
     const where: Prisma.ModuleWhereInput = { deletedAt: null };
     if (ageGroups?.length) {
       // string in array
-      where.age_group = { in: ageGroups };
+      where.age_group = { hasSome: ageGroups };
     }
 
     const modules = await this.prisma.module.findMany({
@@ -142,7 +142,7 @@ export class ModuleService {
   ): Promise<ModuleCardResponseDto[]> {
     const where: Prisma.ModuleWhereInput = { deletedAt: null };
     if (ageGroups?.length) {
-      where.age_group = { in: ageGroups };
+      where.age_group = { hasSome: ageGroups };
     }
 
     const modules = await this.prisma.module.findMany({
@@ -203,7 +203,7 @@ export class ModuleService {
 
     const where: Prisma.ModuleWhereInput =
       ageGroups && ageGroups.length > 0
-        ? { AND: [base, { age_group: { in: ageGroups } }] }
+        ? { AND: [base, { age_group: { hasSome: ageGroups } }] }
         : base;
 
     const modules = await this.prisma.module.findMany({

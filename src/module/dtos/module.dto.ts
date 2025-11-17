@@ -28,8 +28,8 @@ export class ModuleCardResponseDto {
   @IsNotEmpty()
   thumbnail: string;
 
-  @IsString()
-  age_group: string;
+  @IsArray()
+  age_group: string[];
 }
 
 export class ModuleCardResponseDtoWithContent {
@@ -49,8 +49,8 @@ export class ModuleCardResponseDtoWithContent {
   @IsNotEmpty()
   thumbnail: string;
 
-  @IsString()
-  age_group: string;
+  @IsArray()
+  age_group: string[];
 
   @IsArray()
   @Type(() => ContentCreateDto)
@@ -74,8 +74,8 @@ export class ModuleCardRequestDto {
   @IsNotEmpty()
   thumbnail: string;
 
-  @IsString()
-  age_group: string;
+  @IsArray()
+  age_group: string[];
 
   @IsArray()
   @Type(() => ContentCreateDto)
@@ -99,8 +99,10 @@ export class ModuleFullResponseDto {
   @IsNotEmpty()
   thumbnail: string;
 
-  @IsString()
-  age_group: string;
+  @IsArray()
+  @IsString({ each: true })
+  @IsNotEmpty({ each: true })
+  age_group: string[];
 
   @ValidateNested({ each: true })
   @Type(() => ContentResponseDto)

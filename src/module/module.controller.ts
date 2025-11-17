@@ -10,13 +10,16 @@ import {
   HttpCode,
   ParseArrayPipe,
   Req,
+  Delete,
 } from '@nestjs/common';
 import { ModuleService } from './module.service';
 import {
   ModuleCardRequestDto,
   ModuleCardResponseDto,
   ModuleCardResponseDtoWithContent,
+  ModuleFullResponseDto,
   ModuleResponseDto,
+  UpdateModuleDto,
 } from './dtos/module.dto';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import type { AuthenticatedRequest } from '../auth/dtos/auth.dto';
@@ -85,20 +88,20 @@ export class ModuleController {
     return await this.moduleService.searchModuleByKeyword(keyword, ageGroups);
   }
 
-  // @Put('/id/:id')
-  // async updateModule(
-  //   @Param('id') id: string,
-  //   @Body() updateModuleDto: Partial<Omit<ModuleFullResponseDto, 'module_id'>>,
-  //   @Req() req: AuthenticatedRequest,
-  // ): Promise<ModuleFullResponseDto> {
-  //   return await this.moduleService.updateModule(
-  //     id,
-  //     updateModuleDto,
-  //     req.payload.userId,
-  //   );
-  // }
+  @Patch('/id/:id')
+  async updateModule(
+    @Param('id') id: string,
+    @Body() updateModuleDto: Omit<UpdateModuleDto, 'module_id'>,
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ModuleFullResponseDto> {
+    return await this.moduleService.updateModule(
+      id,
+      updateModuleDto,
+      req.payload.userId,
+    );
+  }
 
-  @Patch('/id/:id/delete')
+  @Delete('/id/:id')
   @HttpCode(HttpStatus.OK)
   async deleteModule(
     @Req() req: AuthenticatedRequest,

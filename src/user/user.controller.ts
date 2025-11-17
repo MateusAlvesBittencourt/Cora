@@ -3,22 +3,28 @@ import {
   Controller,
   Get,
   Post,
-  Patch,
   UseGuards,
   Req,
+  Param,
+  Patch,
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { UserService } from './user.service';
-import { CreateUserDto, UserResponseDto } from './dtos/user.dto';
+import {
+  ChildResponseDto,
+  CreateUserDto,
+  SpecialistUserResponseDto,
+  UpdateChildrenDto,
+  UserResponseDto,
+} from './dtos/user.dto';
 import { IsPublic } from '../auth/decorators/isPublic.decorator';
 import { UserCreationGuard } from './guards/user-creation.guard';
 import { AuthGuard } from '../auth/auth.guard';
+import type { AuthenticatedRequest } from '../auth/dtos/auth.dto';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
-import type { AuthenticatedRequest } from '../auth/dtos/auth.dto';
-import { UpdateChildrenDto, ChildResponseDto } from './dtos/user.dto';
 import { UserType } from './enum/user-type-enum';
 
 @ApiTags('User')
@@ -41,11 +47,12 @@ export class UserController {
   }
 
   @UseGuards(AuthGuard)
-  @Get()
+  @Get(':id')
   async getUserById(
+    @Param('id') id: string,
     @Req() req: AuthenticatedRequest,
-  ): Promise<UserResponseDto> {
-    return await this.userService.getUserById(req.payload.userId);
+  ): Promise<UserResponseDto | SpecialistUserResponseDto> {
+    return await this.userService.getUserById(id, req.payload.userId);
   }
 
   @UseGuards(AuthGuard, RolesGuard)

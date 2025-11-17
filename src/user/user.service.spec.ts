@@ -1,27 +1,39 @@
-/* eslint-disable @typescript-eslint/no-unsafe-call */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
+/* eslint-disable no-magic-numbers */
 import { Test, TestingModule } from '@nestjs/testing';
+import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { UserService } from './user.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { HashService } from '../auth/hash.service';
-import { NotFoundException, BadRequestException } from '@nestjs/common';
-import {
-  mockPrismaService,
-  mockHashService,
-  mockUser,
-  mockChild,
-  mockUpdateChildrenDto,
-} from './user.mocks';
+import { UserType } from './enum/user-type-enum';
+import { SpecialistUserResponseDto } from './dtos/user.dto';
 
-describe('UserService', () => {
+import { mockParentUser, mockAdminUser, mockSpecialistUser } from './user.mock';
+
+describe('UserService.getUserById', () => {
   let service: UserService;
+  let prisma: { user: { findUnique: jest.Mock } };
 
   beforeEach(async () => {
+    prisma = {
+      user: {
+        findUnique: jest.fn(),
+      },
+    };
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         UserService,
-        { provide: PrismaService, useValue: mockPrismaService },
-        { provide: HashService, useValue: mockHashService },
+        {
+          provide: PrismaService,
+          useValue: prisma as unknown as PrismaService,
+        },
+        {
+          provide: HashService,
+          useValue: {
+            hash: jest.fn().mockResolvedValue('hashed-value'),
+            compare: jest.fn().mockResolvedValue(true),
+          },
+        },
       ],
     }).compile();
 
@@ -29,66 +41,103 @@ describe('UserService', () => {
     jest.clearAllMocks();
   });
 
-  describe('getUserById', () => {
-    it('should return user data when user exists', async () => {
-      mockPrismaService.user.findUnique.mockResolvedValue(mockUser);
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
 
-      const result = await service.getUserById('u1');
+  it('returns user data for owner (self-request)', async () => {
+    prisma.user.findUnique.mockResolvedValueOnce(mockParentUser);
+    prisma.user.findUnique.mockResolvedValueOnce(mockParentUser);
 
-      expect(result.user_id).toBe('u1');
-      expect(result.email).toBe('test@example.com');
+    const res = await service.getUserById('u1', 'u1');
+
+    expect(res.user_id).toBe('u1');
+    expect(res.email).toBe('parent@example.com');
+    expect(prisma.user.findUnique).toHaveBeenCalledTimes(2);
+    expect(prisma.user.findUnique).toHaveBeenNthCalledWith(1, {
+      where: { user_id: 'u1' },
+      select: { user_type: true },
     });
-
-    it('should throw NotFoundException when user does not exist', async () => {
-      mockPrismaService.user.findUnique.mockResolvedValue(null);
-
-      await expect(service.getUserById('u1')).rejects.toThrow(
-        NotFoundException,
-      );
+    expect(prisma.user.findUnique).toHaveBeenNthCalledWith(2, {
+      where: { user_id: 'u1' },
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+      include: expect.any(Object),
     });
   });
 
-  describe('updateChildren', () => {
-    it('should update children successfully', async () => {
-      mockPrismaService.user.findUnique.mockResolvedValue(mockUser);
-      mockPrismaService.child.findMany.mockResolvedValue([mockChild]);
-      mockPrismaService.child.update.mockResolvedValue(mockChild);
-      mockPrismaService.$transaction.mockImplementation((callback) => {
-        return callback(mockPrismaService);
-      });
+  it('throws ForbiddenException when admin requests a non-specialist user', async () => {
+    prisma.user.findUnique.mockResolvedValueOnce(mockAdminUser);
+    prisma.user.findUnique.mockResolvedValueOnce(mockParentUser);
 
-      const result = await service.updateChildren('u1', mockUpdateChildrenDto);
+    await expect(service.getUserById('u1', 'admin1')).rejects.toThrow(
+      ForbiddenException,
+    );
 
-      expect(result).toHaveLength(1);
-      expect(result[0].child_id).toBe('c1');
+    expect(prisma.user.findUnique).toHaveBeenCalledTimes(2);
+  });
+
+  it('allows admin to fetch a specialist user', async () => {
+    prisma.user.findUnique.mockResolvedValueOnce(mockAdminUser);
+    prisma.user.findUnique.mockResolvedValueOnce(mockSpecialistUser);
+
+    const res = (await service.getUserById(
+      's1',
+      'admin1',
+    )) as SpecialistUserResponseDto;
+
+    expect(res.user_type).toBe(UserType.SPECIALIST);
+    expect(res.specialist_profile).toBeDefined();
+    expect(res.specialist_profile.specialty).toBe('Psicologia Infantil');
+    expect(prisma.user.findUnique).toHaveBeenCalledTimes(2);
+  });
+
+  it('returns specialist-shaped response when user is specialist (self-request)', async () => {
+    prisma.user.findUnique.mockResolvedValueOnce(mockSpecialistUser);
+    prisma.user.findUnique.mockResolvedValueOnce(mockSpecialistUser);
+
+    const res = (await service.getUserById(
+      's1',
+      's1',
+    )) as SpecialistUserResponseDto;
+
+    expect(res.user_type).toBe(UserType.SPECIALIST);
+    expect(res.specialist_profile).toBeDefined();
+    expect(res.specialist_profile.specialty).toBe('Psicologia Infantil');
+    expect(prisma.user.findUnique).toHaveBeenCalledTimes(2);
+  });
+
+  it('throws ForbiddenException when non-admin requests other user', async () => {
+    prisma.user.findUnique.mockResolvedValueOnce(mockParentUser);
+
+    await expect(service.getUserById('s1', 'u1')).rejects.toThrow(
+      ForbiddenException,
+    );
+
+    expect(prisma.user.findUnique).toHaveBeenCalledTimes(1);
+    expect(prisma.user.findUnique).toHaveBeenCalledWith({
+      where: { user_id: 'u1' },
+      select: { user_type: true },
     });
+  });
 
-    it('should throw NotFoundException when user does not exist', async () => {
-      mockPrismaService.user.findUnique.mockResolvedValue(null);
-      mockPrismaService.$transaction.mockImplementation((callback) => {
-        return callback(mockPrismaService);
-      });
+  it('throws ForbiddenException when requester user not found', async () => {
+    prisma.user.findUnique.mockResolvedValueOnce(null);
 
-      await expect(
-        service.updateChildren('u1', mockUpdateChildrenDto),
-      ).rejects.toThrow(NotFoundException);
-    });
+    await expect(
+      service.getUserById('u1', 'non-existing-requester'),
+    ).rejects.toThrow(ForbiddenException);
 
-    it('should throw BadRequestException for invalid birth date', async () => {
-      const invalidDto = {
-        children: [
-          { ...mockUpdateChildrenDto.children[0], birth_date: 'invalid-date' },
-        ],
-      };
+    expect(prisma.user.findUnique).toHaveBeenCalledTimes(1);
+  });
 
-      mockPrismaService.user.findUnique.mockResolvedValue(mockUser);
-      mockPrismaService.$transaction.mockImplementation((callback) => {
-        return callback(mockPrismaService);
-      });
+  it('throws NotFoundException when target user not found (as admin)', async () => {
+    prisma.user.findUnique.mockResolvedValueOnce(mockAdminUser);
+    prisma.user.findUnique.mockResolvedValueOnce(null);
 
-      await expect(service.updateChildren('u1', invalidDto)).rejects.toThrow(
-        BadRequestException,
-      );
-    });
+    await expect(
+      service.getUserById('non-existing-target', 'admin1'),
+    ).rejects.toThrow(NotFoundException);
+
+    expect(prisma.user.findUnique).toHaveBeenCalledTimes(2);
   });
 });

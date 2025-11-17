@@ -1,7 +1,7 @@
 import { Module } from '@prisma/client';
 import {
-  ModuleFullResponseDto,
   ModuleCardResponseDto,
+  ModuleFullResponseDto,
 } from './dtos/module.dto';
 import { mockContentResponseDto } from '../content/content.mock';
 
@@ -12,8 +12,8 @@ export const mockModule: Module = {
   thumbnail: 'image.jpg',
   age_group: ['5-7'],
   views: 4,
-  creation_date: new Date(),
-  updatedAt: new Date(),
+  creation_date: new Date('2024-01-01T00:00:00.000Z'),
+  updatedAt: new Date('2024-01-02T00:00:00.000Z'),
   user_id: '',
   deletedAt: null,
 };
@@ -25,8 +25,8 @@ export const mockModule2: Module = {
   thumbnail: 'another-image.jpg',
   age_group: ['8-10'],
   views: 2,
-  creation_date: new Date(),
-  updatedAt: new Date(),
+  creation_date: new Date('2024-01-03T00:00:00.000Z'),
+  updatedAt: new Date('2024-01-04T00:00:00.000Z'),
   user_id: '',
   deletedAt: null,
 };

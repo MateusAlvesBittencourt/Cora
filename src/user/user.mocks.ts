@@ -3,6 +3,8 @@ export const mockPrismaService = {
     findUnique: jest.fn(),
     create: jest.fn(),
     findMany: jest.fn(),
+    runSeed: jest.fn(),
+    getUserById: jest.fn(),
   },
   child: {
     findMany: jest.fn(),

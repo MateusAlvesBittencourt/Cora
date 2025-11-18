@@ -21,7 +21,7 @@ class AuthService {
       const data = await response.json();
       return data;
     } catch (error) {
-      console.error('❌ Auth API call failed:', error);
+      console.error('Auth API call failed:', error);
       throw error;
     }
   }
@@ -168,6 +168,51 @@ class AuthService {
     }
     
     return currentType === requiredType;
+  }
+
+  private decodeJwtPayload(token: string): any | null {
+    try {
+      const parts = token.split('.');
+      if (parts.length < 2) return null;
+      const payload = parts[1];
+      // base64url -> base64
+      const b64 = payload.replace(/-/g, '+').replace(/_/g, '/');
+      // padding
+      const pad = b64.length % 4;
+      const padded = pad ? b64 + '='.repeat(4 - pad) : b64;
+      const json = atob(padded);
+      return JSON.parse(json);
+    } catch (e) {
+      console.error('Falha ao decodificar JWT:', e);
+      return null;
+    }
+  }
+
+  async adminRouteCheck(): Promise<{ allowed: boolean; status?: number; message?: string }> {
+    const token = this.getStoredToken();
+    if (!token) {
+      this.removeAllAuthData();
+      try { window.location.replace('/login'); } catch {}
+      return { allowed: false, status: 401, message: 'Token não encontrado. Autenticação necessária.' };
+    }
+
+    const payload = this.decodeJwtPayload(token);
+    const role = payload?.role ?? payload?.roles ?? payload?.user_type ?? null;
+
+    if (!role || (typeof role === 'string' && role.toLowerCase() !== 'admin')) {
+      try { window.location.replace('/contents'); } catch {}
+      return { allowed: false, status: 403, message: 'Acesso negado: apenas administradores podem acessar esta rota.' };
+    }
+
+    try {
+      await this.validateToken();
+      return { allowed: true };
+    } catch (err: any) {
+      console.warn('Token inválido ao validar com backend:', err);
+      this.removeAllAuthData();
+      try { window.location.replace('/login'); } catch {}
+      return { allowed: false, status: 401, message: 'Token inválido ou expirado.' };
+    }
   }
 }
 

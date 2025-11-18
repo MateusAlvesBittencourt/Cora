@@ -8,6 +8,7 @@ import ArrowIcon from "../icons/ArrowIcon";
 import "../styles/Registration.css";
 import CoraGroupImage from "../assets/CoraGroup.png";
 import AvatarSelectorModal from "../components/AvatarSelectorModal";
+import userService from "../services/userService";
 
 const Registration: React.FC = () => {
   const navigate = useNavigate();
@@ -80,7 +81,7 @@ const Registration: React.FC = () => {
       return "Data inválida";
     }
 
-    const minDate = new Date("1899-12-31");
+    const minDate = new Date("1900-01-01");
     const today = new Date();
 
     selectedDate.setHours(0, 0, 0, 0);
@@ -140,11 +141,11 @@ const Registration: React.FC = () => {
 
     const allFieldsFilled = Boolean(
       updatedUserData.fullName &&
-        updatedUserData.phone &&
-        updatedUserData.email &&
-        updatedUserData.birthDate &&
-        updatedUserData.password &&
-        updatedUserData.confirmPassword,
+      updatedUserData.phone &&
+      updatedUserData.email &&
+      updatedUserData.birthDate &&
+      updatedUserData.password &&
+      updatedUserData.confirmPassword,
     );
 
     const hasNoErrors = Object.values(newErrors).every((error) => !error);
@@ -154,24 +155,29 @@ const Registration: React.FC = () => {
 
   const handleChildDataChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
+
     setChildData((prevState) => ({
       ...prevState,
       [name]: value,
     }));
 
-    if (name === "birthDate") {
-      const errorMessage = validateDate(value);
-      setErrors((prev) => ({
-        ...prev,
-        childDateError: errorMessage,
-      }));
-    }
+    setErrors((prev) => {
+      const updated = { ...prev };
 
-    const nameErrorMessage = validateCompleteName(name);
-    setErrors((prev) => ({
-      ...prev,
-      childNameError: nameErrorMessage,
-    }));
+      if (name === "birthDate") {
+        const errorMessage = validateDate(value);
+        if (errorMessage) updated.childDateError = errorMessage;
+        else delete updated.childDateError;
+      }
+
+      if (name === "fullName") {
+        const nameErrorMessage = validateCompleteName(value);
+        if (nameErrorMessage) updated.childNameError = nameErrorMessage;
+        else delete updated.childNameError;
+      }
+
+      return updated;
+    });
   };
 
   const addChild = () => {
@@ -204,7 +210,24 @@ const Registration: React.FC = () => {
     }
   };
 
-  const completeRegistration = () => {
+  const getAgeGroup = (birthDate: string): string => {
+    const today = new Date();
+    const dob = new Date(birthDate);
+    let age = today.getFullYear() - dob.getFullYear();
+    const m = today.getMonth() - dob.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) {
+      age--;
+    }
+
+    if (age <= 3) return "0-3";
+    if (age <= 6) return "4-6";
+    if (age <= 12) return "7-12";
+    if (age <= 17) return "13-17";
+    return "18+";
+  };
+
+
+  const completeRegistration = async () => {
     if (children.length > 0 || childData.fullName || childData.birthDate) {
       let allChildren = [...children];
       if (childData.fullName || childData.birthDate) {
@@ -239,13 +262,23 @@ const Registration: React.FC = () => {
         name: userData.fullName,
         email: userData.email,
         password: userData.password,
-        user_type: "USER",
+        user_type: "parent" as const,
         profile_picture: "",
         children: allChildren.map((child) => ({
           name: child.fullName,
           birth_date: child.birthDate,
+          age_group: getAgeGroup(child.birthDate),
         })),
       };
+
+
+      try {
+        await userService.register(requestBody);
+        navigate("/login");
+      } catch (err) {
+        console.error("Erro ao finalizar cadastro:", err);
+        alert("Erro ao finalizar cadastro. Tente novamente.");
+      }
 
       console.log("Dados que seriam enviados para o backend:", requestBody);
       navigate("/login");
@@ -302,20 +335,23 @@ const Registration: React.FC = () => {
         />
 
         <img
-              src={CoraGroupImage}
-              alt="Grupo Cora"
-              className="cora-group-image"
-            />
+          src={CoraGroupImage}
+          alt="Grupo Cora"
+          className="cora-group-image"
+        />
       </div>
 
       {step === 1 ? (
         <div className="registration-content">
-          
+
 
           <div className="form-section">
             <h1 className="registration-title">Faça seu cadastro!</h1>
+
+            <div className="AvatarSelectorModal">
+              <AvatarSelectorModal />
+            </div>
             
-            <div className="AvatarSelectorModal"><AvatarSelectorModal/></div>
 
             <form
               onSubmit={(e) => {
@@ -384,12 +420,12 @@ const Registration: React.FC = () => {
                   value={userData.fullName}
                   onChange={handleUserDataChange}
                   onKeyDown={(e) => {
-                    if(/[0-9]/.test(e.key)) e.preventDefault();
+                    if (/[0-9]/.test(e.key)) e.preventDefault();
                   }}
                   placeholder="Nome Completo"
                   required
                 />
-               
+
                 {errors.fullName && (
                   <span className="error-message">{errors.fullName}</span>
                 )}
@@ -488,9 +524,8 @@ const Registration: React.FC = () => {
 
               <button
                 type="submit"
-                className={`confirmar-button ${
-                  formCompleted ? "completed" : ""
-                }`}
+                className={`confirmar-button ${formCompleted ? "completed" : ""
+                  }`}
               >
                 Próximo
               </button>
@@ -550,7 +585,7 @@ const Registration: React.FC = () => {
                         <span className="child-info">
                           {child.fullName} -{" "}
                           {child.birthDate &&
-                            new Date(child.birthDate).toLocaleDateString()}
+                            new Date(child.birthDate + "T00:00:00").toLocaleDateString("pt-BR")}
                         </span>
                         <button
                           type="button"

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/unbound-method */
 import { Test, TestingModule } from '@nestjs/testing';
 import { UserController } from './user.controller';
 import { UserService } from './user.service';
@@ -8,6 +9,7 @@ import type { AuthenticatedRequest } from '../auth/dtos/auth.dto';
 import {
   mockCreateUserDto,
   mockSpecialistProfile,
+  mockSpecialistProfiles,
   mockSpecialistResponse,
   mockUserResponse,
 } from './user.mocks';
@@ -46,6 +48,23 @@ describe('UserController', () => {
     jest.clearAllMocks();
   });
 
+  it('should be defined', () => {
+    expect(controller).toBeDefined();
+  });
+
+  describe('seedDatabase', () => {
+    it('should call userService.runSeed and return its result', async () => {
+      const seedResult = 'Database seeded!';
+      mockUserService.runSeed.mockResolvedValue(seedResult);
+
+      const result = await controller.seedDatabase();
+
+      expect(result).toBe(seedResult);
+      expect(service.runSeed).toHaveBeenCalledTimes(1);
+      expect(service.runSeed).toHaveBeenCalledWith();
+    });
+  });
+
   describe('create', () => {
     it('should create a new user', async () => {
       mockUserService.create.mockResolvedValue(mockUserResponse);
@@ -53,7 +72,6 @@ describe('UserController', () => {
       const result = await controller.create(mockCreateUserDto);
 
       expect(result).toEqual(mockUserResponse);
-
       expect(mockUserService.create).toHaveBeenCalledWith(mockCreateUserDto);
     });
   });
@@ -63,7 +81,7 @@ describe('UserController', () => {
       const req = { payload: { userId: 'u1' } } as AuthenticatedRequest;
       mockUserService.getUserById.mockResolvedValue(mockUserResponse);
 
-      const result = await controller.getUserById(req);
+      const result = await controller.getUserById('', req);
 
       expect(result).toEqual(mockUserResponse);
       expect(mockUserService.getUserById).toHaveBeenCalledWith('u1');
@@ -84,7 +102,7 @@ describe('UserController', () => {
 
       const result = await controller.updateSpecialistProfile(
         specialistId,
-        mockSpecialistProfile,
+        mockSpecialistProfiles,
         req,
       );
 
@@ -103,7 +121,7 @@ describe('UserController', () => {
       await expect(
         controller.updateSpecialistProfile(
           specialistId,
-          mockSpecialistProfile,
+          mockSpecialistProfiles,
           req,
         ),
       ).rejects.toThrow(

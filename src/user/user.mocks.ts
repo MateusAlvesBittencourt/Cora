@@ -4,6 +4,7 @@ import {
   UserResponseDto,
   CreateChildDto,
   CreateSpecialistProfileDto,
+  UpdateSpecialistProfileDto,
 } from '../user/dtos/user.dto';
 
 export const mockChild: CreateChildDto = {
@@ -17,6 +18,15 @@ export const mockSpecialistProfile: CreateSpecialistProfileDto = {
   description:
     'Especialista em desenvolvimento infantil com 10 anos de experiência',
   council_number: 'CRP 12345',
+};
+
+export const mockSpecialistProfiles: UpdateSpecialistProfileDto = {
+  specialty: 'Psicologia Infantil',
+  biography:
+    'Especialista em desenvolvimento infantil com 10 anos de experiência',
+  council_number: 'CRP 12345',
+  nome_completo: '',
+  foto: '',
 };
 
 export const mockCreateUserDto: CreateUserDto = {

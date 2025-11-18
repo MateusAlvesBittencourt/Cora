@@ -18,6 +18,7 @@ model User {
   user_type        String
   profile_picture  String
   creation_date    DateTime  @default(now())
+  deletedAt     DateTime?
 
   // Relações
   children      Child[]
@@ -43,6 +44,7 @@ model Reply {
   text          String
   is_anonymous  Boolean  @default(false)
   creation_date DateTime @default(now())
+  deletedAt     DateTime?
 
   // Relações
   user_id      String
@@ -58,6 +60,7 @@ model Question {
   creation_date DateTime @default(now())
   keywords      String[]
   is_anonymous  Boolean  @default(false)
+  deletedAt     DateTime?
 
   // Relações
   user_id  String

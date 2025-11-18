@@ -1,25 +1,50 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import "../styles/EditChildren.css";
+import Cora from "../assets/Cora.png";
 import ConfirmDeleteModal from "../components/ConfirmDeleteModal";
 import SaveSuccessModal from "../components/SaveSuccessModal";
+import ArrowIcon from "../icons/ArrowIcon";
 import DownCoraLogoIcon from "../icons/DownCoraLogoIcon";
-import Cora from "../assets/Cora.png";
 import FatCircleIcon from "../icons/FatCircleIcon";
 import RedHeartIcon from "../icons/RedHeartIcon";
-import ArrowIcon from "../icons/ArrowIcon";
+import userService from "../services/userService";
+import "../styles/EditChildren.css";
+import type { ChildDto } from "../types/user";
 
 interface Child {
+  child_id?: string;
   name: string;
   birthday: string;
 }
+
+const normalizeBirthDate = (value: unknown): string => {
+  if (!value) return "";
+
+  if (typeof value === "string") {
+    return value.split("T")[0];
+  }
+
+  if (value instanceof Date) {
+    return value.toISOString().split("T")[0];
+  }
+
+  try {
+    const date = new Date(value as string);
+    if (!isNaN(date.getTime())) {
+      return date.toISOString().split("T")[0];
+    }
+  } catch {
+  }
+
+  return "";
+};
 
 const EditChildren: React.FC = () => {
   const [step, setStep] = useState(1);
   const navigate = useNavigate();
 
   const [children, setChildren] = useState<Child[]>([
-    { name: "", birthday: "" }, 
+    { name: "", birthday: "" },
   ]);
 
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -28,15 +53,16 @@ const EditChildren: React.FC = () => {
 
   const [errors, setErrors] = useState<string[]>([]);
   const [errorsYear, setErrorsYear] = useState<string[]>([]);
+  const [apiError, setApiError] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
 
-  const handleVoltar = () => {
+  const handleBack = () => {
     if (step === 2) {
       setStep(1);
     } else {
       navigate("/account");
     }
   };
-
 
   const handleChange = (index: number, field: keyof Child, value: string) => {
     const updated = [...children];
@@ -67,32 +93,97 @@ const EditChildren: React.FC = () => {
     setDeleteIndex(null);
   };
 
-  const handleSave = () => {
-    const newErrors = children.map((child) =>{
-      return child.name.trim() === "" ? "Nome é obrigatório" : ""
+  useEffect(() => {
+    const loadChildren = async () => {
+      try {
+        const user = await userService.getCurrentUser();
+
+        const childrenFromApi: Child[] = (user.children || []).map(
+          (child: ChildDto) => ({
+            child_id: child.child_id,
+            name: child.name,
+            birthday: normalizeBirthDate(child.birth_date),
+          })
+        );
+
+        if (childrenFromApi.length > 0) {
+          setChildren(childrenFromApi);
+        } else {
+          setChildren([{ name: "", birthday: "" }]);
+        }
+      } catch (error) {
+        console.error("Erro ao carregar filhos:", error);
+      }
+    };
+
+    loadChildren();
+  }, []);
+
+  const handleSave = async () => {
+    setApiError(null);
+
+    const newErrors = children.map((child) => {
+      return child.name.trim() === "" ? "Nome é obrigatório" : "";
     });
 
-    const newErrorsYear = children.map((child) =>{
-      if(!child.birthday){
-        return "Data de nascimento é obrigatória"
-      } else{
-          const year = parseInt(child.birthday.split("-") [0]);
-          if(year < 2000){
-            return "Data de nascimento inválida";
-          } else{
-            return "";
-          }
+    const newErrorsYear = children.map((child) => {
+      if (!child.birthday) {
+        return "Data de nascimento é obrigatória";
       }
+
+      const birthDate = new Date(child.birthday);
+      const today = new Date();
+
+      if (isNaN(birthDate.getTime())) {
+        return "Data de nascimento inválida";
+      }
+
+      if (birthDate > today) {
+        return "Data de nascimento não pode ser no futuro";
+      }
+
+      return "";
     });
-    
+
     setErrors(newErrors);
     setErrorsYear(newErrorsYear);
 
-    const hasError = newErrors.some((error) => error !== "") || newErrorsYear.some((error) => error !== "");
+    const hasError =
+      newErrors.some((error) => error !== "") ||
+      newErrorsYear.some((error) => error !== "");
     if (hasError) return;
 
-    console.log(children);
-    setShowSaveModal(true);
+    const payloadChildren = children.map((child) => ({
+      child_id: child.child_id,
+      name: child.name.trim(),
+      birth_date: child.birthday,
+    }));
+
+    setIsSaving(true);
+
+    try {
+      const updatedChildren: ChildDto[] = await userService.updateChildren(
+        payloadChildren
+      );
+
+      const mappedChildren: Child[] = updatedChildren.map((child) => ({
+        child_id: child.child_id,
+        name: child.name,
+        birthday: normalizeBirthDate(child.birth_date),
+      }));
+
+      setChildren(mappedChildren);
+      setShowSaveModal(true);
+    } catch (error: unknown) {
+      console.error("Erro ao salvar filhos:", error);
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Erro ao salvar alterações. Tente novamente.";
+      setApiError(message);
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -105,7 +196,7 @@ const EditChildren: React.FC = () => {
       </div>
 
       <div className="top-bar">
-        <button onClick={handleVoltar} className="back-button">
+        <button onClick={handleBack} className="back-button">
           <div className="Arrow-icon">
             <ArrowIcon color="#ED67A3" />
           </div>
@@ -114,7 +205,7 @@ const EditChildren: React.FC = () => {
       </div>
 
       {children.map((child, index) => (
-        <div className="contents" key={index}>
+        <div className="contents" key={child.child_id || index}>
           <h2>{child.name || "Novo Filho"}</h2>
           <button onClick={() => handleDeleteChild(index)}>x</button>
 
@@ -144,7 +235,9 @@ const EditChildren: React.FC = () => {
               id={`birthday-${index}`}
               type="date"
               value={child.birthday}
-              onChange={(e) => handleChange(index, "birthday", e.target.value)}
+              onChange={(e) =>
+                handleChange(index, "birthday", e.target.value)
+              }
             />
             {errorsYear[index] ? (
               <p className="error-message">{errorsYear[index]}</p>
@@ -153,7 +246,6 @@ const EditChildren: React.FC = () => {
                 placeholder
               </p>
             )}
-            
           </div>
         </div>
       ))}
@@ -161,12 +253,16 @@ const EditChildren: React.FC = () => {
       <div className="buttons">
         <button onClick={handleAddChild}>+</button>
         <button
-          onClick={() => {
-            handleSave();
-          }}
+          onClick={handleSave}
+          disabled={isSaving}
+          className={isSaving ? "saving" : ""}
         >
-          Salvar
+          {isSaving ? "Salvando..." : "Salvar"}
         </button>
+
+        {apiError && (
+          <p className="error-message api-error">{apiError}</p>
+        )}
 
         <ConfirmDeleteModal
           isOpen={showDeleteModal}
@@ -174,7 +270,7 @@ const EditChildren: React.FC = () => {
           onCancel={cancelDelete}
           childName={
             deleteIndex !== null
-              ? children[deleteIndex].name || "este filho"
+              ? children[deleteIndex]?.name || "este filho"
               : "este filho"
           }
           className="confirm-delete"

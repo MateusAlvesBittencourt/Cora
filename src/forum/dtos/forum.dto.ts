@@ -13,6 +13,9 @@ import { Transform, Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Question } from '@prisma/client';
 
+const MIN_TAKE = 1;
+const MAX_TAKE = 30;
+
 export class GetForumPostsDto {
   @ApiPropertyOptional({ description: 'Busca por título ou texto' })
   @IsOptional()
@@ -53,15 +56,15 @@ export class GetForumPostsDto {
   cursor?: string;
 
   @ApiPropertyOptional({
-    minimum: 1,
-    maximum: 30,
+    minimum: MIN_TAKE,
+    maximum: MAX_TAKE,
     description: 'Quantidade de itens por página',
   })
   @IsOptional()
   @Type(() => Number)
   @IsInt()
-  @Min(1)
-  @Max(30)
+  @Min(MIN_TAKE)
+  @Max(MAX_TAKE)
   take?: number;
 }
 

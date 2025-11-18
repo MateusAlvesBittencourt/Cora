@@ -9,6 +9,7 @@ export const mockParentUser = {
   children: [],
   profile: null,
   password: 'hashedpassword123',
+  deletedAt: null,
 };
 
 export const mockAdminUser = {
@@ -20,6 +21,7 @@ export const mockAdminUser = {
   children: [],
   profile_picture: '',
   password: 'hashedpassword456',
+  deletedAt: null,
 };
 
 export const mockSpecialistUser = {
@@ -36,4 +38,5 @@ export const mockSpecialistUser = {
     council_number: 'CRP 12345',
   },
   password: 'hashedpassword789',
+  deletedAt: null,
 };

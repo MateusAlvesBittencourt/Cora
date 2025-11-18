@@ -9,6 +9,7 @@ export function mockBoilerplateUser({ name, email }: Partial<User>): User {
     user_type: 'user',
     profile_picture: 'https://example.com/profile.jpg',
     creation_date: new Date(),
+    deletedAt: null,
   };
 }
 

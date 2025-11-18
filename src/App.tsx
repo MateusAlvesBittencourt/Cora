@@ -22,6 +22,8 @@ import Registration from "./pages/Registration";
 import SpecialistEdit from "./pages/SpecialistEdit";
 import SpecialistRegistration from "./pages/SpecialistRegistration";
 import ViewModule from "./pages/ViewModule";
+import Module from "./pages/Module";
+import Specialists from "./pages/Specialists";
 
 
 const Layout = () => (
@@ -68,27 +70,12 @@ function App() {
             <Route path="/account" element={<Account />} />
             <Route path="/contents" element={<Contents />} />
             <Route path="/forum" element={<Forum />} />
-            <Route
-              path="/specialists"
-              element={
-                <div style={{ padding: "2rem", textAlign: "center" }}>
-                  Página dos Especialistas
-                </div>
-              }
-            />
+            <Route path="/specialists" element={<Specialists />} />
           </Route>
           <Route path="/admin" element={<AdminLayout />}>
             <Route path="specialist-registration" element={<SpecialistRegistration />} />
-            <Route
-              path="specialists"
-              element={
-                <div style={{ padding: "2rem", textAlign: "center" }}>
-                  Página dos Especialistas
-                </div>
-              }
-            />
-            <Route path="specialists/:id/edit" element={<SpecialistEdit />} />
-            <Route path="forum" element={<ForumAdmin />} />
+            <Route path="specialists" element={<Specialists />} />
+            <Route path="forum" element={<Forum />} />
             <Route path="contents" element={<AdminContents />} />
           </Route>
           <Route

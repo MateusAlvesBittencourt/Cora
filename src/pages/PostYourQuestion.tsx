@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import styles from '../styles/PostYourQuestion.module.css';
 import RedHeartIcon from "../icons/RedHeartIcon";
 import ArrowIcon from "../icons/ArrowIcon";
+import forumService from "../services/forumService";
+import { useNavigate } from "react-router-dom";
 
 const TITLE_MAX = 100;
 const TEXT_MAX = 5000;
@@ -13,26 +15,46 @@ const PostYourQuestion: React.FC = () => {
   const [keywords, setKeywords] = useState('');
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [touched, setTouched] = useState({ title: false, text: false });
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const navigate = useNavigate();
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     setTouched({ title: true, text: true });
+    setError(null);
+    if (!title.trim() || !text.trim() || submitting) return;
 
-    if (!title.trim() || !text.trim()) return;
+    const payload = {
+      title: title.trim(),
+      text: text.trim(),
+      keywords: keywords
+        .split(',')
+        .map((k: string) => k.trim())
+        .filter((k: string) => k),
+      // Backend espera 'is_anonymous' (snake_case)
+      is_anonymous: isAnonymous,
+    } as const;
 
-    const dataToSend = {
-      title,
-      text,
-      keywords: keywords.split(',').map(k => k.trim()).filter(k => k),
-      isAnonymous
-    };
-
-    alert(`Dados enviados para o backend:\n${JSON.stringify(dataToSend, null, 2)}`);
-
-    setTitle('');
-    setText('');
-    setKeywords('');
-    setIsAnonymous(false);
-    setTouched({ title: false, text: false });
+    try {
+      setSubmitting(true);
+      const created = await forumService.createPost(payload);
+      // Limpar formulário
+      setTitle('');
+      setText('');
+      setKeywords('');
+      setIsAnonymous(false);
+      setTouched({ title: false, text: false });
+      // Redirecionar para a página do post ou para o fórum
+      if (created?.question_id) {
+        navigate(`/forum`);
+      } else {
+        navigate('/forum');
+      }
+    } catch (e: any) {
+      setError(e?.message || 'Falha ao publicar sua pergunta.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleBack = () => window.history.back();
@@ -40,7 +62,7 @@ const PostYourQuestion: React.FC = () => {
   const isFormValid = title.trim() !== '' && text.trim() !== '';
 
   const handleChange = (field: 'title' | 'text', value: string) => {
-    if (!touched[field]) setTouched(prev => ({ ...prev, [field]: true }));
+    if (!touched[field]) setTouched((prev: typeof touched) => ({ ...prev, [field]: true }));
     if (field === 'title') setTitle(value.slice(0, TITLE_MAX));
     if (field === 'text') setText(value.slice(0, TEXT_MAX));
   };
@@ -61,8 +83,8 @@ const PostYourQuestion: React.FC = () => {
 
   const keywordsCount = keywords
     .split(',')
-    .map(k => k.trim())
-    .filter(k => k !== '').length;
+    .map((k: string) => k.trim())
+    .filter((k: string) => k !== '').length;
 
   return (
     <div className={styles.container}>
@@ -139,13 +161,18 @@ const PostYourQuestion: React.FC = () => {
 
             <div className={styles.submitSection}>
               <button
-                className={`${styles.submitButton} ${!isFormValid ? styles.disabledButton : ''}`}
+                className={`${styles.submitButton} ${(!isFormValid || submitting) ? styles.disabledButton : ''}`}
                 onClick={handleSubmit}
-                disabled={!isFormValid}
+                disabled={!isFormValid || submitting}
               >
-                Publicar
+                {submitting ? 'Publicando...' : 'Publicar'}
               </button>
             </div>
+            {error && (
+              <div className={styles.errorText} role="alert" style={{ marginTop: 8 }}>
+                {error}
+              </div>
+            )}
           </div>
         </div>
       </div>

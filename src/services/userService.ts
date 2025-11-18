@@ -1,6 +1,22 @@
+// src/services/userService.ts
 import type { ChildDto, UserResponseDto } from "../types/user";
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
+
+type CreateChildPayload = {
+  name: string;
+  birth_date: string;
+  age_group: string;
+};
+
+type CreateUserPayload = {
+  name: string;
+  email: string;
+  password: string;
+  user_type: "admin" | "parent" | "specialist";
+  profile_picture?: string;
+  children?: CreateChildPayload[];
+};
 
 class UserService {
   private getAuthToken(): string | null {
@@ -11,6 +27,24 @@ class UserService {
     return localStorage.getItem("userId");
   }
 
+  async register(payload: CreateUserPayload): Promise<UserResponseDto> {
+    const res = await fetch(`${API_BASE_URL}/user/create`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      mode: "cors",
+      body: JSON.stringify(payload),
+    });
+
+    const json = await res.json().catch(() => null);
+
+    if (!res.ok) {
+      throw new Error(json?.message || `HTTP error ${res.status}`);
+    }
+    return json;
+  }
+
   async getProfile() {
     const token = this.getAuthToken();
     const userId = this.getUserId();
@@ -18,7 +52,7 @@ class UserService {
     if (!token) throw new Error("Authentication required");
     if (!userId) throw new Error("User ID not found");
 
-    const url = `${API_BASE_URL}/user/${userId}`;
+    const url = `${API_BASE_URL}/user`;
 
     const res = await fetch(url, {
       method: "GET",
@@ -91,7 +125,7 @@ class UserService {
         throw new Error("No authentication token found");
       }
 
-      const response = await fetch(`${API_BASE_URL}${"/user"}`, {
+      const response = await fetch(`${API_BASE_URL}/user`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",

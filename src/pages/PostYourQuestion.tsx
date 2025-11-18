@@ -61,6 +61,8 @@ const PostYourQuestion: React.FC = () => {
 
     if (!valText.trim()) {
       nextErrors.text = "Texto é obrigatório.";
+    } else if (valText.trim().length < 16) {
+      nextErrors.text = "O texto deve ter pelo menos 16 caracteres.";
     }
 
     const count = valKeywords
@@ -168,7 +170,7 @@ const PostYourQuestion: React.FC = () => {
 
   const handleBack = () => window.history.back();
 
-  const isFormValid = title.trim() !== "" && text.trim() !== "";
+  const isFormValid = title.trim() !== "" && text.trim().length >= 16;
 
   const titleErrorVisible = touched.title && !!errors.title;
   const textErrorVisible = touched.text && !!errors.text;
@@ -213,9 +215,8 @@ const PostYourQuestion: React.FC = () => {
                 id="title"
                 type="text"
                 placeholder="Resuma o assunto em uma frase."
-                className={`${styles.input} ${
-                  titleErrorVisible ? styles.inputError : ""
-                }`}
+                className={`${styles.input} ${titleErrorVisible ? styles.inputError : ""
+                  }`}
                 value={title}
                 onChange={handleTitleChange}
                 onBlur={() => handleBlur("title")}
@@ -249,9 +250,8 @@ const PostYourQuestion: React.FC = () => {
                 id="text"
                 rows={5}
                 placeholder="Corpo do texto."
-                className={`${styles.textarea} ${
-                  textErrorVisible ? styles.inputError : ""
-                }`}
+                className={`${styles.textarea} ${textErrorVisible ? styles.inputError : ""
+                  }`}
                 value={text}
                 onChange={handleTextChange}
                 onBlur={() => handleBlur("text")}
@@ -285,9 +285,8 @@ const PostYourQuestion: React.FC = () => {
                 id="keywords"
                 type="text"
                 placeholder="Palavras-chave separadas por vírgula."
-                className={`${styles.input} ${
-                  keywordsErrorVisible ? styles.inputError : ""
-                }`}
+                className={`${styles.input} ${keywordsErrorVisible ? styles.inputError : ""
+                  }`}
                 value={keywords}
                 onChange={handleKeywordsChange}
                 onBlur={() => handleBlur("keywords")}
@@ -331,9 +330,8 @@ const PostYourQuestion: React.FC = () => {
             <div className={styles.submitSection}>
               <button
                 type="button"
-                className={`${styles.submitButton} ${
-                  !isFormValid || submitting ? styles.disabledButton : ""
-                }`}
+                className={`${styles.submitButton} ${!isFormValid || submitting ? styles.disabledButton : ""
+                  }`}
                 onClick={handleSubmit}
                 disabled={!isFormValid || submitting}
               >

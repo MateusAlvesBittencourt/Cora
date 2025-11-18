@@ -16,7 +16,6 @@ import EditChildren from "./pages/EditChildren";
 import Forum from "./pages/Forum";
 import ForumAdmin from "./pages/ForumAdmin";
 import Login from "./pages/Login";
-import Module from "./pages/Module";
 import PostYourQuestion from "./pages/PostYourQuestion";
 import Registration from "./pages/Registration";
 import SpecialistEdit from "./pages/SpecialistEdit";
@@ -24,7 +23,6 @@ import SpecialistRegistration from "./pages/SpecialistRegistration";
 import ViewModule from "./pages/ViewModule";
 import Module from "./pages/Module";
 import Specialists from "./pages/Specialists";
-
 
 const Layout = () => (
   <>
@@ -73,7 +71,10 @@ function App() {
             <Route path="/specialists" element={<Specialists />} />
           </Route>
           <Route path="/admin" element={<AdminLayout />}>
-            <Route path="specialist-registration" element={<SpecialistRegistration />} />
+            <Route
+              path="specialist-registration"
+              element={<SpecialistRegistration />}
+            />
             <Route path="specialists" element={<Specialists />} />
             <Route path="forum" element={<Forum />} />
             <Route path="contents" element={<AdminContents />} />

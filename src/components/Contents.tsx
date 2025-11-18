@@ -12,7 +12,11 @@ import moduleService from "../services/moduleService";
 import userService from "../services/userService";
 import type { ModuleCardResponseDto } from "../types/module";
 import type { UserResponseDto } from "../types/user";
-import { getUniqueAgeGroupsFromChildren, shouldShowAgeFilter } from "../utils/ageUtils";
+import "../styles/Contents.css";
+import {
+  getUniqueAgeGroupsFromChildren,
+  shouldShowAgeFilter,
+} from "../utils/ageUtils";
 
 // Força age_group a string[] no front
 type UIModuleCard = Omit<ModuleCardResponseDto, "age_group"> & {
@@ -29,7 +33,10 @@ const Contents: React.FC = () => {
 
   const [showPopup, setShowPopup] = useState(false);
   const filterBtnRef = useRef<HTMLButtonElement>(null);
-  const [popupPosition, setPopupPosition] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
+  const [popupPosition, setPopupPosition] = useState<{
+    top: number;
+    left: number;
+  }>({ top: 0, left: 0 });
 
   const [modules, setModules] = useState<UIModuleCard[]>([]);
   const [loading, setLoading] = useState(true);
@@ -63,18 +70,20 @@ const Contents: React.FC = () => {
         setUserData(user);
 
         // Derivar faixas etárias dos filhos
-        const uniqueGroups = getUniqueAgeGroupsFromChildren(user.children || []);
+        const uniqueGroups = getUniqueAgeGroupsFromChildren(
+          user.children || [],
+        );
 
         // Configurar filtros dinâmicos
         const initialFilters: Record<string, boolean> = {};
-        uniqueGroups.forEach(group => {
+        uniqueGroups.forEach((group) => {
           initialFilters[group] = true; // Todos os filtros começam ativos
         });
 
         setAvailableAgeGroups(uniqueGroups);
         setAgeFilters(initialFilters);
       } catch (error) {
-        console.error('❌ Erro ao carregar dados do usuário:', error);
+        console.error("❌ Erro ao carregar dados do usuário:", error);
         // Em caso de erro, manter filtros vazios (não mostrar filtro)
         setUserData(null);
         setAvailableAgeGroups([]);
@@ -95,13 +104,15 @@ const Contents: React.FC = () => {
       a.includes("9-12") ||
       a.includes("7 a 12") ||
       a.includes("crian")
-    ) return "9-12 anos";
+    )
+      return "9-12 anos";
     if (
       a.includes("13-15") ||
       a.includes("13 a 15") ||
       a.includes("13 a 17") ||
       a.includes("adolesc")
-    ) return "13-15 anos";
+    )
+      return "13-15 anos";
     return null;
   };
 
@@ -120,13 +131,12 @@ const Contents: React.FC = () => {
 
         // Inicializar filtros como todos true
         const initialFilters: Record<string, boolean> = {};
-        ageGroups.forEach(group => {
+        ageGroups.forEach((group) => {
           initialFilters[group] = true;
         });
         setAgeFilters(initialFilters);
-
       } catch (error) {
-        console.error('❌ Erro ao carregar dados do usuário:', error);
+        console.error("❌ Erro ao carregar dados do usuário:", error);
         // Em caso de erro, não mostrar filtros
         setAvailableAgeGroups([]);
         setAgeFilters({});
@@ -191,7 +201,7 @@ const Contents: React.FC = () => {
     if (availableAgeGroups.length === 0) return true;
 
     // Verificar se o módulo tem pelo menos uma faixa etária ativa
-    return module.age_group.some(moduleAge => {
+    return module.age_group.some((moduleAge) => {
       // Mapear a faixa do módulo para o bucket usado no filtro
       const bucket = mapToBucket(moduleAge);
       if (!bucket) return false;
@@ -204,17 +214,37 @@ const Contents: React.FC = () => {
   return (
     <>
       <div className="background-elements">
-        <FatCircleIcon className="bg-circle top-left" color="#7ABBD7" width="30rem" height="30rem" />
-        <CircleIcon className="bg-circle top-right" color="#FDC647" width="25rem" height="25rem" />
-        <RedHeartIcon className="bg-heart red-heart bottom-left" color="#DF3841" width="25rem" height="25rem" />
-        <CircleGreenHeartIcon className="bg-circle bottom-right" color="#61BC55" width="25rem" height="25rem" />
+        <FatCircleIcon
+          className="bg-circle top-left"
+          color="#7ABBD7"
+          width="30rem"
+          height="30rem"
+        />
+        <CircleIcon
+          className="bg-circle top-right"
+          color="#FDC647"
+          width="25rem"
+          height="25rem"
+        />
+        <RedHeartIcon
+          className="bg-heart red-heart bottom-left"
+          color="#DF3841"
+          width="25rem"
+          height="25rem"
+        />
+        <CircleGreenHeartIcon
+          className="bg-circle bottom-right"
+          color="#61BC55"
+          width="25rem"
+          height="25rem"
+        />
       </div>
 
       <div className="contents-page">
         <div className="header-search-section">
           <div className="header-row">
             <h1 className="contents-greeting">
-              Olá{userData ? `, ${userData.name}` : ''}!
+              Olá{userData ? `, ${userData.name}` : ""}!
             </h1>
           </div>
 
@@ -251,7 +281,11 @@ const Contents: React.FC = () => {
           <Categories
             selectedCategory={selectedCategory}
             onCategoryChange={(category) => {
-              if (category === "Para você" || category === "Recentes" || category === "Populares") {
+              if (
+                category === "Para você" ||
+                category === "Recentes" ||
+                category === "Populares"
+              ) {
                 setSelectedCategory(category);
               }
             }}
@@ -273,16 +307,18 @@ const Contents: React.FC = () => {
             suggestions={
               searchTerm.trim()
                 ? [
-                  "Verificar se digitou corretamente",
-                  "Tentar palavras mais simples",
-                  "Modificar os filtros de idade",
-                ]
+                    "Verificar se digitou corretamente",
+                    "Tentar palavras mais simples",
+                    "Modificar os filtros de idade",
+                  ]
                 : [
-                  "Experimentar outras faixas etárias",
-                  "Navegar pelas diferentes categorias",
-                  "Aguardar novos conteúdos em breve",
-                ]}
-            type={searchTerm.trim() ? "search" : "empty"} />
+                    "Experimentar outras faixas etárias",
+                    "Navegar pelas diferentes categorias",
+                    "Aguardar novos conteúdos em breve",
+                  ]
+            }
+            type={searchTerm.trim() ? "search" : "empty"}
+          />
         ) : (
           <div className="card-grid">
             {filteredModules.map((module) => (

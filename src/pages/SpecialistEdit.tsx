@@ -39,7 +39,7 @@ interface FormErrors {
 const SpecialistEdit: React.FC = () => {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
-  
+
   const [formData, setFormData] = useState<FormData>({
     nome: "",
     email: "",
@@ -50,7 +50,7 @@ const SpecialistEdit: React.FC = () => {
     biografia: "",
     foto: null,
   });
-  
+
   const [errors, setErrors] = useState<FormErrors>({});
   const [success, setSuccess] = useState(false);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
@@ -66,10 +66,11 @@ const SpecialistEdit: React.FC = () => {
       setLoading(false);
       return;
     }
-    
+
     try {
-      const specialistData: SpecialistData = await SpecialistService.getSpecialistById(id);
-      
+      const specialistData: SpecialistData =
+        await SpecialistService.getSpecialistById(id);
+
       setFormData({
         nome: specialistData.name || "",
         email: specialistData.email || "",
@@ -83,7 +84,7 @@ const SpecialistEdit: React.FC = () => {
     } catch (error) {
       console.error("Erro ao carregar dados do especialista:", error);
       setErrors({
-        geral: "Erro ao carregar dados do especialista. Tente novamente."
+        geral: "Erro ao carregar dados do especialista. Tente novamente.",
       });
     } finally {
       setLoading(false);
@@ -95,13 +96,13 @@ const SpecialistEdit: React.FC = () => {
   }, [loadSpecialistData]);
 
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
 
     if (errors[name]) {
-      setErrors(prev => {
+      setErrors((prev) => {
         const newErrors = { ...prev };
         delete newErrors[name];
         return newErrors;
@@ -110,12 +111,16 @@ const SpecialistEdit: React.FC = () => {
 
     if (name === "senha" || name === "confirmarSenha") {
       const senhaAtual = name === "senha" ? value : formData.senha;
-      const confirmaAtual = name === "confirmarSenha" ? value : formData.confirmarSenha;
+      const confirmaAtual =
+        name === "confirmarSenha" ? value : formData.confirmarSenha;
 
       if (senhaAtual && confirmaAtual && senhaAtual !== confirmaAtual) {
-        setErrors(prev => ({ ...prev, confirmarSenha: "As senhas não coincidem" }));
+        setErrors((prev) => ({
+          ...prev,
+          confirmarSenha: "As senhas não coincidem",
+        }));
       } else if (errors.confirmarSenha) {
-        setErrors(prev => {
+        setErrors((prev) => {
           const newErrors = { ...prev };
           delete newErrors.confirmarSenha;
           return newErrors;
@@ -123,9 +128,12 @@ const SpecialistEdit: React.FC = () => {
       }
 
       if (name === "senha" && value.length > 0 && value.length < 6) {
-        setErrors(prev => ({ ...prev, senha: "Senha deve ter pelo menos 6 caracteres" }));
+        setErrors((prev) => ({
+          ...prev,
+          senha: "Senha deve ter pelo menos 6 caracteres",
+        }));
       } else if (name === "senha" && errors.senha) {
-        setErrors(prev => {
+        setErrors((prev) => {
           const newErrors = { ...prev };
           delete newErrors.senha;
           return newErrors;
@@ -136,31 +144,37 @@ const SpecialistEdit: React.FC = () => {
 
   const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files?.[0]) {
-      setFormData(prev => ({ ...prev, foto: e.target.files![0] }));
+      setFormData((prev) => ({ ...prev, foto: e.target.files![0] }));
     }
   };
 
   const validate = useCallback((): FormErrors => {
     const validationErrors: FormErrors = {};
-    
+
     if (!formData.nome.trim()) validationErrors.nome = "Nome é obrigatório";
     if (!formData.email.trim()) validationErrors.email = "Email é obrigatório";
-    else if (!/\S+@\S+\.\S+/.test(formData.email)) validationErrors.email = "Email inválido";
-    
-    if (!formData.especialidade.trim()) validationErrors.especialidade = "Especialidade é obrigatória";
-    if (!formData.numeroConselho.trim()) validationErrors.numeroConselho = "Número do conselho é obrigatório";
-    
+    else if (!/\S+@\S+\.\S+/.test(formData.email))
+      validationErrors.email = "Email inválido";
+
+    if (!formData.especialidade.trim())
+      validationErrors.especialidade = "Especialidade é obrigatória";
+    if (!formData.numeroConselho.trim())
+      validationErrors.numeroConselho = "Número do conselho é obrigatório";
+
     if (formData.senha && formData.senha.length < 6) {
       validationErrors.senha = "Senha deve ter pelo menos 6 caracteres";
     }
-    
+
     if (formData.senha !== formData.confirmarSenha) {
       validationErrors.confirmarSenha = "As senhas não coincidem";
     }
-      
-    if (!formData.biografia.trim()) validationErrors.biografia = "Biografia é obrigatória";
-    else if (formData.biografia.length < 10) validationErrors.biografia = "Biografia deve ter pelo menos 10 caracteres";
-    
+
+    if (!formData.biografia.trim())
+      validationErrors.biografia = "Biografia é obrigatória";
+    else if (formData.biografia.length < 10)
+      validationErrors.biografia =
+        "Biografia deve ter pelo menos 10 caracteres";
+
     return validationErrors;
   }, [formData]);
 
@@ -168,14 +182,14 @@ const SpecialistEdit: React.FC = () => {
     if (e) e.preventDefault();
 
     const validationErrors = validate();
-    
+
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       return;
     }
 
     setIsSubmitting(true);
-    
+
     try {
       const payload = {
         name: formData.nome.trim(),
@@ -189,14 +203,15 @@ const SpecialistEdit: React.FC = () => {
       if (id) {
         await SpecialistService.updateSpecialist(id, payload);
         setSuccess(true);
-        setTimeout(() => navigate("/especialistas"), 2000);
+        setTimeout(() => navigate("/specialist"), 2000);
       }
     } catch (error: unknown) {
       console.error("Erro ao atualizar especialista:", error);
       setErrors({
-        geral: error instanceof Error
-          ? error.message
-          : "Falha ao atualizar especialista. Tente novamente.",
+        geral:
+          error instanceof Error
+            ? error.message
+            : "Falha ao atualizar especialista. Tente novamente.",
       });
     } finally {
       setIsSubmitting(false);
@@ -213,9 +228,10 @@ const SpecialistEdit: React.FC = () => {
     } catch (error: unknown) {
       console.error("Erro ao excluir especialista:", error);
       setErrors({
-        geral: error instanceof Error
-          ? error.message
-          : "Falha ao excluir especialista. Tente novamente.",
+        geral:
+          error instanceof Error
+            ? error.message
+            : "Falha ao excluir especialista. Tente novamente.",
       });
     } finally {
       setIsSubmitting(false);
@@ -229,7 +245,9 @@ const SpecialistEdit: React.FC = () => {
     return (
       <div className={styles.container}>
         <AdminNavbar />
-        <div className={styles.loading}>Carregando dados do especialista...</div>
+        <div className={styles.loading}>
+          Carregando dados do especialista...
+        </div>
       </div>
     );
   }
@@ -244,18 +262,22 @@ const SpecialistEdit: React.FC = () => {
         <CircleGreenHeartIcon className={styles.bottomRightIcon} />
 
         <div className={styles.leftSide}>
-          <img src={CoraGroupImage} alt="Crianças" className={styles.groupImg} />
+          <img
+            src={CoraGroupImage}
+            alt="Crianças"
+            className={styles.groupImg}
+          />
         </div>
 
         <div className={styles.rightSide}>
           <h1 className={styles.title}>Edição de especialista</h1>
 
           <label className={styles.avatarUpload}>
-            <input 
-              type="file" 
-              accept="image/*" 
-              onChange={handleFile} 
-              hidden 
+            <input
+              type="file"
+              accept="image/*"
+              onChange={handleFile}
+              hidden
               disabled={isSubmitting}
             />
             <div className={styles.avatarCircle}>
@@ -307,7 +329,9 @@ const SpecialistEdit: React.FC = () => {
                 placeholder="Nome completo"
                 disabled={isSubmitting}
               />
-              {errors.nome && <span className={styles.error}>{errors.nome}</span>}
+              {errors.nome && (
+                <span className={styles.error}>{errors.nome}</span>
+              )}
             </div>
 
             <div className={styles.formGroup}>
@@ -323,7 +347,9 @@ const SpecialistEdit: React.FC = () => {
                 placeholder="Email"
                 disabled={isSubmitting}
               />
-              {errors.email && <span className={styles.error}>{errors.email}</span>}
+              {errors.email && (
+                <span className={styles.error}>{errors.email}</span>
+              )}
             </div>
 
             <div className={styles.formGroup}>
@@ -339,7 +365,9 @@ const SpecialistEdit: React.FC = () => {
                 placeholder="Especialidade"
                 disabled={isSubmitting}
               />
-              {errors.especialidade && <span className={styles.error}>{errors.especialidade}</span>}
+              {errors.especialidade && (
+                <span className={styles.error}>{errors.especialidade}</span>
+              )}
             </div>
 
             <div className={styles.formGroup}>
@@ -355,13 +383,13 @@ const SpecialistEdit: React.FC = () => {
                 placeholder="Número do Conselho"
                 disabled={isSubmitting}
               />
-              {errors.numeroConselho && <span className={styles.error}>{errors.numeroConselho}</span>}
+              {errors.numeroConselho && (
+                <span className={styles.error}>{errors.numeroConselho}</span>
+              )}
             </div>
 
             <div className={styles.formGroup}>
-              <label className={styles.label}>
-                Senha
-              </label>
+              <label className={styles.label}>Senha</label>
               <div className={styles.passwordContainer}>
                 <input
                   type={showPassword ? "text" : "password"}
@@ -381,13 +409,13 @@ const SpecialistEdit: React.FC = () => {
                   {showPassword ? <VisibilityOff /> : <Visibility />}
                 </button>
               </div>
-              {errors.senha && <span className={styles.error}>{errors.senha}</span>}
+              {errors.senha && (
+                <span className={styles.error}>{errors.senha}</span>
+              )}
             </div>
 
             <div className={styles.formGroup}>
-              <label className={styles.label}>
-                Confirmar senha
-              </label>
+              <label className={styles.label}>Confirmar senha</label>
               <div className={styles.passwordContainer}>
                 <input
                   type={showConfirmPassword ? "text" : "password"}
@@ -457,7 +485,7 @@ const SpecialistEdit: React.FC = () => {
                 <h3>Edição de especialista</h3>
                 <p>Tem certeza que deseja salvar as alterações?</p>
                 <div className={styles.modalButtons}>
-                  <button 
+                  <button
                     onClick={() => setShowConfirmModal(false)}
                     disabled={isSubmitting}
                   >
@@ -483,7 +511,7 @@ const SpecialistEdit: React.FC = () => {
                 <h3>Excluir especialista</h3>
                 <p>Tem certeza que deseja excluir este especialista?</p>
                 <div className={styles.modalButtons}>
-                  <button 
+                  <button
                     onClick={() => setShowDeleteModal(false)}
                     disabled={isSubmitting}
                   >

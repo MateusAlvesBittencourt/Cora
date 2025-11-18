@@ -6,6 +6,7 @@ import Rafa from "../assets/rafaProfile.png";
 import Cora from "../assets/coraProfile.png";
 import Lia from "../assets/liaProfile.png";
 import "../styles/AvatarSelector.css";
+import { CameraAlt } from "@mui/icons-material";
 
 type Avatar = {
   id: string;
@@ -85,9 +86,8 @@ function AvatarSelector({ onSelect, initialSelected, size = 80 }: Props) {
             <button
               key={a.id}
               type="button"
-              className={`avatar-button modal-avatar ${
-                selected === a.id ? "selected" : ""
-              }`}
+              className={`avatar-button modal-avatar ${selected === a.id ? "selected" : ""
+                }`}
               onClick={() => {
                 handleSelect(a.id);
                 closeModal();
@@ -99,8 +99,8 @@ function AvatarSelector({ onSelect, initialSelected, size = 80 }: Props) {
             >
               <img src={a.src} alt={a.alt} className="avatar-image" />
             </button>
-            
-            
+
+
 
           ))}
         </div>
@@ -127,11 +127,13 @@ function AvatarSelector({ onSelect, initialSelected, size = 80 }: Props) {
             className="avatar-image"
           />
         ) : (
-          <div className="empty-avatar" />
+          <div className="empty-avatar" >
+            <CameraAlt fontSize="large" />
+          </div>
         )}
       </button>
 
-      
+
 
       {/* Modal via Portal */}
       {modalOpen && createPortal(modalContent, document.body)}

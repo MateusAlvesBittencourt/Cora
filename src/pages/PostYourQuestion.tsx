@@ -1,57 +1,166 @@
-import React, { useState } from 'react';
-import styles from '../styles/PostYourQuestion.module.css';
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import styles from "../styles/PostYourQuestion.module.css";
 import RedHeartIcon from "../icons/RedHeartIcon";
 import ArrowIcon from "../icons/ArrowIcon";
 import forumService from "../services/forumService";
-import { useNavigate } from "react-router-dom";
 
 const TITLE_MAX = 100;
 const TEXT_MAX = 5000;
 const KEYWORDS_MAX = 20;
 
+type Field = "title" | "text" | "keywords";
+
+type TouchedState = {
+  title: boolean;
+  text: boolean;
+  keywords: boolean;
+};
+
+type ErrorState = {
+  title?: string;
+  text?: string;
+  keywords?: string;
+};
+
 const PostYourQuestion: React.FC = () => {
-  const [title, setTitle] = useState('');
-  const [text, setText] = useState('');
-  const [keywords, setKeywords] = useState('');
+  const [title, setTitle] = useState("");
+  const [text, setText] = useState("");
+  const [keywords, setKeywords] = useState("");
   const [isAnonymous, setIsAnonymous] = useState(false);
-  const [touched, setTouched] = useState({ title: false, text: false });
+  const [touched, setTouched] = useState<TouchedState>({
+    title: false,
+    text: false,
+    keywords: false,
+  });
+  const [errors, setErrors] = useState<ErrorState>({});
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+
   const navigate = useNavigate();
 
+  const keywordsCount = keywords
+    .split(",")
+    .map((k) => k.trim())
+    .filter((k) => k !== "").length;
+
+  const validate = (values?: {
+    title?: string;
+    text?: string;
+    keywords?: string;
+  }): ErrorState => {
+    const valTitle = values?.title ?? title;
+    const valText = values?.text ?? text;
+    const valKeywords = values?.keywords ?? keywords;
+
+    const nextErrors: ErrorState = {};
+
+    if (!valTitle.trim()) {
+      nextErrors.title = "Título é obrigatório.";
+    }
+
+    if (!valText.trim()) {
+      nextErrors.text = "Texto é obrigatório.";
+    }
+
+    const count = valKeywords
+      .split(",")
+      .map((k) => k.trim())
+      .filter((k) => k !== "").length;
+
+    if (count > KEYWORDS_MAX) {
+      nextErrors.keywords = `Máximo de ${KEYWORDS_MAX} palavras-chave.`;
+    }
+
+    return nextErrors;
+  };
+
+  const markTouched = (field: Field) => {
+    setTouched((prev) => ({ ...prev, [field]: true }));
+  };
+
+  const handleBlur = (field: Field) => {
+    markTouched(field);
+    const nextErrors = validate();
+    setErrors(nextErrors);
+  };
+
+  const handleTitleChange: React.ChangeEventHandler<HTMLInputElement> = (e) => {
+    const value = e.target.value.slice(0, TITLE_MAX);
+    setTitle(value);
+
+    if (touched.title) {
+      setErrors(validate({ title: value }));
+    }
+  };
+
+  const handleTextChange: React.ChangeEventHandler<HTMLTextAreaElement> = (e) => {
+    const value = e.target.value.slice(0, TEXT_MAX);
+    setText(value);
+
+    if (touched.text) {
+      setErrors(validate({ text: value }));
+    }
+  };
+
+  const handleKeywordsChange: React.ChangeEventHandler<HTMLInputElement> = (e) => {
+    const value = e.target.value;
+    const wordsArray = value
+      .split(",")
+      .map((k) => k.trim())
+      .filter((k) => k);
+
+    const clamped =
+      wordsArray.length <= KEYWORDS_MAX
+        ? value
+        : wordsArray.slice(0, KEYWORDS_MAX).join(", ");
+
+    setKeywords(clamped);
+
+    if (touched.keywords) {
+      setErrors(validate({ keywords: clamped }));
+    }
+  };
+
   const handleSubmit = async () => {
-    setTouched({ title: true, text: true });
-    setError(null);
-    if (!title.trim() || !text.trim() || submitting) return;
+    setSubmitError(null);
+    setTouched({ title: true, text: true, keywords: true });
+
+    const validationErrors = validate();
+    setErrors(validationErrors);
+
+    const hasErrors = Object.keys(validationErrors).length > 0;
+    if (hasErrors || submitting) return;
 
     const payload = {
       title: title.trim(),
       text: text.trim(),
       keywords: keywords
-        .split(',')
+        .split(",")
         .map((k: string) => k.trim())
         .filter((k: string) => k),
-      // Backend espera 'is_anonymous' (snake_case)
       is_anonymous: isAnonymous,
     } as const;
 
     try {
       setSubmitting(true);
       const created = await forumService.createPost(payload);
-      // Limpar formulário
-      setTitle('');
-      setText('');
-      setKeywords('');
+
+      setTitle("");
+      setText("");
+      setKeywords("");
       setIsAnonymous(false);
-      setTouched({ title: false, text: false });
-      // Redirecionar para a página do post ou para o fórum
+      setTouched({ title: false, text: false, keywords: false });
+      setErrors({});
+      setSubmitError(null);
+
       if (created?.question_id) {
-        navigate(`/forum`);
+        navigate("/forum");
       } else {
-        navigate('/forum');
+        navigate("/forum");
       }
     } catch (e: any) {
-      setError(e?.message || 'Falha ao publicar sua pergunta.');
+      setSubmitError(e?.message || "Falha ao publicar sua pergunta.");
     } finally {
       setSubmitting(false);
     }
@@ -59,49 +168,43 @@ const PostYourQuestion: React.FC = () => {
 
   const handleBack = () => window.history.back();
 
-  const isFormValid = title.trim() !== '' && text.trim() !== '';
+  const isFormValid = title.trim() !== "" && text.trim() !== "";
 
-  const handleChange = (field: 'title' | 'text', value: string) => {
-    if (!touched[field]) setTouched((prev: typeof touched) => ({ ...prev, [field]: true }));
-    if (field === 'title') setTitle(value.slice(0, TITLE_MAX));
-    if (field === 'text') setText(value.slice(0, TEXT_MAX));
-  };
-
-  const handleKeywordsChange = (value: string) => {
-    const wordsArray = value
-      .split(',')
-      .map(k => k.trim())
-      .filter(k => k); 
-
-    if (wordsArray.length <= KEYWORDS_MAX) {
-      setKeywords(value);
-      
-    } else {
-      setKeywords(wordsArray.slice(0, KEYWORDS_MAX).join(', '));
-    }
-  };
-
-  const keywordsCount = keywords
-    .split(',')
-    .map((k: string) => k.trim())
-    .filter((k: string) => k !== '').length;
+  const titleErrorVisible = touched.title && !!errors.title;
+  const textErrorVisible = touched.text && !!errors.text;
+  const keywordsErrorVisible = touched.keywords && !!errors.keywords;
 
   return (
     <div className={styles.container}>
       <header className={styles.header}>
         <button className={styles.backButton} onClick={handleBack}>
-          <ArrowIcon className={styles.backIcon} color="#DF3841" circleColor="#FFFFFF" />
+          <ArrowIcon
+            className={styles.backIcon}
+            color="#DF3841"
+            circleColor="#FFFFFF"
+          />
           <span className={styles.backText}>Voltar</span>
         </button>
       </header>
 
       <div className={styles.whiteContainer}>
-        <div className={styles.heartIcon}><RedHeartIcon /></div>
+        <div className={styles.heartIcon}>
+          <RedHeartIcon />
+        </div>
 
         <div className={styles.content}>
-          <div className={styles.pageTitle}><h1>Publique sua dúvida</h1></div>
+          <div className={styles.pageTitle}>
+            <h1>Publique sua dúvida</h1>
+          </div>
+
+          {submitError && (
+            <div className={styles.submitError} role="alert">
+              {submitError}
+            </div>
+          )}
 
           <div className={styles.formContainer}>
+            {/* Title */}
             <div className={styles.formSection}>
               <label htmlFor="title" className={styles.label}>
                 Título<span className={styles.required}>*</span>
@@ -110,13 +213,34 @@ const PostYourQuestion: React.FC = () => {
                 id="title"
                 type="text"
                 placeholder="Resuma o assunto em uma frase."
-                className={`${styles.input} ${touched.title && !title.trim() ? styles.errorInput : ''}`}
+                className={`${styles.input} ${
+                  titleErrorVisible ? styles.inputError : ""
+                }`}
                 value={title}
-                onChange={(e) => handleChange('title', e.target.value)}
+                onChange={handleTitleChange}
+                onBlur={() => handleBlur("title")}
+                aria-invalid={titleErrorVisible}
+                aria-describedby="title-error title-counter"
               />
-              <div className={styles.charCounter}>{title.length}/{TITLE_MAX}</div>
+              <div className={styles.fieldFooter}>
+                <span
+                  id="title-error"
+                  className={styles.fieldError}
+                  aria-live="polite"
+                >
+                  {titleErrorVisible ? errors.title : "\u00A0"}
+                </span>
+                <span
+                  id="title-counter"
+                  className={styles.charCounter}
+                  aria-live="off"
+                >
+                  {title.length}/{TITLE_MAX}
+                </span>
+              </div>
             </div>
 
+            {/* Text */}
             <div className={styles.formSection}>
               <label htmlFor="text" className={styles.label}>
                 Texto<span className={styles.required}>*</span>
@@ -125,28 +249,72 @@ const PostYourQuestion: React.FC = () => {
                 id="text"
                 rows={5}
                 placeholder="Corpo do texto."
-                className={`${styles.textarea} ${touched.text && !text.trim() ? styles.errorInput : ''}`}
+                className={`${styles.textarea} ${
+                  textErrorVisible ? styles.inputError : ""
+                }`}
                 value={text}
-                onChange={(e) => handleChange('text', e.target.value)}
+                onChange={handleTextChange}
+                onBlur={() => handleBlur("text")}
+                aria-invalid={textErrorVisible}
+                aria-describedby="text-error text-counter"
               />
-              <div className={styles.charCounter}>{text.length}/{TEXT_MAX}</div>
+              <div className={styles.fieldFooter}>
+                <span
+                  id="text-error"
+                  className={styles.fieldError}
+                  aria-live="polite"
+                >
+                  {textErrorVisible ? errors.text : "\u00A0"}
+                </span>
+                <span
+                  id="text-counter"
+                  className={styles.charCounter}
+                  aria-live="off"
+                >
+                  {text.length}/{TEXT_MAX}
+                </span>
+              </div>
             </div>
 
+            {/* Keywords */}
             <div className={styles.formSection}>
-              <label htmlFor="keywords" className={styles.label}>Palavras chaves</label>
+              <label htmlFor="keywords" className={styles.label}>
+                Palavras-chave
+              </label>
               <input
                 id="keywords"
                 type="text"
-                placeholder="Palavras chaves separadas por vírgula."
-                className={styles.input}
+                placeholder="Palavras-chave separadas por vírgula."
+                className={`${styles.input} ${
+                  keywordsErrorVisible ? styles.inputError : ""
+                }`}
                 value={keywords}
-                onChange={(e) => handleKeywordsChange(e.target.value)}
+                onChange={handleKeywordsChange}
+                onBlur={() => handleBlur("keywords")}
+                aria-invalid={keywordsErrorVisible}
+                aria-describedby="keywords-error keywords-counter"
               />
-              <div className={styles.charCounter}>{keywordsCount}/{KEYWORDS_MAX}</div>
+              <div className={styles.fieldFooter}>
+                <span
+                  id="keywords-error"
+                  className={styles.fieldError}
+                  aria-live="polite"
+                >
+                  {keywordsErrorVisible ? errors.keywords : "\u00A0"}
+                </span>
+                <span
+                  id="keywords-counter"
+                  className={styles.charCounter}
+                  aria-live="off"
+                >
+                  {keywordsCount}/{KEYWORDS_MAX}
+                </span>
+              </div>
             </div>
 
+            {/* Anonymous toggle */}
             <div className={styles.anonymousSection}>
-              <label className={styles.anonymousLabel}>Anônimo</label>
+              <span className={styles.anonymousLabel}>Anônimo</span>
               <div className={styles.toggleContainer}>
                 <label className={styles.switch}>
                   <input
@@ -159,20 +327,19 @@ const PostYourQuestion: React.FC = () => {
               </div>
             </div>
 
+            {/* Submit */}
             <div className={styles.submitSection}>
               <button
-                className={`${styles.submitButton} ${(!isFormValid || submitting) ? styles.disabledButton : ''}`}
+                type="button"
+                className={`${styles.submitButton} ${
+                  !isFormValid || submitting ? styles.disabledButton : ""
+                }`}
                 onClick={handleSubmit}
                 disabled={!isFormValid || submitting}
               >
-                {submitting ? 'Publicando...' : 'Publicar'}
+                {submitting ? "Publicando..." : "Publicar"}
               </button>
             </div>
-            {error && (
-              <div className={styles.errorText} role="alert" style={{ marginTop: 8 }}>
-                {error}
-              </div>
-            )}
           </div>
         </div>
       </div>

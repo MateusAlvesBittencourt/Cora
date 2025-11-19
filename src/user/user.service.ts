@@ -29,7 +29,7 @@ export class UserService {
   constructor(
     private prisma: PrismaService,
     private hashService: HashService,
-  ) {}
+  ) { }
 
   async create(createUserDto: CreateUserDto): Promise<UserResponseDto> {
     const { children, specialist_profile, ...userData } = createUserDto;
@@ -434,21 +434,21 @@ export class UserService {
           childData.child_id && existingChildIds.has(childData.child_id);
         const createdOrUpdatedChild: Child = childExists
           ? await prisma.child.update({
-              where: { child_id: childData.child_id! },
-              data: {
-                name: childData.name,
-                birth_date: new Date(childData.birth_date),
-                age_group: childData.age_group,
-              },
-            })
+            where: { child_id: childData.child_id! },
+            data: {
+              name: childData.name,
+              birth_date: new Date(childData.birth_date),
+              age_group: childData.age_group,
+            },
+          })
           : await prisma.child.create({
-              data: {
-                name: childData.name,
-                birth_date: new Date(childData.birth_date),
-                age_group: childData.age_group,
-                parent_id: userId,
-              },
-            });
+            data: {
+              name: childData.name,
+              birth_date: new Date(childData.birth_date),
+              age_group: childData.age_group,
+              parent_id: userId,
+            },
+          });
 
         updatedChildren.push({
           child_id: createdOrUpdatedChild.child_id,

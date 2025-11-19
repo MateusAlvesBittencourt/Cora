@@ -8,7 +8,7 @@ import { UserType } from '../user/enum/user-type-enum';
 export class SpecialistService {
   private readonly MAX_LIMIT = 100;
 
-  constructor(private prisma: PrismaService) {}
+  constructor(private prisma: PrismaService) { }
 
   async getActiveSpecialists(
     page: number = 1,
@@ -65,8 +65,30 @@ export class SpecialistService {
           especialidade: user.profile!.specialty,
           numero_conselho: user.profile!.council_number,
           biografia: user.profile!.description,
+          email: user.email
         }),
       );
+  }
+
+  async getSpecialistById(id: string): Promise<SpecialistResponseDto> {
+    const user = await this.prisma.user.findUnique({
+      where: { user_id: id },
+      include: { profile: true },
+    });
+
+    if (!user || !user.profile || user.user_type !== UserType.SPECIALIST) {
+      throw new NotFoundException(`Specialist with ID ${id} not found`);
+    }
+
+    return {
+      id: user.user_id,
+      nome_completo: user.name,
+      email: user.email,
+      foto: user.profile_picture || undefined,
+      especialidade: user.profile.specialty,
+      numero_conselho: user.profile.council_number,
+      biografia: user.profile.description,
+    };
   }
 
   async removeSpecialist(id: string): Promise<{ message: string }> {

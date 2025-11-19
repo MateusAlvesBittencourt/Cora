@@ -193,8 +193,6 @@ export class UpdateSpecialistProfileDto {
   @IsString()
   @IsOptional()
   photo?: string;
-  nome_completo: string;
-  foto: string;
 }
 
 export class UpdateUserDto {

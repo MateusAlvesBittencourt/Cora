@@ -23,7 +23,7 @@ const DEFAULT_LIMIT = 10;
 @ApiBearerAuth('Authorization')
 @Controller('specialists')
 export class SpecialistController {
-  constructor(private readonly specialistService: SpecialistService) {}
+  constructor(private readonly specialistService: SpecialistService) { }
 
   @UseGuards(AuthGuard)
   @Get()
@@ -67,6 +67,13 @@ export class SpecialistController {
     }
 
     return specialists;
+  }
+
+  @UseGuards(AuthGuard, RolesGuard)
+  @Roles(UserType.ADMIN)
+  @Get(':id')
+  getSpecialistById(@Param('id') id: string): Promise<SpecialistResponseDto> {
+    return this.specialistService.getSpecialistById(id);
   }
 
   @UseGuards(AuthGuard, RolesGuard)

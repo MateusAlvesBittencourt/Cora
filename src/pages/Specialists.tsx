@@ -15,6 +15,8 @@ import type { Specialist } from "../types/specialist";
 import { useAuth } from "../context/AuthContext";
 import EditIcon from "@mui/icons-material/Edit";
 import { useNavigate } from "react-router-dom";
+import userService from "../services/userService";
+import type { UserResponseDto } from "../types/user";
 
 const ITEMS_PER_PAGE = 5;
 
@@ -67,15 +69,25 @@ const Specialists: React.FC = () => {
   const { userType } = useAuth();
   const navigate = useNavigate()
   const isAdmin = userType === "admin";
-
-
+  const [userData, setUserData] = useState<UserResponseDto | null>(null);
+  const [userLoading, setUserLoading] = useState(true);
   const [specialists, setSpecialists] = useState<Specialist[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [debouncedValue, setDebouncedValue] = useState<string | undefined>();
+  const delay = 500;
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState(false);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
+  
+  useEffect(() => {
+  const handler = setTimeout(() => {
+    setDebouncedValue(searchTerm);
+  }, 500);
+
+  return () => clearTimeout(handler);
+}, [searchTerm]);
 
   // Carrega a primeira página (ou recarrega quando muda a busca)
   const loadInitial = useCallback(async () => {
@@ -87,7 +99,7 @@ const Specialists: React.FC = () => {
 
     try {
       const raw = await SpecialistService.getSpecialists({
-        search: searchTerm || undefined,
+        name: debouncedValue || undefined,
         page: 1,
         limit: ITEMS_PER_PAGE,
       });
@@ -101,11 +113,26 @@ const Specialists: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [searchTerm]);
+  }, [debouncedValue]);
 
   useEffect(() => {
     loadInitial();
   }, [loadInitial]);
+
+    useEffect(() => {
+      const fetchUser = async () => {
+        try {
+          const user = await userService.getCurrentUser();
+          setUserData(user);
+        } catch (err) {
+          console.error("Erro ao carregar usuário:", err);
+        } finally {
+          setUserLoading(false);
+        }
+      };
+  
+      fetchUser();
+    }, []);
 
   const loadMore = useCallback(async () => {
     if (loadingMore || !hasMore) return;
@@ -114,7 +141,7 @@ const Specialists: React.FC = () => {
     try {
       const nextPage = page + 1;
       const raw = await SpecialistService.getSpecialists({
-        search: searchTerm || undefined,
+        name: searchTerm || undefined,
         page: nextPage,
         limit: ITEMS_PER_PAGE,
       });
@@ -208,8 +235,12 @@ const Specialists: React.FC = () => {
         <div className={styles.headerSearchSection}>
           <div className={styles.headerRow}>
             <div className={styles.headerText}>
-              <h1 className={styles.specialistsGreeting}>Olá, Maria!</h1>
-              <p className={styles.specialistsSubtitle}></p>
+              <h1 className={styles.specialistsGreeting}>
+                Olá{userData ? `, ${userData.name}` : ""}!
+              </h1>
+              <p className={styles.specialistsSubtitle}>
+                Estes são os profissionais da nossa plataforma.
+              </p>
             </div>
             <div />
           </div>

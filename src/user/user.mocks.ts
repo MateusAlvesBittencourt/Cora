@@ -25,8 +25,8 @@ export const mockSpecialistProfiles: UpdateSpecialistProfileDto = {
   biography:
     'Especialista em desenvolvimento infantil com 10 anos de experiência',
   council_number: 'CRP 12345',
-  nome_completo: '',
-  foto: '',
+  full_name: '',
+  photo: '',
 };
 
 export const mockCreateUserDto: CreateUserDto = {

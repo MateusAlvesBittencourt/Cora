@@ -121,6 +121,6 @@ export class UserController {
       );
     }
 
-    return await this.userService.updateSpecialistProfile(specialistId, body);
+    return this.userService.updateSpecialistProfile(specialistId, body);
   }
 }

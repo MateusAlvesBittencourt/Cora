@@ -18,6 +18,9 @@ export class SpecialistResponseDto {
 
   @ApiProperty()
   biografia: string;
+
+  @ApiProperty()
+  email: string;
 }
 
 export class PaginationMetaDto {

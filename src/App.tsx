@@ -1,10 +1,5 @@
-import {
-  Outlet,
-  Route,
-  BrowserRouter as Router,
-  Routes,
-} from "react-router-dom";
-import ProtectedRoute from "./components/auth/ProtectedRoute";
+import { Outlet, Route, BrowserRouter as Router, Routes } from "react-router-dom";
+import PrivateRoute from "./components/privateRoute";
 import CardModule from "./components/CardModule";
 import { AdminNavbar } from "./components/Navbar/AdminNavbar";
 import { Navbar } from "./components/Navbar/Navbar";
@@ -46,13 +41,6 @@ function App() {
           <Route path="/" element={<Login />} />
           <Route path="/login" element={<Login />} />
           <Route path="/registration" element={<Registration />} />
-          <Route path="/create-module" element={<Module />} />
-          <Route path="/edit-children" element={<EditChildren />} />
-          <Route path="/post-question" element={<PostYourQuestion />} />
-          <Route element={<ProtectedRoute />}>
-            <Route path="/view-module/:id" element={<ViewModule />} />
-            <Route path="/module" element={<ViewModule />} />
-          </Route>
           <Route
             path="/card-module"
             element={
@@ -64,21 +52,33 @@ function App() {
               />
             }
           />
-          <Route element={<Layout />}>
-            <Route path="/account" element={<Account />} />
-            <Route path="/contents" element={<Contents />} />
-            <Route path="/forum" element={<Forum />} />
-            <Route path="/specialists" element={<Specialists />} />
+
+          <Route element={<PrivateRoute />}>
+            
+            <Route path="/edit-children" element={<EditChildren />} />
+            <Route path="/post-question" element={<PostYourQuestion />} />
+            <Route path="/view-module/:id" element={<ViewModule />} />
+            <Route path="/module" element={<ViewModule />} />
+
+            <Route element={<Layout />}>
+              <Route path="/account" element={<Account />} />
+              <Route path="/contents" element={<Contents />} />
+              <Route path="/forum" element={<Forum />} />
+              <Route path="/specialists" element={<Specialists />} />
+            </Route>
           </Route>
-          <Route path="/admin" element={<AdminLayout />}>
-            <Route
-              path="specialist-registration"
-              element={<SpecialistRegistration />}
-            />
-            <Route path="specialists" element={<Specialists />} />
-            <Route path="forum" element={<Forum />} />
-            <Route path="contents" element={<AdminContents />} />
+
+          <Route element={<PrivateRoute allowedRoles={['admin']} />}>
+          <Route path="/create-module" element={<Module />} />
+            <Route path="/admin" element={<AdminLayout />}>
+              <Route path="specialist-registration" element={<SpecialistRegistration />} />
+              <Route path="specialists" element={<Specialists />} />
+              <Route path="edit-specialists/:id" element={<SpecialistEdit />} />
+              <Route path="forum" element={<Forum />} />
+              <Route path="contents" element={<AdminContents />} />
+            </Route>
           </Route>
+
           <Route
             path="*"
             element={

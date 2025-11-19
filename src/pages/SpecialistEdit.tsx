@@ -13,12 +13,12 @@ import SpecialistService from "../services/SpecialistService";
 
 interface SpecialistData {
   id: string;
-  name: string;
+  nome_completo: string;
   email: string;
-  specialty: string;
-  council_number: string;
-  description: string;
-  profile_picture?: string;
+  especialidade: string;
+  numero_conselho: string;
+  biografia: string;
+  foto?: string | null;
 }
 
 interface FormData {
@@ -27,14 +27,53 @@ interface FormData {
   especialidade: string;
   numeroConselho: string;
   senha: string;
-  confirmarSenha: string;
   biografia: string;
-  foto: File | null;
+  foto: string; // URL (S3 ou outra)
 }
 
 interface FormErrors {
   [key: string]: string;
 }
+
+const S3_BUCKET = import.meta.env.VITE_S3_BUCKET as string;
+const S3_REGION = import.meta.env.VITE_S3_REGION as string;
+
+const buildObjectKey = (file: File) => {
+  const ext = file.name.includes(".")
+    ? file.name.substring(file.name.lastIndexOf("."))
+    : "";
+  const id = crypto.randomUUID();
+  return `specialists/${id}${ext}`;
+};
+
+const buildObjectUrl = (key: string) =>
+  `https://${S3_BUCKET}.s3.${S3_REGION}.amazonaws.com/${encodeURIComponent(
+    key,
+  )}`;
+
+const uploadToS3 = async (file: File): Promise<string> => {
+  if (!S3_BUCKET || !S3_REGION) {
+    throw new Error("S3_BUCKET ou S3_REGION não configurados");
+  }
+
+  const key = buildObjectKey(file);
+  const url = buildObjectUrl(key);
+
+  const res = await fetch(url, {
+    method: "PUT",
+    headers: {
+      "Content-Type": file.type || "application/octet-stream",
+    },
+    body: file,
+  });
+
+  if (!res.ok) {
+    console.error("Falha no upload S3", res.status, await res.text().catch(() => ""));
+    throw new Error("Falha ao enviar arquivo para o S3.");
+  }
+
+  return url;
+};
 
 const SpecialistEdit: React.FC = () => {
   const navigate = useNavigate();
@@ -46,9 +85,8 @@ const SpecialistEdit: React.FC = () => {
     especialidade: "",
     numeroConselho: "",
     senha: "",
-    confirmarSenha: "",
     biografia: "",
-    foto: null,
+    foto: "",
   });
 
   const [errors, setErrors] = useState<FormErrors>({});
@@ -56,9 +94,9 @@ const SpecialistEdit: React.FC = () => {
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [avatarUploading, setAvatarUploading] = useState(false);
 
   const loadSpecialistData = useCallback(async () => {
     if (!id) {
@@ -72,14 +110,13 @@ const SpecialistEdit: React.FC = () => {
         await SpecialistService.getSpecialistById(id);
 
       setFormData({
-        nome: specialistData.name || "",
+        nome: specialistData.nome_completo || "",
         email: specialistData.email || "",
-        especialidade: specialistData.specialty || "",
-        numeroConselho: specialistData.council_number || "",
+        especialidade: specialistData.especialidade || "",
+        numeroConselho: specialistData.numero_conselho || "",
         senha: "",
-        confirmarSenha: "",
-        biografia: specialistData.description || "",
-        foto: null,
+        biografia: specialistData.biografia || "",
+        foto: specialistData.foto || "",
       });
     } catch (error) {
       console.error("Erro ao carregar dados do especialista:", error);
@@ -99,6 +136,7 @@ const SpecialistEdit: React.FC = () => {
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
     const { name, value } = e.target;
+
     setFormData((prev) => ({ ...prev, [name]: value }));
 
     if (errors[name]) {
@@ -109,30 +147,13 @@ const SpecialistEdit: React.FC = () => {
       });
     }
 
-    if (name === "senha" || name === "confirmarSenha") {
-      const senhaAtual = name === "senha" ? value : formData.senha;
-      const confirmaAtual =
-        name === "confirmarSenha" ? value : formData.confirmarSenha;
-
-      if (senhaAtual && confirmaAtual && senhaAtual !== confirmaAtual) {
-        setErrors((prev) => ({
-          ...prev,
-          confirmarSenha: "As senhas não coincidem",
-        }));
-      } else if (errors.confirmarSenha) {
-        setErrors((prev) => {
-          const newErrors = { ...prev };
-          delete newErrors.confirmarSenha;
-          return newErrors;
-        });
-      }
-
-      if (name === "senha" && value.length > 0 && value.length < 6) {
+    if (name === "senha") {
+      if (value.length > 0 && value.length < 6) {
         setErrors((prev) => ({
           ...prev,
           senha: "Senha deve ter pelo menos 6 caracteres",
         }));
-      } else if (name === "senha" && errors.senha) {
+      } else if (errors.senha) {
         setErrors((prev) => {
           const newErrors = { ...prev };
           delete newErrors.senha;
@@ -142,9 +163,32 @@ const SpecialistEdit: React.FC = () => {
     }
   };
 
-  const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files?.[0]) {
-      setFormData((prev) => ({ ...prev, foto: e.target.files![0] }));
+  // upload direto para S3 ao selecionar arquivo, atualizando formData.foto com a URL
+  const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    try {
+      setAvatarUploading(true);
+      const url = await uploadToS3(file);
+      setFormData((prev) => ({ ...prev, foto: url }));
+
+      if (errors.foto) {
+        setErrors((prev) => {
+          const newErrors = { ...prev };
+          delete newErrors.foto;
+          return newErrors;
+        });
+      }
+    } catch (err) {
+      console.error("Erro ao enviar imagem do especialista:", err);
+      setErrors((prev) => ({
+        ...prev,
+        foto: "Falha ao enviar imagem. Tente novamente.",
+      }));
+    } finally {
+      setAvatarUploading(false);
+      e.target.value = "";
     }
   };
 
@@ -152,21 +196,19 @@ const SpecialistEdit: React.FC = () => {
     const validationErrors: FormErrors = {};
 
     if (!formData.nome.trim()) validationErrors.nome = "Nome é obrigatório";
+
     if (!formData.email.trim()) validationErrors.email = "Email é obrigatório";
     else if (!/\S+@\S+\.\S+/.test(formData.email))
       validationErrors.email = "Email inválido";
 
     if (!formData.especialidade.trim())
       validationErrors.especialidade = "Especialidade é obrigatória";
+
     if (!formData.numeroConselho.trim())
       validationErrors.numeroConselho = "Número do conselho é obrigatório";
 
     if (formData.senha && formData.senha.length < 6) {
       validationErrors.senha = "Senha deve ter pelo menos 6 caracteres";
-    }
-
-    if (formData.senha !== formData.confirmarSenha) {
-      validationErrors.confirmarSenha = "As senhas não coincidem";
     }
 
     if (!formData.biografia.trim())
@@ -197,6 +239,7 @@ const SpecialistEdit: React.FC = () => {
         specialty: formData.especialidade.trim(),
         description: formData.biografia.trim(),
         council_number: formData.numeroConselho.trim(),
+        profile_picture: formData.foto.trim() || undefined,
         ...(formData.senha && { password: formData.senha }),
       };
 
@@ -272,19 +315,22 @@ const SpecialistEdit: React.FC = () => {
         <div className={styles.rightSide}>
           <h1 className={styles.title}>Edição de especialista</h1>
 
+          {/* Avatar: clique para fazer upload para S3 */}
           <label className={styles.avatarUpload}>
             <input
               type="file"
               accept="image/*"
               onChange={handleFile}
               hidden
-              disabled={isSubmitting}
+              disabled={isSubmitting || avatarUploading}
             />
             <div className={styles.avatarCircle}>
-              {formData.foto ? (
+              {avatarUploading ? (
+                <span className={styles.avatarLoading}>Enviando...</span>
+              ) : formData.foto ? (
                 <img
-                  src={URL.createObjectURL(formData.foto)}
-                  alt="preview"
+                  src={formData.foto}
+                  alt="Foto do especialista"
                   className={styles.avatarPreview}
                 />
               ) : (
@@ -411,32 +457,6 @@ const SpecialistEdit: React.FC = () => {
               </div>
               {errors.senha && (
                 <span className={styles.error}>{errors.senha}</span>
-              )}
-            </div>
-
-            <div className={styles.formGroup}>
-              <label className={styles.label}>Confirmar senha</label>
-              <div className={styles.passwordContainer}>
-                <input
-                  type={showConfirmPassword ? "text" : "password"}
-                  name="confirmarSenha"
-                  value={formData.confirmarSenha}
-                  onChange={handleChange}
-                  className={errors.confirmarSenha ? styles.errorInput : ""}
-                  placeholder="Confirmar senha"
-                  disabled={isSubmitting}
-                />
-                <button
-                  type="button"
-                  className={styles.eyeButton}
-                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  disabled={isSubmitting}
-                >
-                  {showConfirmPassword ? <VisibilityOff /> : <Visibility />}
-                </button>
-              </div>
-              {errors.confirmarSenha && (
-                <span className={styles.error}>{errors.confirmarSenha}</span>
               )}
             </div>
 

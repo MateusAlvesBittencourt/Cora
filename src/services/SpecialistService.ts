@@ -37,7 +37,6 @@ class SpecialistService {
     return result;
   }
 
-  // Mantido para outros GETs genéricos, se precisar
   private async fetchData<T>(url: string): Promise<T> {
     try {
       const token = this.getAuthToken();
@@ -66,7 +65,6 @@ class SpecialistService {
     }
   }
 
-  // 👉 Tratamento especial de 204 aqui
   async getSpecialists(params?: {
     search?: string;
     page?: number;
@@ -93,7 +91,6 @@ class SpecialistService {
       mode: "cors",
     });
 
-    // Quando não há mais especialistas, o backend manda 204
     if (response.status === 204) {
       return [];
     }
@@ -102,12 +99,13 @@ class SpecialistService {
       throw new Error(`HTTP error! status: ${response.status}`);
     }
 
-    // Se por algum motivo vier corpo vazio, tratamos como lista vazia
-    const data = await response
-      .json()
-      .catch(() => [] as Specialist[]);
-
+    const data = await response.json().catch(() => [] as Specialist[]);
     return (data || []) as Specialist[];
+  }
+
+  // 🔹 GET /specialists/:id
+  async getSpecialistById(id: string): Promise<any> {
+    return this.fetchData<Specialist>(`/specialists/${id}`);
   }
 
   async updateSpecialist(
@@ -138,6 +136,35 @@ class SpecialistService {
       return result as Specialist;
     } catch {
       return { ...(data as Specialist), user_id: id } as Specialist;
+    }
+  }
+
+  async deleteSpecialist(id: string): Promise<void> {
+    const token = this.getAuthToken();
+    if (!token) {
+      throw new Error("Authentication required");
+    }
+
+    const response = await fetch(`${API_URL}/specialists/${id}`, {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      mode: "cors",
+    });
+
+    if (response.status === 204) {
+      return;
+    }
+
+    if (!response.ok) {
+      const result = await response.json().catch(() => null);
+      const message =
+        result?.message ||
+        result?.error ||
+        `HTTP error! status: ${response.status}`;
+      throw new Error(message);
     }
   }
 }

@@ -51,7 +51,6 @@ export default function ModuleThumb({ thumbnail, setThumbnail }: Props) {
             </>
           ) : (
             <div className="thumb-empty">
-              <div className="thumb-empty-icon">⬆️</div>
               <div className="thumb-empty-text">Envie uma imagem<br />proporção 4:3</div>
             </div>
           )}

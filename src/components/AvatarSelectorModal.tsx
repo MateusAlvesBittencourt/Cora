@@ -1,12 +1,12 @@
-import React, { useState, useEffect } from "react";
+import { CameraAlt } from "@mui/icons-material";
+import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Clara from "../assets/claraProfile.png";
-import Vitor from "../assets/vitorProfile.png";
-import Rafa from "../assets/rafaProfile.png";
 import Cora from "../assets/coraProfile.png";
 import Lia from "../assets/liaProfile.png";
+import Rafa from "../assets/rafaProfile.png";
+import Vitor from "../assets/vitorProfile.png";
 import "../styles/AvatarSelector.css";
-import { CameraAlt } from "@mui/icons-material";
 
 type Avatar = {
   id: string;
@@ -26,9 +26,10 @@ interface Props {
   onSelect?: (id: string) => void;
   initialSelected?: string;
   size?: number;
+  disabled?: boolean;
 }
 
-function AvatarSelector({ onSelect, initialSelected, size = 80 }: Props) {
+function AvatarSelector({ onSelect, initialSelected, size = 80, disabled = false }: Props) {
   const [selected, setSelected] = useState<string | null>(
     initialSelected ?? null
   );
@@ -39,7 +40,11 @@ function AvatarSelector({ onSelect, initialSelected, size = 80 }: Props) {
     if (onSelect) onSelect(id);
   };
 
-  const openModal = () => setModalOpen(true);
+  const openModal = () => {
+    if (disabled) return;
+    setModalOpen(true);
+  };
+
   const closeModal = () => setModalOpen(false);
 
   const handleKey = (e: React.KeyboardEvent, id: string) => {
@@ -99,12 +104,11 @@ function AvatarSelector({ onSelect, initialSelected, size = 80 }: Props) {
             >
               <img src={a.src} alt={a.alt} className="avatar-image" />
             </button>
-
-
-
           ))}
         </div>
-        <button className="ok-button" onClick={closeModal}>Ok</button>
+        <button className="ok-button" onClick={closeModal}>
+          Ok
+        </button>
       </div>
     </div>
   );
@@ -115,10 +119,12 @@ function AvatarSelector({ onSelect, initialSelected, size = 80 }: Props) {
     <div className="avatar-selector-wrapper">
       <button
         type="button"
-        className={`avatar-button ${selectedAvatar ? "selected" : ""}`}
+        className={`avatar-button ${selectedAvatar ? "selected" : ""} ${disabled ? "disabled" : ""
+          }`}
         onClick={openModal}
         aria-label="Abrir seleção de avatar"
         style={{ width: size, height: size }}
+        disabled={disabled}
       >
         {selectedAvatar ? (
           <img
@@ -127,13 +133,11 @@ function AvatarSelector({ onSelect, initialSelected, size = 80 }: Props) {
             className="avatar-image"
           />
         ) : (
-          <div className="empty-avatar" >
+          <div className="empty-avatar">
             <CameraAlt fontSize="large" />
           </div>
         )}
       </button>
-
-
 
       {/* Modal via Portal */}
       {modalOpen && createPortal(modalContent, document.body)}

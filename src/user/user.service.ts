@@ -13,6 +13,7 @@ import {
   CreateUserDto,
   UserResponseDto,
   SpecialistProfileResponseDto,
+  UpdateSpecialistProfileDto,
   SpecialistResponseDto,
   UpdateUserDto,
   SpecialistUserResponseDto,
@@ -243,6 +244,54 @@ export class UserService {
     }
   }
 
+  async updateSpecialistProfile(
+    specialistId: string,
+    dto: UpdateSpecialistProfileDto,
+  ) {
+    const specialist = await this.prisma.user.findUnique({
+      where: { user_id: specialistId },
+      include: { profile: true },
+    });
+
+    if (
+      !specialist ||
+      (specialist.user_type as UserType) !== UserType.SPECIALIST
+    ) {
+      throw new NotFoundException('Especialista não encontrado');
+    }
+
+    const updatedUser = await this.prisma.user.update({
+      where: { user_id: specialistId },
+      data: {
+        name: dto.full_name ?? specialist.name,
+        profile_picture: dto.photo ?? specialist.profile_picture,
+        profile: {
+          update: {
+            specialty: dto.specialty ?? specialist.profile?.specialty,
+            description: dto.biography ?? specialist.profile?.description,
+            council_number:
+              dto.council_number ?? specialist.profile?.council_number,
+          },
+        },
+      },
+      include: { profile: true },
+    });
+
+    const { password, ...userWithoutPassword } = updatedUser;
+
+    return {
+      message: 'Especialista atualizado com sucesso',
+      specialist: {
+        user_id: userWithoutPassword.user_id,
+        nome_completo: userWithoutPassword.name,
+        especialidade: userWithoutPassword.profile?.specialty,
+        numero_conselho: userWithoutPassword.profile?.council_number,
+        biografia: userWithoutPassword.profile?.description,
+        foto: userWithoutPassword.profile_picture,
+      },
+    };
+  }
+
   async updateUser(userId: string, dto: UpdateUserDto) {
     const user = await this.prisma.user.findUnique({
       where: { user_id: userId },
@@ -310,6 +359,7 @@ export class UserService {
       }
     }
   }
+
   async updateChildren(
     userId: string,
     updateChildrenDto: UpdateChildrenDto,

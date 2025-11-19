@@ -5,17 +5,19 @@ import {
   Post,
   UseGuards,
   Req,
-  Param,
   Patch,
+  Param,
+  ForbiddenException,
   HttpCode,
   HttpStatus,
   BadRequestException,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiParam, ApiTags } from '@nestjs/swagger';
 import { UserService } from './user.service';
+import { ApiBearerAuth, ApiParam, ApiTags } from '@nestjs/swagger';
 import {
   ChildResponseDto,
   CreateUserDto,
+  UpdateSpecialistProfileDto,
   SpecialistResponseDto,
   SpecialistUserResponseDto,
   UpdateChildrenDto,
@@ -104,5 +106,21 @@ export class UserController {
     }
 
     return this.userService.findSpecialists(trimmedSearch);
+  }
+
+  @UseGuards(AuthGuard)
+  @Patch('/specialists/:id')
+  async updateSpecialistProfile(
+    @Param('id') specialistId: string,
+    @Body() body: UpdateSpecialistProfileDto,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    if ((req.payload.userType as UserType) !== UserType.ADMIN) {
+      throw new ForbiddenException(
+        'Acesso negado: apenas administradores podem editar especialistas',
+      );
+    }
+
+    return await this.userService.updateSpecialistProfile(specialistId, body);
   }
 }

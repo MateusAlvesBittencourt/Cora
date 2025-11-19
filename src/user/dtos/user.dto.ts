@@ -15,6 +15,8 @@ import {
 import { UserType } from '../enum/user-type-enum';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
+const MAX_NAME_LENGTH = 100;
+
 export class SpecialistResponseDto {
   @ApiProperty()
   id: string;
@@ -141,6 +143,7 @@ export class CreateUserDto {
   @IsOptional()
   specialist_profile?: CreateSpecialistProfileDto;
 }
+
 export class ChildrenResponseDto {
   child_id: string;
   name: string;
@@ -166,7 +169,33 @@ export class SpecialistProfileResponseDto {
   council_number: string;
 }
 
-const MAX_NAME_LENGTH = 100;
+export class UpdateSpecialistProfileDto {
+  @IsString()
+  @IsOptional()
+  @IsNotEmpty()
+  full_name?: string;
+
+  @IsString()
+  @IsOptional()
+  @IsNotEmpty()
+  specialty?: string;
+
+  @IsString()
+  @IsOptional()
+  @IsNotEmpty()
+  council_number?: string;
+
+  @IsString()
+  @IsOptional()
+  @IsNotEmpty()
+  biography?: string;
+
+  @IsString()
+  @IsOptional()
+  photo?: string;
+  nome_completo: string;
+  foto: string;
+}
 
 export class UpdateUserDto {
   @ApiPropertyOptional({
@@ -194,6 +223,7 @@ export class UpdateUserDto {
   @IsString()
   profile_picture?: string;
 }
+
 export class ChildInputDto {
   @ApiPropertyOptional({
     description: 'ID do filho (se vazio, será criado um novo)',
@@ -253,6 +283,7 @@ export class ChildResponseDto {
   @ApiProperty()
   age_group: string;
 }
+
 export class SpecialistUserResponseDto {
   @ApiProperty()
   user_id: string;

@@ -17,6 +17,11 @@ import type { Question } from "../types/forum";
 import { useNavigate } from 'react-router-dom';
 import userService from "../services/userService";
 import type { UserResponseDto } from "../types/user";
+import liaProfile from "../assets/liaProfile.png";
+import coraProfile from "../assets/coraProfile.png";
+import vitorProfile from "../assets/vitorProfile.png";
+import rafaProfile from "../assets/rafaProfile.png";
+import claraProfile from "../assets/claraProfile.png";
 
 
 type ForumPost = {
@@ -45,6 +50,26 @@ const mapQuestionToForumPost = (q: Question): ForumPost => {
     avatarUrl: q.user?.profile_picture ?? null,
   };
 };
+
+export function resolveUserAvatar(profilePicture: string | null): string {
+  if (!profilePicture) {
+    return "👤";
+  }
+
+  if (profilePicture.startsWith("http://") || profilePicture.startsWith("https://")) {
+    return profilePicture;
+  }
+
+  const map: Record<string, string> = {
+    lia: liaProfile,
+    cora: coraProfile,
+    tor: vitorProfile,
+    rafa: rafaProfile,
+    clara: claraProfile,
+  };
+
+  return map[profilePicture] ?? "👤";
+}
 
 const formatRelativeTime = (isoDate?: string) => {
   if (!isoDate) return '';
@@ -347,13 +372,14 @@ const ForumContent: React.FC = () => {
             {posts.map((post) => (
               <div key={post.id} className={styles.postWrapper}>
                   <div className={styles.authorAvatar}>
-                      {post.isAnonymous ? (
-                        "👤"
-                      ) : post.avatarUrl ? (
-                        <AvatarImage src={post.avatarUrl} alt={`${post.author} avatar`} />
-                      ) : (
-                        "👤"
-                      )}
+                    {post.isAnonymous ? (
+                      "👤"
+                    ) : (
+                      <AvatarImage
+                        src={resolveUserAvatar(post.avatarUrl ?? null)}
+                        alt={`${post.author} avatar`}
+                      />
+                    )}
                   </div>
                   <div 
                       className={`${styles.forumPost} ${styles.clickablePost}`} 

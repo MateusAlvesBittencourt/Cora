@@ -1,24 +1,21 @@
-import React, { useEffect, useRef, useState } from "react";
-import CardModule from "../components/CardModule";
-import { Categories } from "../components/Categories/Categories";
-import EmptyState from "../components/EmptyState";
-import Popup from "../components/Popup";
+import React, { useState, useEffect, useRef } from "react";
+import "../styles/Contents.css";
 import SearchBar from "../components/SearchBar";
-import CircleGreenHeartIcon from "../icons/CircleGreenHeartIcon";
+import { Categories } from "../components/Categories/Categories";
+import Popup from "../components/Popup";
+import CardModule from "../components/CardModule";
+import EmptyState from "../components/EmptyState";
 import CircleIcon from "../icons/CircleIcon";
 import FatCircleIcon from "../icons/FatCircleIcon";
 import RedHeartIcon from "../icons/RedHeartIcon";
+import CircleGreenHeartIcon from "../icons/CircleGreenHeartIcon";
 import moduleService from "../services/moduleService";
 import userService from "../services/userService";
+import { getUniqueAgeGroupsFromChildren, shouldShowAgeFilter } from "../utils/ageUtils";
 import type { ModuleCardResponseDto } from "../types/module";
 import type { UserResponseDto } from "../types/user";
-import "../styles/Contents.css";
-import {
-  getUniqueAgeGroupsFromChildren,
-  shouldShowAgeFilter,
-} from "../utils/ageUtils";
 
-// Força age_group a string[] no front
+
 type UIModuleCard = Omit<ModuleCardResponseDto, "age_group"> & {
   age_group: string[];
 };
@@ -28,14 +25,9 @@ const Contents: React.FC = () => {
 
   const [availableAgeGroups, setAvailableAgeGroups] = useState<string[]>([]);
   const [ageFilters, setAgeFilters] = useState<Record<string, boolean>>({});
-
   const [showPopup, setShowPopup] = useState(false);
   const filterBtnRef = useRef<HTMLButtonElement>(null);
-  const [popupPosition, setPopupPosition] = useState<{
-    top: number;
-    left: number;
-  }>({ top: 0, left: 0 });
-
+  const [popupPosition, setPopupPosition] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
   const [modules, setModules] = useState<UIModuleCard[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState<
@@ -61,7 +53,6 @@ const Contents: React.FC = () => {
     setShowPopup(true);
   };
 
-  // Converter módulos para buckets fixos
   const mapToBucket = (age: string): string | null => {
     const a = age.toLowerCase();
     if (a.includes("até 3 anos")) return "até 3 anos";
@@ -85,7 +76,11 @@ const Contents: React.FC = () => {
           initialFilters[group] = true;
         });
 
+        setAvailableAgeGroups(uniqueGroups);
+        setAgeFilters(initialFilters);
+
       } catch (error) {
+        console.error("❌ Erro ao carregar dados do usuário:", error);
         setUserData(null);
         setAvailableAgeGroups([]);
         setAgeFilters({});
@@ -159,30 +154,10 @@ const Contents: React.FC = () => {
   return (
     <>
       <div className="background-elements">
-        <FatCircleIcon
-          className="bg-circle top-left"
-          color="#7ABBD7"
-          width="30rem"
-          height="30rem"
-        />
-        <CircleIcon
-          className="bg-circle top-right"
-          color="#FDC647"
-          width="25rem"
-          height="25rem"
-        />
-        <RedHeartIcon
-          className="bg-heart red-heart bottom-left"
-          color="#DF3841"
-          width="25rem"
-          height="25rem"
-        />
-        <CircleGreenHeartIcon
-          className="bg-circle bottom-right"
-          color="#61BC55"
-          width="25rem"
-          height="25rem"
-        />
+        <FatCircleIcon className="bg-circle top-left" color="#7ABBD7" width="30rem" height="30rem" />
+        <CircleIcon className="bg-circle top-right" color="#FDC647" width="25rem" height="25rem" />
+        <RedHeartIcon className="bg-heart red-heart bottom-left" color="#DF3841" width="25rem" height="25rem" />
+        <CircleGreenHeartIcon className="bg-circle bottom-right" color="#61BC55" width="25rem" height="25rem" />
       </div>
 
       <div className="contents-page">

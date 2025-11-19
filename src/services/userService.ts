@@ -72,6 +72,7 @@ class UserService {
     name?: string;
     phone?: string;
     email?: string;
+    profile_picture?: string;
   }) {
     const token = this.getAuthToken();
     const userId = this.getUserId();

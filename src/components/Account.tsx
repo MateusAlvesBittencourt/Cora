@@ -25,6 +25,39 @@ interface FormErrors {
   [key: string]: string;
 }
 
+const S3_BUCKET = import.meta.env.VITE_S3_BUCKET as string;
+const S3_REGION = import.meta.env.VITE_S3_REGION as string;
+
+const buildObjectKey = (file: File) => {
+  const ext = file.name.includes(".")
+    ? file.name.substring(file.name.lastIndexOf("."))
+    : "";
+  const id = crypto.randomUUID();
+  return `users/${id}${ext}`; 
+};
+
+const buildObjectUrl = (key: string) =>
+  `https://${S3_BUCKET}.s3.${S3_REGION}.amazonaws.com/${encodeURIComponent(key)}`;
+
+const uploadToS3 = async (file: File): Promise<string> => {
+  const key = buildObjectKey(file);
+  const url = buildObjectUrl(key);
+
+  const res = await fetch(url, {
+    method: "PUT",
+    headers: {
+      "Content-Type": file.type || "application/octet-stream",
+    },
+    body: file,
+  });
+
+  if (!res.ok) {
+    throw new Error("Falha ao enviar arquivo para o S3");
+  }
+
+  return url;
+};
+
 const Account: React.FC = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
@@ -43,6 +76,28 @@ const Account: React.FC = () => {
   const [errorMsg, setErrorMsg] = useState('');
   const EMAIL_MAX_LENGTH = 100;
   const NAME_MAX_LENGTH = 50;
+
+  const [avatarUploading, setAvatarUploading] = useState(false);
+
+  const handleAvatarFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    try {
+      setAvatarUploading(true);
+      const url = await uploadToS3(file);
+
+      setForm(prev => ({
+        ...prev,
+        avatarUrl: url,
+      }));
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setAvatarUploading(false);
+      e.target.value = "";
+    }
+  };
 
   useEffect(() => {
     const loadProfile = async () => {
@@ -147,8 +202,7 @@ const Account: React.FC = () => {
       await userService.updateProfile({
         name: form.name,
         email: form.email,
-        // se o backend aceitar avatar, pode enviar aqui também:
-        // profile_picture: form.avatarUrl,
+        profile_picture: form.avatarUrl,
       });
 
       setInitialForm(form);

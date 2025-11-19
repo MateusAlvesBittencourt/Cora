@@ -4,15 +4,17 @@ import CardModule from "./components/CardModule";
 import { AdminNavbar } from "./components/Navbar/AdminNavbar";
 import { Navbar } from "./components/Navbar/Navbar";
 import { AuthProvider } from "./context/AuthContext";
+import Account from "./pages/Account";
 import AdminContents from "./pages/AdminContents";
 import Contents from "./pages/Contents";
-import Login from "./pages/Login";
-import Registration from "./pages/Registration";
-import Account from "./pages/Account";
-import SpecialistRegistration from "./pages/SpecialistRegistration";
 import EditChildren from "./pages/EditChildren";
 import Forum from "./pages/Forum";
+import ForumAdmin from "./pages/ForumAdmin";
+import Login from "./pages/Login";
 import PostYourQuestion from "./pages/PostYourQuestion";
+import Registration from "./pages/Registration";
+import SpecialistEdit from "./pages/SpecialistEdit";
+import SpecialistRegistration from "./pages/SpecialistRegistration";
 import ViewModule from "./pages/ViewModule";
 import Module from "./pages/Module";
 import Specialists from "./pages/Specialists";
@@ -51,8 +53,9 @@ function App() {
             }
           />
 
+          { /*  PARENT  */}
+
           <Route element={<PrivateRoute />}>
-            
             <Route path="/edit-children" element={<EditChildren />} />
             <Route path="/post-question" element={<PostYourQuestion />} />
             <Route path="/view-module/:id" element={<ViewModule />} />
@@ -66,11 +69,14 @@ function App() {
             </Route>
           </Route>
 
+          { /*  ADMIN  */}
+
           <Route element={<PrivateRoute allowedRoles={['admin']} />}>
-          <Route path="/create-module" element={<Module />} />
+            <Route path="/create-module" element={<Module />} />
             <Route path="/admin" element={<AdminLayout />}>
               <Route path="specialist-registration" element={<SpecialistRegistration />} />
               <Route path="specialists" element={<Specialists />} />
+              <Route path="edit-specialists/:id" element={<SpecialistEdit />} />
               <Route path="forum" element={<Forum />} />
               <Route path="contents" element={<AdminContents />} />
             </Route>

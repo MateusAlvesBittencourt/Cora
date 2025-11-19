@@ -60,8 +60,8 @@ const Account: React.FC = () => {
           setInitialForm(formData);
         }
       } catch (err) {
-        console.error('Erro ao obter perfil:', err);
-        setErrorMsg('Erro ao carregar dados do perfil');
+        console.error("Erro ao obter perfil:", err);
+        setErrorMsg("Erro ao carregar dados do perfil");
       } finally {
         setLoading(false);
       }
@@ -78,16 +78,16 @@ const Account: React.FC = () => {
     const newErrors: FormErrors = {};
 
     if (checkRequired && !data.name?.trim()) {
-      newErrors.name = 'Nome é obrigatório';
+      newErrors.name = "Nome é obrigatório";
     } else if (data.name?.trim() && data.name.trim().length < 3) {
-      newErrors.name = 'Nome deve ter pelo menos 3 caracteres';
+      newErrors.name = "Nome deve ter pelo menos 3 caracteres";
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (checkRequired && !data.email?.trim()) {
-      newErrors.email = 'E-mail é obrigatório';
+      newErrors.email = "E-mail é obrigatório";
     } else if (data.email?.trim() && !emailRegex.test(data.email)) {
-      newErrors.email = 'E-mail inválido';
+      newErrors.email = "E-mail inválido";
     }
 
     return newErrors;
@@ -95,14 +95,14 @@ const Account: React.FC = () => {
 
   useEffect(() => {
     if (successMsg) {
-      const timer = setTimeout(() => setSuccessMsg(''), 3000);
+      const timer = setTimeout(() => setSuccessMsg(""), 3000);
       return () => clearTimeout(timer);
     }
   }, [successMsg]);
 
   useEffect(() => {
     if (errorMsg) {
-      const timer = setTimeout(() => setErrorMsg(''), 5000);
+      const timer = setTimeout(() => setErrorMsg(""), 5000);
       return () => clearTimeout(timer);
     }
   }, [errorMsg]);
@@ -116,12 +116,12 @@ const Account: React.FC = () => {
       newValue = value.slice(0, NAME_MAX_LENGTH);
     }
 
-    setForm(prev => ({ ...prev, [name]: newValue }));
+    setForm((prev) => ({ ...prev, [name]: newValue }));
 
     try {
       const updatedForm = { ...form, [name]: newValue } as FormData;
       const fieldErrors = validateForm(updatedForm, false);
-      setErrors(prev => ({ ...prev, [name]: fieldErrors[name] || '' }));
+      setErrors((prev) => ({ ...prev, [name]: fieldErrors[name] || "" }));
     } catch {
       // ignore validation errors
     }
@@ -129,9 +129,9 @@ const Account: React.FC = () => {
 
   const handleFieldFocus = (fieldName: string) => {
     if (errors[fieldName]) {
-      setErrors(prev => ({ ...prev, [fieldName]: '' }));
+      setErrors((prev) => ({ ...prev, [fieldName]: "" }));
     }
-    if (errorMsg) setErrorMsg('');
+    if (errorMsg) setErrorMsg("");
   };
 
   const handleSaveProfile = async () => {
@@ -153,12 +153,15 @@ const Account: React.FC = () => {
 
       setInitialForm(form);
       setEditing(false);
-      setSuccessMsg('Dados salvos com sucesso!');
+      setSuccessMsg("Dados salvos com sucesso!");
       setErrors({});
-      setErrorMsg('');
+      setErrorMsg("");
     } catch (err) {
-      console.error('Erro ao salvar perfil', err);
-      const errorMessage = err instanceof Error ? err.message : 'Erro ao salvar dados. Tente novamente.';
+      console.error("Erro ao salvar perfil", err);
+      const errorMessage =
+        err instanceof Error
+          ? err.message
+          : "Erro ao salvar dados. Tente novamente.";
       setErrorMsg(errorMessage);
       setErrors({});
     } finally {
@@ -178,11 +181,14 @@ const Account: React.FC = () => {
       await userService.deleteAccount();
       authService.logout();
       setShowDeleteModal(false);
-      setSuccessMsg('Conta excluída com sucesso!');
-      setTimeout(() => navigate('/login'), 1000);
+      setSuccessMsg("Conta excluída com sucesso!");
+      setTimeout(() => navigate("/login"), 1000);
     } catch (err) {
-      console.error('Erro ao deletar conta', err);
-      const errorMessage = err instanceof Error ? err.message : 'Erro ao deletar conta. Tente novamente.';
+      console.error("Erro ao deletar conta", err);
+      const errorMessage =
+        err instanceof Error
+          ? err.message
+          : "Erro ao deletar conta. Tente novamente.";
       setErrorMsg(errorMessage);
       setShowDeleteModal(false);
     } finally {
@@ -194,11 +200,12 @@ const Account: React.FC = () => {
     try {
       authService.logout();
       setShowLogoutModal(false);
-      setSuccessMsg('Logout realizado com sucesso!');
-      setTimeout(() => navigate('/login'), 1000);
+      setSuccessMsg("Logout realizado com sucesso!");
+      setTimeout(() => navigate("/login"), 1000);
     } catch (err) {
-      console.error('Erro ao fazer logout', err);
-      const errorMessage = err instanceof Error ? err.message : 'Erro ao sair. Tente novamente.';
+      console.error("Erro ao fazer logout", err);
+      const errorMessage =
+        err instanceof Error ? err.message : "Erro ao sair. Tente novamente.";
       setErrorMsg(errorMessage);
       setShowLogoutModal(false);
     }
@@ -209,7 +216,7 @@ const Account: React.FC = () => {
   if (loading) {
     return (
       <div className={styles.container}>
-        <div style={{ textAlign: 'center', padding: '2rem', zIndex: 1 }}>
+        <div style={{ textAlign: "center", padding: "2rem", zIndex: 1 }}>
           Carregando...
         </div>
       </div>
@@ -292,13 +299,15 @@ const Account: React.FC = () => {
                 name="name"
                 value={form.name}
                 onChange={handleInputChange}
-                onFocus={() => handleFieldFocus('name')}
+                onFocus={() => handleFieldFocus("name")}
                 disabled={!editing}
                 maxLength={NAME_MAX_LENGTH}
                 className={errors.name ? styles.errorInput : ""}
                 placeholder="Fulano"
               />
-              {errors.name && <span className={styles.error}>{errors.name}</span>}
+              {errors.name && (
+                <span className={styles.error}>{errors.name}</span>
+              )}
             </div>
 
             <div className={styles.formGroup}>
@@ -310,13 +319,15 @@ const Account: React.FC = () => {
                 name="email"
                 value={form.email}
                 onChange={handleInputChange}
-                onFocus={() => handleFieldFocus('email')}
+                onFocus={() => handleFieldFocus("email")}
                 disabled={!editing}
                 maxLength={EMAIL_MAX_LENGTH}
                 className={errors.email ? styles.errorInput : ""}
                 placeholder="Email"
               />
-              {errors.email && <span className={styles.error}>{errors.email}</span>}
+              {errors.email && (
+                <span className={styles.error}>{errors.email}</span>
+              )}
             </div>
 
             {editing && (
@@ -328,7 +339,7 @@ const Account: React.FC = () => {
                     onClick={handleSaveProfile}
                     disabled={!isFormValid() || saving}
                   >
-                    {saving ? 'Salvando...' : 'Salvar Alterações'}
+                    {saving ? "Salvando..." : "Salvar Alterações"}
                   </button>
                   <button
                     type="button"
@@ -353,16 +364,18 @@ const Account: React.FC = () => {
                 <div className={styles.actionBtnIcon}>
                   <EditIcon color="#5a5a5a" width="24" height="24" />
                 </div>
-                <span className={styles.actionBtnLabel}>Editar Informações</span>
+                <span className={styles.actionBtnLabel}>
+                  Editar Informações
+                </span>
               </button>
 
               <button
                 className={styles.actionBtn}
-                onClick={() => navigate('/edit-children')}
+                onClick={() => navigate("/edit-children")}
                 title="Editar Filhos"
               >
                 <div className={styles.actionBtnIcon}>
-                  <Person sx={{ color: '#5a5a5a', fontSize: 28 }} />
+                  <Person sx={{ color: "#5a5a5a", fontSize: 28 }} />
                 </div>
                 <span className={styles.actionBtnLabel}>Editar Filhos</span>
               </button>

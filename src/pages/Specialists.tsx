@@ -14,8 +14,10 @@ import SpecialistService from "../services/SpecialistService";
 import type { Specialist } from "../types/specialist";
 import { useAuth } from "../context/AuthContext";
 import EditIcon from "@mui/icons-material/Edit";
+import { useNavigate } from "react-router-dom";
 import userService from "../services/userService";
 import type { UserResponseDto } from "../types/user";
+import authService from "../services/authService";
 
 const ITEMS_PER_PAGE = 5;
 
@@ -65,8 +67,8 @@ const normalizeSpecialistsResponse = (raw: any[]): Specialist[] => {
 };
 
 const Specialists: React.FC = () => {
-  const { userType } = useAuth();
-  const isAdmin = userType === "admin";
+  const navigate = useNavigate()
+  const isAdmin = authService.getCurrentUserType() === "admin"
   const [userData, setUserData] = useState<UserResponseDto | null>(null);
   const [userLoading, setUserLoading] = useState(true);
   const [specialists, setSpecialists] = useState<Specialist[]>([]);
@@ -172,6 +174,10 @@ const Specialists: React.FC = () => {
     },
     [loadMore, loading, loadingMore, hasMore, error]
   );
+
+  const handleEditSpecialist = (userId: string) => {
+    navigate(`/admin/edit-specialists/${userId}`);
+  };
 
   return (
     <div>
@@ -297,7 +303,7 @@ const Specialists: React.FC = () => {
                           <button
                             className={styles.editBtn}
                             aria-label="Editar especialista"
-                            onClick={() => {}}
+                            onClick={() => handleEditSpecialist(s.user_id)}
                           >
                             <EditIcon className={styles.editIcon} />
                           </button>

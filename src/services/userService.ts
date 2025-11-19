@@ -80,7 +80,7 @@ class UserService {
     if (!userId) throw new Error("User ID not found");
 
     const res = await fetch(`${API_BASE_URL}/user/${userId}`, {
-      method: "PUT",
+      method: 'PATCH',
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,

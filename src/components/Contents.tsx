@@ -86,25 +86,14 @@ const Contents: React.FC = () => {
     loadUserData();
   }, []);
 
-  const mapToBucket = (age: string): string | null => {
-    const a = age.toLowerCase();
-    if (
-      a.includes("até 3") ||
-      a.includes("4 a 6") ||
-      a.includes("5-7") ||
-      a.includes("8-10") ||
-      a.includes("9-12") ||
-      a.includes("7 a 12") ||
-      a.includes("crian")
-    ) return "9-12 anos";
-    if (
-      a.includes("13-15") ||
-      a.includes("13 a 15") ||
-      a.includes("13 a 17") ||
-      a.includes("adolesc")
-    ) return "13-15 anos";
-    return null;
-  };
+const mapToBucket = (age: string): string | null => {
+  const a = age.toLowerCase();
+  if (a.includes("até 3 anos")) return "até 3 anos";
+  if (a.includes("4 a 6 anos")) return "4 a 6 anos";
+  if (a.includes("7 a 12 anos")) return "7 a 12 anos";
+  if ( a.includes("13 a 17 anos")) return "13 a 17 anos";
+  return null;
+};
 
   // Carregar dados do usuário e configurar filtros
   useEffect(() => {

@@ -20,6 +20,7 @@ async function bootstrap() {
   app.enableCors({
     origin: [
       'https://cora-frontend-xi.vercel.app',
+      'https://cora-api.lucasdellatorre.work',
       'http://localhost:5173',
       'http://localhost:3000',
       'http://localhost:4200',

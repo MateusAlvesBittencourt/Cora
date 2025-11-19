@@ -127,7 +127,6 @@ const Registration: React.FC = () => {
 
     const allFieldsFilled = Boolean(
       updatedUserData.fullName &&
-      updatedUserData.phone &&
       updatedUserData.email &&
       updatedUserData.birthDate &&
       updatedUserData.password &&

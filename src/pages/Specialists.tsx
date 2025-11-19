@@ -12,7 +12,6 @@ import SearchBar from "../components/SearchBar";
 import EmptyState from "../components/EmptyState";
 import SpecialistService from "../services/SpecialistService";
 import type { Specialist } from "../types/specialist";
-import { useAuth } from "../context/AuthContext";
 import EditIcon from "@mui/icons-material/Edit";
 import { useNavigate } from "react-router-dom";
 import userService from "../services/userService";
@@ -70,11 +69,9 @@ const Specialists: React.FC = () => {
   const navigate = useNavigate()
   const isAdmin = authService.getCurrentUserType() === "admin"
   const [userData, setUserData] = useState<UserResponseDto | null>(null);
-  const [userLoading, setUserLoading] = useState(true);
   const [specialists, setSpecialists] = useState<Specialist[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [debouncedValue, setDebouncedValue] = useState<string | undefined>();
-  const delay = 500;
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState(false);
@@ -126,8 +123,6 @@ const Specialists: React.FC = () => {
           setUserData(user);
         } catch (err) {
           console.error("Erro ao carregar usuário:", err);
-        } finally {
-          setUserLoading(false);
         }
       };
   

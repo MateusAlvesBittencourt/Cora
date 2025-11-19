@@ -97,11 +97,6 @@ const confirmDelete = () => {
   console.log("Confirmar exclusão"); // aqui vai sua lógica de deleção
   setShowDeleteModal(false);
 };
-
-// Cancela exclusão
-const cancelDelete = () => {
-  setShowDeleteModal(false);
-};
   
   const [posts, setPosts] = useState<ForumPost[]>([]);
   const [loading, setLoading] = useState(true);

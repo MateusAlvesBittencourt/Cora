@@ -1,7 +1,6 @@
 import React from "react";
 import ReactDOM from "react-dom";
 import "../styles/ConfirmDeleteModal.css";
-import { colors } from "@mui/material";
 
 interface ConfirmDeleteModalProps {
   isOpen: boolean;

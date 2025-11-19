@@ -1,13 +1,13 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import FatCircleIcon from "../icons/FatCircleIcon";
-import CircleIcon from "../icons/CircleIcon";
-import RedHeartIcon from "../icons/RedHeartIcon";
-import CircleGreenHeartIcon from "../icons/CircleGreenHeartIcon";
-import ArrowIcon from "../icons/ArrowIcon";
-import "../styles/Registration.css";
 import CoraGroupImage from "../assets/CoraGroup.png";
 import AvatarSelectorModal from "../components/AvatarSelectorModal";
+import ArrowIcon from "../icons/ArrowIcon";
+import CircleGreenHeartIcon from "../icons/CircleGreenHeartIcon";
+import CircleIcon from "../icons/CircleIcon";
+import FatCircleIcon from "../icons/FatCircleIcon";
+import RedHeartIcon from "../icons/RedHeartIcon";
+import "../styles/Registration.css";
 
 const Registration: React.FC = () => {
   const navigate = useNavigate();
@@ -17,7 +17,6 @@ const Registration: React.FC = () => {
 
   const [userData, setUserData] = useState({
     fullName: "",
-    phone: "",
     email: "",
     birthDate: "",
     password: "",
@@ -37,16 +36,6 @@ const Registration: React.FC = () => {
     const updatedChildren = [...children];
     updatedChildren.splice(index, 1);
     setChildren(updatedChildren);
-  };
-
-  const validatePhone = (phone: string): string => {
-    const numbersOnly = phone.replace(/\D/g, "");
-
-    if (numbersOnly.length < 10 || numbersOnly.length > 11) {
-      return "Telefone inválido. Digite DDD + número (mínimo 10 dígitos)";
-    }
-
-    return "";
   };
 
   const validateEmail = (email: string): string => {
@@ -115,9 +104,6 @@ const Registration: React.FC = () => {
 
     let errorMessage = "";
     switch (name) {
-      case "phone":
-        errorMessage = validatePhone(value);
-        break;
       case "email":
         errorMessage = validateEmail(value);
         break;
@@ -140,11 +126,10 @@ const Registration: React.FC = () => {
 
     const allFieldsFilled = Boolean(
       updatedUserData.fullName &&
-        updatedUserData.phone &&
-        updatedUserData.email &&
-        updatedUserData.birthDate &&
-        updatedUserData.password &&
-        updatedUserData.confirmPassword,
+      updatedUserData.email &&
+      updatedUserData.birthDate &&
+      updatedUserData.password &&
+      updatedUserData.confirmPassword,
     );
 
     const hasNoErrors = Object.values(newErrors).every((error) => !error);
@@ -302,20 +287,20 @@ const Registration: React.FC = () => {
         />
 
         <img
-              src={CoraGroupImage}
-              alt="Grupo Cora"
-              className="cora-group-image"
-            />
+          src={CoraGroupImage}
+          alt="Grupo Cora"
+          className="cora-group-image"
+        />
       </div>
 
       {step === 1 ? (
         <div className="registration-content">
-          
+
 
           <div className="form-section">
             <h1 className="registration-title">Faça seu cadastro!</h1>
-            
-            <div className="AvatarSelectorModal"><AvatarSelectorModal/></div>
+
+            <div className="AvatarSelectorModal"><AvatarSelectorModal /></div>
 
             <form
               onSubmit={(e) => {
@@ -325,13 +310,6 @@ const Registration: React.FC = () => {
 
                 if (!userData.fullName) {
                   newErrors.fullName = "Nome completo é obrigatório";
-                }
-
-                if (!userData.phone) {
-                  newErrors.phone = "Telefone é obrigatório";
-                } else {
-                  const phoneError = validatePhone(userData.phone);
-                  if (phoneError) newErrors.phone = phoneError;
                 }
 
                 if (!userData.email) {
@@ -384,12 +362,12 @@ const Registration: React.FC = () => {
                   value={userData.fullName}
                   onChange={handleUserDataChange}
                   onKeyDown={(e) => {
-                    if(/[0-9]/.test(e.key)) e.preventDefault();
+                    if (/[0-9]/.test(e.key)) e.preventDefault();
                   }}
                   placeholder="Nome Completo"
                   required
                 />
-               
+
                 {errors.fullName && (
                   <span className="error-message">{errors.fullName}</span>
                 )}
@@ -470,9 +448,8 @@ const Registration: React.FC = () => {
 
               <button
                 type="submit"
-                className={`confirmar-button ${
-                  formCompleted ? "completed" : ""
-                }`}
+                className={`confirmar-button ${formCompleted ? "completed" : ""
+                  }`}
               >
                 Próximo
               </button>

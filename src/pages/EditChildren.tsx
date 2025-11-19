@@ -186,10 +186,6 @@ const EditChildren: React.FC = () => {
       setChildren(mappedChildren);
       setShowSaveModal(true);
 
-      setTimeout(() => {
-        navigate("/account");
-      }, 1500);
-
     } catch (error: unknown) {
       console.error("Erro ao salvar filhos:", error);
       const message =

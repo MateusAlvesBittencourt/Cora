@@ -192,6 +192,27 @@ const SpecialistEdit: React.FC = () => {
     }
   };
 
+  const buildUpdatePayload = () => {
+  const payload: Record<string, string> = {};
+
+  const nome = formData.nome?.trim();
+  if (nome) payload.full_name = nome;
+
+  const especialidade = formData.especialidade?.trim();
+  if (especialidade) payload.specialty = especialidade;
+
+  const biografia = formData.biografia?.trim();
+  if (biografia) payload.biography = biografia;
+
+  const numeroConselho = formData.numeroConselho?.trim();
+  if (numeroConselho) payload.council_number = numeroConselho;
+
+  const foto = formData.foto?.trim();
+  if (foto) payload.photo = foto;
+
+  return payload;
+};
+
   const validate = useCallback((): FormErrors => {
     const validationErrors: FormErrors = {};
 
@@ -232,33 +253,27 @@ const SpecialistEdit: React.FC = () => {
 
     setIsSubmitting(true);
 
-    try {
-      const payload = {
-        name: formData.nome.trim(),
-        email: formData.email.trim(),
-        specialty: formData.especialidade.trim(),
-        description: formData.biografia.trim(),
-        council_number: formData.numeroConselho.trim(),
-        profile_picture: formData.foto.trim() || undefined,
-        ...(formData.senha && { password: formData.senha }),
-      };
+   try {
+  if (!id) return;
 
-      if (id) {
-        await SpecialistService.updateSpecialist(id, payload);
-        setSuccess(true);
-        setTimeout(() => navigate("/specialist"), 2000);
-      }
-    } catch (error: unknown) {
-      console.error("Erro ao atualizar especialista:", error);
-      setErrors({
-        geral:
-          error instanceof Error
-            ? error.message
-            : "Falha ao atualizar especialista. Tente novamente.",
-      });
-    } finally {
-      setIsSubmitting(false);
-    }
+  const payload = buildUpdatePayload();
+
+  const res = await SpecialistService.updateSpecialist(id, payload);
+  console.log("res", res);
+
+  setSuccess(true);
+  setTimeout(() => navigate("/admin/specialists"), 2000);
+} catch (error: unknown) {
+  console.error("Erro ao atualizar especialista:", error);
+  setErrors({
+    geral:
+      error instanceof Error
+        ? error.message
+        : "Falha ao atualizar especialista. Tente novamente.",
+  });
+} finally {
+  setIsSubmitting(false);
+}
   };
 
   const handleDelete = async () => {
@@ -489,9 +504,8 @@ const SpecialistEdit: React.FC = () => {
               </button>
               <button
                 type="submit"
-                className={`${styles.salvarButton} ${
-                  !isFormValid() || isSubmitting ? styles.disabledButton : ""
-                }`}
+                className={`${styles.salvarButton} ${!isFormValid() || isSubmitting ? styles.disabledButton : ""
+                  }`}
                 disabled={!isFormValid() || isSubmitting}
               >
                 {isSubmitting ? "Salvando..." : "Salvar"}

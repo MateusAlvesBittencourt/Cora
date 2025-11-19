@@ -53,8 +53,9 @@ function App() {
             }
           />
 
+          { /*  PARENT  */}
+
           <Route element={<PrivateRoute />}>
-            
             <Route path="/edit-children" element={<EditChildren />} />
             <Route path="/post-question" element={<PostYourQuestion />} />
             <Route path="/view-module/:id" element={<ViewModule />} />
@@ -68,8 +69,10 @@ function App() {
             </Route>
           </Route>
 
+          { /*  ADMIN  */}
+
           <Route element={<PrivateRoute allowedRoles={['admin']} />}>
-          <Route path="/create-module" element={<Module />} />
+            <Route path="/create-module" element={<Module />} />
             <Route path="/admin" element={<AdminLayout />}>
               <Route path="specialist-registration" element={<SpecialistRegistration />} />
               <Route path="specialists" element={<Specialists />} />

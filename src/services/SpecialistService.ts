@@ -110,17 +110,17 @@ class SpecialistService {
 
   async updateSpecialist(
     id: string,
-    data: Partial<Specialist>
-  ): Promise<Specialist> {
+    data: Partial<any>
+  ): Promise<any> {
     const token = this.getAuthToken();
     if (!token) {
       console.warn("No auth token found; running mock update");
-      return { ...(data as Specialist), user_id: id } as Specialist;
+      return { ...(data as any), user_id: id } as any;
     }
 
     try {
-      const response = await fetch(`${API_URL}/specialists/${id}`, {
-        method: "PUT",
+      const response = await fetch(`${API_URL}/user/specialists/${id}`, {
+        method: "PATCH",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
@@ -128,14 +128,16 @@ class SpecialistService {
         body: JSON.stringify(data),
       });
 
+      console.log('response', response)
+
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
 
       const result = await response.json();
-      return result as Specialist;
+      return result;
     } catch {
-      return { ...(data as Specialist), user_id: id } as Specialist;
+      return { ...(data), user_id: id };
     }
   }
 

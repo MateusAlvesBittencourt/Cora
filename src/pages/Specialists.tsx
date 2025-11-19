@@ -17,6 +17,7 @@ import EditIcon from "@mui/icons-material/Edit";
 import { useNavigate } from "react-router-dom";
 import userService from "../services/userService";
 import type { UserResponseDto } from "../types/user";
+import authService from "../services/authService";
 
 const ITEMS_PER_PAGE = 5;
 
@@ -66,9 +67,8 @@ const normalizeSpecialistsResponse = (raw: any[]): Specialist[] => {
 };
 
 const Specialists: React.FC = () => {
-  const { userType } = useAuth();
   const navigate = useNavigate()
-  const isAdmin = userType === "admin";
+  const isAdmin = authService.getCurrentUserType() === "admin"
   const [userData, setUserData] = useState<UserResponseDto | null>(null);
   const [userLoading, setUserLoading] = useState(true);
   const [specialists, setSpecialists] = useState<Specialist[]>([]);

@@ -16,7 +16,6 @@ import { CameraAlt, Person } from "@mui/icons-material";
 
 interface FormData {
   name: string;
-  phone: string;
   email: string;
   avatarUrl: string;
 }
@@ -34,7 +33,6 @@ const Account: React.FC = () => {
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState<FormData>({ 
     name: '', 
-    phone: '', 
     email: '', 
     avatarUrl: '' 
   });
@@ -43,23 +41,10 @@ const Account: React.FC = () => {
   const [successMsg, setSuccessMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [previewUrl, setPreviewUrl] = useState<string>('');
-  const PHONE_MAX_LENGTH = 13;
   const EMAIL_MAX_LENGTH = 100;
   const NAME_MAX_LENGTH = 50;
 
-  const formatPhone = (digits: string) => {
-    if (!digits) return '';
-    const d = digits.replace(/\D/g, '').slice(0, PHONE_MAX_LENGTH);
-    const area = d.slice(0, 2);
-    const rest = d.slice(2);
-    if (!rest) return `(${area}`;
-    if (rest.length <= 5) {
-      return `(${area}) ${rest}`;
-    }
-    const part1 = rest.slice(0, 5);
-    const part2 = rest.slice(5, 9);
-    return `(${area}) ${part1}${part2 ? `-${part2}` : ''}`;
-  };
+  
 
   useEffect(() => {
     const loadProfile = async () => {
@@ -70,7 +55,6 @@ const Account: React.FC = () => {
         if (data) {
           const formData = {
             name: data?.name || data?.userName || '',
-            phone: data?.phone || data?.telephone || '',
             email: data?.email || '',
             avatarUrl: data?.avatarUrl || data?.profile_picture || '',
           };
@@ -111,13 +95,6 @@ const Account: React.FC = () => {
       newErrors.email = 'E-mail inválido';
     }
 
-    if (data.phone?.trim()) {
-      const phoneRegex = /^\(?(\d{2})\)?[\s-]?(\d{4,5})[\s-]?(\d{4})$/;
-      if (!phoneRegex.test(data.phone.replace(/\D/g, ''))) {
-        newErrors.phone = 'Telefone inválido. Use formato: (DD) 9XXXX-XXXX';
-      }
-    }
-
     return newErrors;
   };
 
@@ -138,12 +115,10 @@ const Account: React.FC = () => {
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     let newValue = value;
-    if (name === 'phone') {
-      newValue = value.replace(/\D/g, '').slice(0, PHONE_MAX_LENGTH);
+    if (name === 'email') {
+      newValue = value.slice(0, EMAIL_MAX_LENGTH);
     } else if (name === 'name') {
       newValue = value.slice(0, NAME_MAX_LENGTH);
-    } else if (name === 'email') {
-      newValue = value.slice(0, EMAIL_MAX_LENGTH);
     }
 
     setForm(prev => ({ ...prev, [name]: newValue }));
@@ -350,23 +325,6 @@ const Account: React.FC = () => {
                 placeholder="Fulano"
               />
               {errors.name && <span className={styles.error}>{errors.name}</span>}
-            </div>
-
-            <div className={styles.formGroup}>
-              <label className={styles.label}>
-                Telefone{editing && <span className={styles.required}>*</span>}
-              </label>
-              <input
-                type="tel"
-                name="phone"
-                value={formatPhone(form.phone)}
-                onChange={handleInputChange}
-                onFocus={() => handleFieldFocus('phone')}
-                disabled={!editing}
-                className={errors.phone ? styles.errorInput : ""}
-                placeholder="(51) xxxxx-xxxx"
-              />
-              {errors.phone && <span className={styles.error}>{errors.phone}</span>}
             </div>
 
             <div className={styles.formGroup}>

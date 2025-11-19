@@ -91,6 +91,8 @@ const ForumContent: React.FC = () => {
   const [cursor, setCursor] = useState<string | null>(null);
   const [hasMore, setHasMore] = useState(true);
   const navigate = useNavigate();
+  const [debouncedValue, setDebouncedValue] = useState<string | undefined>();
+  const delay = 500;
   const [isSmallScreen, setIsSmallScreen] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     return window.innerWidth <= 840;
@@ -123,6 +125,14 @@ const ForumContent: React.FC = () => {
     }
   }, [cursor, hasMore, loadingMore, searchTerm]);
 
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedValue(searchTerm);
+    }, delay);
+
+    return () => clearTimeout(handler);
+  }, [searchTerm, delay]);
+
   const observer = useRef<IntersectionObserver | null>(null);
   const loadMoreRef = useCallback((node: HTMLDivElement | null) => {
     if (loading || loadingMore) return;
@@ -145,7 +155,7 @@ const ForumContent: React.FC = () => {
       try {
         const apiFilter = selectedCategory === 'Suas perguntas' ? 'mine' : selectedCategory === 'Recentes' ? 'recent' : 'all';
         const response = await forumService.getPosts({
-          search: searchTerm || undefined,
+          search: debouncedValue || undefined,
           filter: apiFilter as 'all' | 'recent' | 'mine',
           cursor: null,
           take: POSTS_PER_PAGE,
@@ -161,7 +171,7 @@ const ForumContent: React.FC = () => {
         setLoading(false);
       }
     })();
-  }, [searchTerm, selectedCategory]);
+  }, [debouncedValue, selectedCategory]);
 
   useEffect(() => {
     handleInitialLoad();

@@ -1,16 +1,4 @@
-import type { SVGProps } from "react";
-
-interface TrashIconProps extends SVGProps<SVGSVGElement> {
-  width?: string | number;
-  height?: string | number;
-  className?: string;
-}
-
-const TrashIcon = ({
-  width = "9.8rem",
-  height = "10.1rem",
-  ...props
-}: TrashIconProps) => (
+const TrashIcon = () => (
   <svg
     width="17"
     height="22"

@@ -9,7 +9,6 @@ import AdminContents from "./pages/AdminContents";
 import Contents from "./pages/Contents";
 import EditChildren from "./pages/EditChildren";
 import Forum from "./pages/Forum";
-import ForumAdmin from "./pages/ForumAdmin";
 import Login from "./pages/Login";
 import PostYourQuestion from "./pages/PostYourQuestion";
 import Registration from "./pages/Registration";

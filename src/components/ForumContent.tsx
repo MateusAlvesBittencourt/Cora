@@ -111,7 +111,6 @@ const ForumContent: React.FC = () => {
   const [posts, setPosts] = useState<ForumPost[]>([]);
   const [loading, setLoading] = useState(true);
   const [userData, setUserData] = useState<UserResponseDto | null>(null);
-  const [userLoading, setUserLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState<"Todas" | "Recentes" | "Suas perguntas">("Todas");
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [error, setError] = useState(false);
@@ -182,8 +181,6 @@ const ForumContent: React.FC = () => {
         setUserData(user);
       } catch (err) {
         console.error("Erro ao carregar usuário:", err);
-      } finally {
-        setUserLoading(false);
       }
     };
 

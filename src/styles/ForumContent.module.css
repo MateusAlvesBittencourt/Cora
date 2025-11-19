@@ -10,6 +10,14 @@
   flex-direction: column;
 }
 
+.username {
+  max-width: 320px;
+  display: inline-block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .backgroundElements,
 .characterImages {
   position: fixed;

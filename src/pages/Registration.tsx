@@ -1,14 +1,14 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import FatCircleIcon from "../icons/FatCircleIcon";
-import CircleIcon from "../icons/CircleIcon";
-import RedHeartIcon from "../icons/RedHeartIcon";
-import CircleGreenHeartIcon from "../icons/CircleGreenHeartIcon";
-import ArrowIcon from "../icons/ArrowIcon";
-import "../styles/Registration.css";
 import CoraGroupImage from "../assets/CoraGroup.png";
 import AvatarSelectorModal from "../components/AvatarSelectorModal";
+import ArrowIcon from "../icons/ArrowIcon";
+import CircleGreenHeartIcon from "../icons/CircleGreenHeartIcon";
+import CircleIcon from "../icons/CircleIcon";
+import FatCircleIcon from "../icons/FatCircleIcon";
+import RedHeartIcon from "../icons/RedHeartIcon";
 import userService from "../services/userService";
+import "../styles/Registration.css";
 
 const Registration: React.FC = () => {
   const navigate = useNavigate();
@@ -18,7 +18,6 @@ const Registration: React.FC = () => {
 
   const [userData, setUserData] = useState({
     fullName: "",
-    phone: "",
     email: "",
     birthDate: "",
     password: "",
@@ -38,16 +37,6 @@ const Registration: React.FC = () => {
     const updatedChildren = [...children];
     updatedChildren.splice(index, 1);
     setChildren(updatedChildren);
-  };
-
-  const validatePhone = (phone: string): string => {
-    const numbersOnly = phone.replace(/\D/g, "");
-
-    if (numbersOnly.length < 10 || numbersOnly.length > 11) {
-      return "Telefone inválido. Digite DDD + número (mínimo 10 dígitos)";
-    }
-
-    return "";
   };
 
   const validateEmail = (email: string): string => {
@@ -116,9 +105,6 @@ const Registration: React.FC = () => {
 
     let errorMessage = "";
     switch (name) {
-      case "phone":
-        errorMessage = validatePhone(value);
-        break;
       case "email":
         errorMessage = validateEmail(value);
         break;
@@ -141,7 +127,6 @@ const Registration: React.FC = () => {
 
     const allFieldsFilled = Boolean(
       updatedUserData.fullName &&
-      updatedUserData.phone &&
       updatedUserData.email &&
       updatedUserData.birthDate &&
       updatedUserData.password &&
@@ -348,10 +333,7 @@ const Registration: React.FC = () => {
           <div className="form-section">
             <h1 className="registration-title">Faça seu cadastro!</h1>
 
-            <div className="AvatarSelectorModal">
-              <AvatarSelectorModal />
-            </div>
-            
+            <div className="AvatarSelectorModal"><AvatarSelectorModal /></div>
 
             <form
               onSubmit={(e) => {
@@ -361,13 +343,6 @@ const Registration: React.FC = () => {
 
                 if (!userData.fullName) {
                   newErrors.fullName = "Nome completo é obrigatório";
-                }
-
-                if (!userData.phone) {
-                  newErrors.phone = "Telefone é obrigatório";
-                } else {
-                  const phoneError = validatePhone(userData.phone);
-                  if (phoneError) newErrors.phone = phoneError;
                 }
 
                 if (!userData.email) {
@@ -428,24 +403,6 @@ const Registration: React.FC = () => {
 
                 {errors.fullName && (
                   <span className="error-message">{errors.fullName}</span>
-                )}
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="phone">
-                  Telefone<span className="required">*</span>
-                </label>
-                <input
-                  type="tel"
-                  id="phone"
-                  name="phone"
-                  value={userData.phone}
-                  onChange={handleUserDataChange}
-                  placeholder="DDD + número (Ex: 99 99999-9999)"
-                  required
-                />
-                {errors.phone && (
-                  <span className="error-message">{errors.phone}</span>
                 )}
               </div>
 

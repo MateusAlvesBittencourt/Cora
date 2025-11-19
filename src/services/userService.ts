@@ -1,4 +1,5 @@
-import type { UserResponseDto } from "../types/user";
+// src/services/userService.ts
+import type { ChildDto, UserResponseDto } from "../types/user";
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
@@ -148,6 +149,35 @@ class UserService {
     }
   }
 
+  async updateChildren(
+    children: {
+      child_id?: string;
+      name: string;
+      birth_date: string; // YYYY-MM-DD
+    }[]
+  ): Promise<ChildDto[]> {
+    const token = this.getAuthToken();
+
+    if (!token) throw new Error("Authentication required");
+
+    const res = await fetch(`${API_BASE_URL}/user/children`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      mode: "cors",
+      body: JSON.stringify({ children }),
+    });
+
+    const json = await res.json().catch(() => null);
+
+    if (!res.ok) {
+      throw new Error(json?.message || `HTTP error ${res.status}`);
+    }
+
+    return json as ChildDto[];
+  }
 }
 
 export default new UserService();

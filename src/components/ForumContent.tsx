@@ -151,19 +151,19 @@ const ForumContent: React.FC = () => {
   }, [loadMorePosts, loading, loadingMore, hasMore, error]);
 
   useEffect(() => {
-  const fetchUser = async () => {
-    try {
-      const user = await userService.getCurrentUser();
-      setUserData(user);
-    } catch (err) {
-      console.error("Erro ao carregar usuário:", err);
-    } finally {
-      setUserLoading(false);
-    }
-  };
+    const fetchUser = async () => {
+      try {
+        const user = await userService.getCurrentUser();
+        setUserData(user);
+      } catch (err) {
+        console.error("Erro ao carregar usuário:", err);
+      } finally {
+        setUserLoading(false);
+      }
+    };
 
   fetchUser();
-}, []);
+  }, []);
 
   const handleInitialLoad = useCallback(() => {
     setLoading(true);

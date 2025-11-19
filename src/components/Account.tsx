@@ -1,18 +1,19 @@
-import React, { useState, useEffect } from 'react';
-import styles from '../styles/Account.module.css';
+import { Person } from "@mui/icons-material";
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import userService from '../services/userService';
-import authService from '../services/authService';
 import coraImg from '../assets/Cora.png';
 import coraTitle from '../assets/CoraTitle.png';
-import CircleIcon from "../icons/CircleIcon";
-import FatCircleIcon from "../icons/FatCircleIcon";
-import RedHeartIcon from "../icons/RedHeartIcon";
+import AvatarSelectorModal from "../components/AvatarSelectorModal";
 import CircleGreenHeartIcon from "../icons/CircleGreenHeartIcon";
-import EditIcon from "../icons/EditIcon";
+import CircleIcon from "../icons/CircleIcon";
 import DeleteIcon from "../icons/DeleteIcon";
+import EditIcon from "../icons/EditIcon";
+import FatCircleIcon from "../icons/FatCircleIcon";
 import LogoutIcon from "../icons/LogoutIcon";
-import { CameraAlt, Person } from "@mui/icons-material";
+import RedHeartIcon from "../icons/RedHeartIcon";
+import authService from '../services/authService';
+import userService from '../services/userService';
+import styles from '../styles/Account.module.css';
 
 interface FormData {
   name: string;
@@ -31,38 +32,32 @@ const Account: React.FC = () => {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [form, setForm] = useState<FormData>({ 
-    name: '', 
-    email: '', 
-    avatarUrl: '' 
+  const [form, setForm] = useState<FormData>({
+    name: '',
+    email: '',
+    avatarUrl: ''
   });
   const [initialForm, setInitialForm] = useState<FormData>(form);
   const [errors, setErrors] = useState<FormErrors>({});
   const [successMsg, setSuccessMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
-  const [previewUrl, setPreviewUrl] = useState<string>('');
   const EMAIL_MAX_LENGTH = 100;
   const NAME_MAX_LENGTH = 50;
-
-  
 
   useEffect(() => {
     const loadProfile = async () => {
       try {
         setLoading(true);
         const data = await userService.getProfile();
-        
+
         if (data) {
-          const formData = {
+          const formData: FormData = {
             name: data?.name || data?.userName || '',
             email: data?.email || '',
             avatarUrl: data?.avatarUrl || data?.profile_picture || '',
           };
           setForm(formData);
           setInitialForm(formData);
-          if (formData.avatarUrl) {
-            setPreviewUrl(formData.avatarUrl);
-          }
         }
       } catch (err) {
         console.error('Erro ao obter perfil:', err);
@@ -139,28 +134,9 @@ const Account: React.FC = () => {
     if (errorMsg) setErrorMsg('');
   };
 
-  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    const allowedTypes = ['image/png', 'image/jpeg', 'image/webp'];
-    if (!allowedTypes.includes(file.type)) {
-      setErrorMsg('Formato de imagem inválido. Use PNG, JPG/JPEG ou WEBP.');
-      const inputEl = e.target as HTMLInputElement | null;
-      if (inputEl) inputEl.value = '';
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setPreviewUrl(reader.result as string);
-    };
-    reader.readAsDataURL(file);
-  };
-
   const handleSaveProfile = async () => {
     const newErrors = validateForm(form);
-    
+
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
       return;
@@ -171,8 +147,10 @@ const Account: React.FC = () => {
       await userService.updateProfile({
         name: form.name,
         email: form.email,
+        // se o backend aceitar avatar, pode enviar aqui também:
+        // profile_picture: form.avatarUrl,
       });
-      
+
       setInitialForm(form);
       setEditing(false);
       setSuccessMsg('Dados salvos com sucesso!');
@@ -192,7 +170,6 @@ const Account: React.FC = () => {
     setForm(initialForm);
     setEditing(false);
     setErrors({});
-    setPreviewUrl(form.avatarUrl);
   };
 
   const handleDeleteAccount = async () => {
@@ -287,26 +264,23 @@ const Account: React.FC = () => {
         </div>
 
         <div className={styles.rightSide}>
-          <label className={styles.avatarUpload}>
-            <input 
-              type="file" 
-              accept="image/png,image/jpeg,image/webp,image/" 
-              onChange={handleAvatarChange} 
-              hidden 
+          {/* Avatar usando o seletor de avatares, sem upload de arquivo */}
+          <div className={styles.avatarUpload}>
+            <AvatarSelectorModal
+              initialSelected={form.avatarUrl}
+              onSelect={
+                editing
+                  ? (id: string) =>
+                    setForm(prev => ({
+                      ...prev,
+                      avatarUrl: id,
+                    }))
+                  : undefined
+              }
+              size={120}
               disabled={!editing}
             />
-            <div className={styles.avatarCircle}>
-              {previewUrl ? (
-                <img
-                  src={previewUrl}
-                  alt="Avatar"
-                  className={styles.avatarPreview}
-                />
-              ) : (
-                <CameraAlt fontSize="large" />
-              )}
-            </div>
-          </label>
+          </div>
 
           <form className={styles.form}>
             <div className={styles.formGroup}>
@@ -420,46 +394,52 @@ const Account: React.FC = () => {
       </div>
 
       {showDeleteModal && (
-          <div className={styles.modalOverlay} onClick={() => !saving && setShowDeleteModal(false)}>
-            <div className={styles.modal} onClick={e => e.stopPropagation()}>
-              <h3>Excluir Conta</h3>
-              <p>Deseja deletar sua conta?</p>
-              <div className={styles.modalButtons}>
-                <button 
-                  onClick={() => setShowDeleteModal(false)}
-                  disabled={saving}
-                >
-                  Cancelar
-                </button>
-                <button 
-                  onClick={handleDeleteAccount}
-                  disabled={saving}
-                >
-                  {saving ? 'Deletando...' : 'Confirmar'}
-                </button>
-              </div>
+        <div
+          className={styles.modalOverlay}
+          onClick={() => !saving && setShowDeleteModal(false)}
+        >
+          <div className={styles.modal} onClick={e => e.stopPropagation()}>
+            <h3>Excluir Conta</h3>
+            <p>Deseja deletar sua conta?</p>
+            <div className={styles.modalButtons}>
+              <button
+                onClick={() => setShowDeleteModal(false)}
+                disabled={saving}
+              >
+                Cancelar
+              </button>
+              <button
+                onClick={handleDeleteAccount}
+                disabled={saving}
+              >
+                {saving ? 'Deletando...' : 'Confirmar'}
+              </button>
             </div>
           </div>
-        )}
+        </div>
+      )}
 
-        {showLogoutModal && (
-          <div className={styles.modalOverlay} onClick={() => setShowLogoutModal(false)}>
-            <div className={styles.modal} onClick={e => e.stopPropagation()}>
-              <h3>Sair do Aplicativo</h3>
-              <p>Deseja sair do aplicativo?</p>
-              <div className={styles.modalButtons}>
-                <button onClick={() => setShowLogoutModal(false)}>
-                  Cancelar
-                </button>
-                <button 
-                  onClick={handleLogout}
-                >
-                  Confirmar
-                </button>
-              </div>
+      {showLogoutModal && (
+        <div
+          className={styles.modalOverlay}
+          onClick={() => setShowLogoutModal(false)}
+        >
+          <div className={styles.modal} onClick={e => e.stopPropagation()}>
+            <h3>Sair do Aplicativo</h3>
+            <p>Deseja sair do aplicativo?</p>
+            <div className={styles.modalButtons}>
+              <button onClick={() => setShowLogoutModal(false)}>
+                Cancelar
+              </button>
+              <button
+                onClick={handleLogout}
+              >
+                Confirmar
+              </button>
             </div>
           </div>
-        )}
+        </div>
+      )}
     </>
   );
 };

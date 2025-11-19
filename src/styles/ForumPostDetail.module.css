@@ -46,21 +46,26 @@
   border-top-right-radius: 30px;
   flex: 1;
   position: relative;
-  margin-top: 0;
+  /* overlap a bit with the red header to match the Figma look */
+  margin-top: -18px;
   overflow-y: auto;
   min-height: 0;
 }
 
 .content {
-  padding: 0 16px 20px 16px;
+  padding: 0 16px 28px 16px;
 }
 
 .heartIcon {
-  position: fixed;
-  bottom: -45px;
-  left: 15px;
-  z-index: 100;
-  transform: scale(0.1);
+  position: absolute;
+  bottom: 24px;
+  left: 28px;
+  z-index: 10;
+}
+
+.heartIcon svg {
+  width: 100px;
+  height: 100px;
 }
 
 /* Post Header Styles */
@@ -93,7 +98,7 @@
 }
 
 .authorName {
-  color: #777777;
+  color: #555555;
   font-size: 16px;
   font-weight: 500;
 }
@@ -105,15 +110,15 @@
 
 .postTitle {
   color: #777777;
-  font-size: 24px;
+  font-size: 28px;
   font-weight: 700;
-  margin: 0 0 20px 0;
+  margin: 0 0 22px 0;
   line-height: 1.3;
 }
 
 .postContent {
   color: #777777;
-  font-size: 16px;
+  font-size: 17px;
   line-height: 1.6;
   margin-bottom: 20px;
 }
@@ -168,7 +173,6 @@
   border: 1px solid #ccc;
   border-radius: 12px;
   background: #D9D9D9;
-  opacity: 50%;
   font-size: 16px;
   font-family: 'Alexandria', sans-serif;
   resize: none;
@@ -183,14 +187,14 @@
 }
 
 .replyTextarea::placeholder {
-  color: black;
+  color: #777777;
   font-family: 'Alexandria', sans-serif;
   font-size: 16px;
 }
 
 .replyTextarea:focus {
   outline: none;
-  background: #E5E5E5;
+  border-color: #DF3841;
 }
 
 .anonymousSection {
@@ -251,7 +255,6 @@
   background-color: white;
   transition: .4s;
   border-radius: 50%;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
 }
 
 input:checked + .slider {
@@ -270,7 +273,7 @@ input:checked + .slider:before {
 
 .submitButton {
   background: #61BC55;
-  color: black;
+  color: #000000;
   border: none;
   border-radius: 25px;
   padding: 14px 36px;
@@ -278,27 +281,18 @@ input:checked + .slider:before {
   font-weight: 600;
   cursor: pointer;
   font-family: 'Alexandria', sans-serif;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 12px rgba(97, 188, 85, 0.3);
+  transition: background-color 0.3s ease;
   min-width: 160px;
 }
 
 .submitButton:hover:not(.disabledButton) {
   background: #55a84a;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(97, 188, 85, 0.4);
-}
-
-.submitButton:active:not(.disabledButton) {
-  transform: translateY(0);
-  box-shadow: 0 2px 8px rgba(97, 188, 85, 0.3);
 }
 
 .disabledButton {
   background: #C7C7CC !important;
+  color: #666666 !important;
   cursor: not-allowed !important;
-  box-shadow: none !important;
-  transform: none !important;
 }
 
 /* Replies Section */
@@ -408,19 +402,23 @@ input:checked + .slider:before {
   }
 
   .content {
-    max-width: 800px;
+    max-width: 980px;
     margin: 0 auto;
     padding: 0 24px 25px 24px;
   }
 
   .postTitle {
-    font-size: 28px;
+    font-size: 32px;
   }
 
   .heartIcon {
-    left: 25px;
-    bottom: -50px;
-    transform: scale(1.3);
+    left: 40px;
+    bottom: 30px;
+  }
+
+  .heartIcon svg {
+    width: 120px;
+    height: 120px;
   }
 
   .submitButton {
@@ -432,61 +430,65 @@ input:checked + .slider:before {
 
 @media (max-width: 1366px) {
   .header {
-    height: 38px;
-    padding: 5px 8px;
+    height: 50px;
+    padding: 10px 12px;
   }
 
   .whiteContainer {
-    border-top-left-radius: 20px;
-    border-top-right-radius: 20px;
+    border-top-left-radius: 25px;
+    border-top-right-radius: 25px;
   }
 
   .heartIcon {
-    transform: scale(0.5);
-    bottom: -100px;
-    left: -75px;
+    bottom: 15px;
+    left: 15px;
+  }
+
+  .heartIcon svg {
+    width: 60px;
+    height: 60px;
   }
 
   .content {
-    padding: 0 10px 15px 10px;
+    padding: 0 12px 15px 12px;
   }
 
   .postHeader {
-    padding: 15px 0 12px 0;
+    padding: 20px 0 15px 0;
   }
 
   .postTitle {
-    font-size: 20px;
+    font-size: 22px;
     margin-bottom: 15px;
   }
 
   .authorName,
   .replyAuthor {
-    font-size: 14px;
+    font-size: 15px;
   }
 
   .postContent,
   .replyContent {
-    font-size: 14px;
+    font-size: 15px;
   }
 
   .keywordsLabel {
-    font-size: 14px;
+    font-size: 15px;
   }
 
   .keyword {
-    font-size: 12px;
-    padding: 4px 10px;
+    font-size: 13px;
+    padding: 5px 10px;
   }
 
   .replyTextarea {
-    font-size: 14px;
-    padding: 12px;
-    min-height: 100px;
+    font-size: 15px;
+    padding: 15px;
+    min-height: 110px;
   }
 
   .replyTextarea::placeholder {
-    font-size: 14px;
+    font-size: 15px;
   }
 
   .anonymousLabel {
@@ -494,9 +496,9 @@ input:checked + .slider:before {
   }
 
   .submitButton {
-    padding: 10px 24px;
-    font-size: 14px;
-    min-width: 140px;
+    padding: 12px 28px;
+    font-size: 15px;
+    min-width: 150px;
   }
 }
 
@@ -562,8 +564,8 @@ input:checked + .slider:before {
   }
 
   .avatar {
-    width: 32px;
-    height: 32px;
+    width: 36px;
+    height: 36px;
   }
 
   .keywordsSection {

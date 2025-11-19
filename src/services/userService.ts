@@ -20,11 +20,11 @@ type CreateUserPayload = {
 
 class UserService {
   private getAuthToken(): string | null {
-    return localStorage.getItem("accessToken");
+    return localStorage.getItem('accessToken');
   }
 
   private getUserId(): string | null {
-    return localStorage.getItem("userId");
+    return localStorage.getItem('userId');
   }
 
   async register(payload: CreateUserPayload): Promise<UserResponseDto> {
@@ -48,23 +48,23 @@ class UserService {
   async getProfile() {
     const token = this.getAuthToken();
     const userId = this.getUserId();
+    
+    if (!token) throw new Error('Authentication required');
+    if (!userId) throw new Error('User ID not found');
 
-    if (!token) throw new Error("Authentication required");
-    if (!userId) throw new Error("User ID not found");
-
-    const url = `${API_BASE_URL}/user`;
+    const url = `${API_BASE_URL}/user/${userId}`;
 
     const res = await fetch(url, {
-      method: "GET",
+      method: 'GET',
       headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
       },
-      mode: "cors",
+      mode: 'cors',
     });
-
+    
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
-
+    
     return res.json();
   }
 
@@ -80,7 +80,7 @@ class UserService {
     if (!userId) throw new Error("User ID not found");
 
     const res = await fetch(`${API_BASE_URL}/user/${userId}`, {
-      method: "PUT",
+      method: 'PATCH',
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
@@ -125,7 +125,10 @@ class UserService {
         throw new Error("No authentication token found");
       }
 
-      const response = await fetch(`${API_BASE_URL}/user`, {
+      const userId = this.getUserId();
+
+
+      const response = await fetch(`${API_BASE_URL}/user/${userId}`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",

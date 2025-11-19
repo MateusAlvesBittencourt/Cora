@@ -15,7 +15,8 @@ import VitorImg from "../assets/Vitor.png";
 import forumService from "../services/forumService";
 import type { Question } from "../types/forum";
 import { useNavigate } from 'react-router-dom';
-
+import userService from "../services/userService";
+import type { UserResponseDto } from "../types/user";
 
 
 type ForumPost = {
@@ -84,6 +85,8 @@ const truncateName = (fullName: string, maxChars = 30) => {
 const ForumContent: React.FC = () => {
   const [posts, setPosts] = useState<ForumPost[]>([]);
   const [loading, setLoading] = useState(true);
+  const [userData, setUserData] = useState<UserResponseDto | null>(null);
+  const [userLoading, setUserLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState<"Todas" | "Recentes" | "Suas perguntas">("Todas");
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [error, setError] = useState(false);
@@ -91,6 +94,8 @@ const ForumContent: React.FC = () => {
   const [cursor, setCursor] = useState<string | null>(null);
   const [hasMore, setHasMore] = useState(true);
   const navigate = useNavigate();
+  const [debouncedValue, setDebouncedValue] = useState<string | undefined>();
+  const delay = 500;
   const [isSmallScreen, setIsSmallScreen] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     return window.innerWidth <= 840;
@@ -123,6 +128,14 @@ const ForumContent: React.FC = () => {
     }
   }, [cursor, hasMore, loadingMore, searchTerm]);
 
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedValue(searchTerm);
+    }, delay);
+
+    return () => clearTimeout(handler);
+  }, [searchTerm, delay]);
+
   const observer = useRef<IntersectionObserver | null>(null);
   const loadMoreRef = useCallback((node: HTMLDivElement | null) => {
     if (loading || loadingMore) return;
@@ -137,6 +150,21 @@ const ForumContent: React.FC = () => {
     if (node) observer.current.observe(node);
   }, [loadMorePosts, loading, loadingMore, hasMore, error]);
 
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const user = await userService.getCurrentUser();
+        setUserData(user);
+      } catch (err) {
+        console.error("Erro ao carregar usuário:", err);
+      } finally {
+        setUserLoading(false);
+      }
+    };
+
+  fetchUser();
+  }, []);
+
   const handleInitialLoad = useCallback(() => {
     setLoading(true);
     setError(false);
@@ -145,7 +173,7 @@ const ForumContent: React.FC = () => {
       try {
         const apiFilter = selectedCategory === 'Suas perguntas' ? 'mine' : selectedCategory === 'Recentes' ? 'recent' : 'all';
         const response = await forumService.getPosts({
-          search: searchTerm || undefined,
+          search: debouncedValue || undefined,
           filter: apiFilter as 'all' | 'recent' | 'mine',
           cursor: null,
           take: POSTS_PER_PAGE,
@@ -161,7 +189,7 @@ const ForumContent: React.FC = () => {
         setLoading(false);
       }
     })();
-  }, [searchTerm, selectedCategory]);
+  }, [debouncedValue, selectedCategory]);
 
   useEffect(() => {
     handleInitialLoad();
@@ -257,7 +285,9 @@ const ForumContent: React.FC = () => {
         <div className={styles.headerSearchSection}>
             <div className={styles.headerRow}>
               <div className={styles.headerText}>
-                <h1 className={styles.forumGreeting}>Olá, Maria!</h1>
+                <h1 className={`${styles.forumGreeting} ${styles.username}`}>
+                  Olá{userData ? `, ${userData.name}` : ""}!
+                </h1>
                 <p className={styles.forumSubtitle}>Este é o fórum de apoio.</p>
               </div>
               <button className={styles.publishBtn} onClick={handlePublishPost}>Fazer publicação</button>

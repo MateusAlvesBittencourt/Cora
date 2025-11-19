@@ -68,12 +68,12 @@ class SpecialistService {
 
   // 👉 Tratamento especial de 204 aqui
   async getSpecialists(params?: {
-    search?: string;
+    name?: string;
     page?: number;
     limit?: number;
   }): Promise<Specialist[]> {
     const query = new URLSearchParams();
-    if (params?.search) query.append("search", params.search);
+    if (params?.name) query.append("name", params.name);
     if (params?.page) query.append("page", String(params.page));
     if (params?.limit) query.append("limit", String(params.limit));
 

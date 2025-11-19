@@ -127,20 +127,13 @@ const EditChildren: React.FC = () => {
     });
 
     const newErrorsYear = children.map((child) => {
-      if (!child.birthday) {
-        return "Data de nascimento é obrigatória";
-      }
+      if (!child.birthday) return "Data de nascimento é obrigatória";
 
       const birthDate = new Date(child.birthday);
       const today = new Date();
 
-      if (isNaN(birthDate.getTime())) {
-        return "Data de nascimento inválida";
-      }
-
-      if (birthDate > today) {
-        return "Data de nascimento não pode ser no futuro";
-      }
+      if (isNaN(birthDate.getTime())) return "Data inválida";
+      if (birthDate > today) return "Data não pode ser no futuro";
 
       return "";
     });
@@ -153,27 +146,50 @@ const EditChildren: React.FC = () => {
       newErrorsYear.some((error) => error !== "");
     if (hasError) return;
 
-    const payloadChildren = children.map((child) => ({
-      child_id: child.child_id,
-      name: child.name.trim(),
-      birth_date: child.birthday,
-    }));
+    const computeAgeGroup = (birth: string): string => {
+      const today = new Date();
+      const birthDate = new Date(birth);
+      const age =
+        today.getFullYear() -
+        birthDate.getFullYear() -
+        (today < new Date(today.getFullYear(), birthDate.getMonth(), birthDate.getDate()) ? 1 : 0);
+
+      if (age <= 3) return "até 3 anos";
+      if (age <= 6) return "4 a 6 anos";
+      if (age <= 12) return "7 a 12 anos";
+      if (age <= 17) return "13 a 17 anos";
+      return "13 a 17 anos";
+    };
+
+    const payloadChildren = children.map((child) => {
+      const payload: any = {
+        name: child.name.trim(),
+        birth_date: child.birthday, 
+        age_group: computeAgeGroup(child.birthday),
+      };
+      if (child.child_id) payload.child_id = child.child_id;
+      return payload;
+    });
 
     setIsSaving(true);
 
     try {
-      const updatedChildren: ChildDto[] = await userService.updateChildren(
-        payloadChildren
-      );
+      const updated = await userService.updateChildren(payloadChildren);
 
-      const mappedChildren: Child[] = updatedChildren.map((child) => ({
+      const mappedChildren: Child[] = updated.map((child) => ({
         child_id: child.child_id,
         name: child.name,
         birthday: normalizeBirthDate(child.birth_date),
+        age_group: child.age_group,
       }));
 
       setChildren(mappedChildren);
       setShowSaveModal(true);
+
+      setTimeout(() => {
+        navigate("/account");
+      }, 1500);
+
     } catch (error: unknown) {
       console.error("Erro ao salvar filhos:", error);
       const message =

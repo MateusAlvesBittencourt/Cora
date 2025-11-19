@@ -338,70 +338,70 @@ export async function seedDatabase() {
         child_id: '4c7b8f8e-8f8e-4f8e-8f8e-4c7b8f8e8f8e',
         name: 'Ana Clara',
         birth_date: new Date('2018-06-15'),
-        age_group: '5-7',
+        age_group: '4 a 6 anos',
         parent_id: user2.user_id,
       },
       {
         child_id: '5d7b8f8e-8f8e-4f8e-8f8e-5d7b8f8e8f8e',
         name: 'João Pedro',
         birth_date: new Date('2016-09-20'),
-        age_group: '8-10',
+        age_group: '7 a 12 anos',
         parent_id: user2.user_id,
       },
       {
         child_id: 'ch3-8f8e-8f8e-4f8e-8f8e-child38f8e',
         name: 'Sofia Oliveira',
         birth_date: new Date('2018-03-10'),
-        age_group: '5-7',
+        age_group: '4 a 6 anos',
         parent_id: parent2!.user_id,
       },
       {
         child_id: 'ch4-8f8e-8f8e-4f8e-8f8e-child48f8e',
         name: 'Miguel Santos',
         birth_date: new Date('2017-11-25'),
-        age_group: '5-7',
+        age_group: '4 a 6 anos',
         parent_id: parent3!.user_id,
       },
       {
         child_id: 'ch5-8f8e-8f8e-4f8e-8f8e-child58f8e',
         name: 'Laura Costa',
         birth_date: new Date('2014-07-08'),
-        age_group: '11+',
+        age_group: '13 a 17 anos',
         parent_id: parent4!.user_id,
       },
       {
         child_id: 'ch6-8f8e-8f8e-4f8e-8f8e-child68f8e',
         name: 'Pedro Henrique',
         birth_date: new Date('2015-02-14'),
-        age_group: '8-10',
+        age_group: '7 a 12 anos',
         parent_id: parent5!.user_id,
       },
       {
         child_id: 'ch7-8f8e-8f8e-4f8e-8f8e-child78f8e',
         name: 'Beatriz Almeida',
         birth_date: new Date('2017-05-20'),
-        age_group: '5-7',
+        age_group: '7 a 12 anos',
         parent_id: parent5!.user_id,
       },
       {
         child_id: 'ch8-8f8e-8f8e-4f8e-8f8e-child88f8e',
         name: 'Gabriel Mendes',
         birth_date: new Date('2016-12-03'),
-        age_group: '8-10',
+        age_group: '7 a 12 anos',
         parent_id: parent6!.user_id,
       },
       {
         child_id: 'ch9-8f8e-8f8e-4f8e-8f8e-child98f8e',
         name: 'Valentina Rocha',
         birth_date: new Date('2013-09-18'),
-        age_group: '11+',
+        age_group: '7 a 12 anos',
         parent_id: parent7!.user_id,
       },
       {
         child_id: 'ch10-8f8e-8f8e-4f8e-8f8e-child10',
         name: 'Heitor Silva',
         birth_date: new Date('2018-04-25'),
-        age_group: '5-7',
+        age_group: '4 a 6 anos',
         parent_id: parent7!.user_id,
       },
     ],
@@ -429,58 +429,58 @@ export async function seedDatabase() {
     data: [
       {
         module_id: 'mod1-8f8e-8f8e-4f8e-8f8e-module1',
-        title: 'Conhecendo Meu Corpo (5-7 anos)',
+        title: 'Conhecendo Meu Corpo',
         synopsis:
           'Aprenda como conversar com crianças sobre as partes do corpo, higiene íntima e diferenças entre meninos e meninas de forma leve e educativa.',
         thumbnail:
           'https://test-bucket-cora.s3.us-east-2.amazonaws.com/uploads/nationalgeographic_2756832_0.webp',
-        age_group: ['5-7'],
+        age_group: ['5 a 7 anos'],
         user_id: user3.user_id,
       },
       {
         module_id: 'mod2-8f8e-8f8e-4f8e-8f8e-module2',
-        title: 'Limites e Consentimento (5-7 anos)',
+        title: 'Limites e Consentimento',
         synopsis:
           'Ensine conceitos de privacidade, respeito ao próprio corpo e ao corpo do outro, e a importância de dizer "não".',
         thumbnail:
           'https://test-bucket-cora.s3.us-east-2.amazonaws.com/uploads/nationalgeographic_2756832_0.webp',
-        age_group: ['5-7'],
+        age_group: ['5 a 7 anos'],
         user_id: specialists.find(
           (s) => s.email === 'beatriz.souza@example.com',
         )!.user_id,
       },
       {
         module_id: 'mod3-8f8e-8f8e-4f8e-8f8e-module3',
-        title: 'Mudanças no Corpo (8-10 anos)',
+        title: 'Mudanças no Corpo',
         synopsis:
           'Prepare as crianças para as mudanças da puberdade: desenvolvimento físico, emoções e cuidados com o corpo.',
         thumbnail:
           'https://test-bucket-cora.s3.us-east-2.amazonaws.com/uploads/nationalgeographic_2756832_0.webp',
-        age_group: ['8-10'],
+        age_group: ['7 a 12 anos'],
         user_id: specialists.find(
           (s) => s.email === 'eduardo.ribeiro@example.com',
         )!.user_id,
       },
       {
         module_id: 'mod4-8f8e-8f8e-4f8e-8f8e-module4',
-        title: 'Relacionamentos Saudáveis (8-10 anos)',
+        title: 'Relacionamentos Saudáveis',
         synopsis:
           'Aborde amizade, respeito, comunicação e como identificar comportamentos inadequados.',
         thumbnail:
           'https://test-bucket-cora.s3.us-east-2.amazonaws.com/uploads/nationalgeographic_2756832_0.webp',
-        age_group: ['8-10'],
+        age_group: ['7 a 12 anos'],
         user_id: specialists.find(
           (s) => s.email === 'helena.alves@example.com',
         )!.user_id,
       },
       {
         module_id: 'mod5-8f8e-8f8e-4f8e-8f8e-module5',
-        title: 'Puberdade e Sexualidade (11+ anos)',
+        title: 'Puberdade e Sexualidade',
         synopsis:
           'Converse sobre menstruação, ejaculação, mudanças emocionais, atração e identidade de gênero de forma acolhedora.',
         thumbnail:
           'https://test-bucket-cora.s3.us-east-2.amazonaws.com/uploads/nationalgeographic_2756832_0.webp',
-        age_group: ['11+'],
+        age_group: ['13 a 17 anos'],
         user_id: specialists.find(
           (s) => s.email === 'julia.cardoso@example.com',
         )!.user_id,

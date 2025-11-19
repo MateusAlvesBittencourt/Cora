@@ -14,6 +14,7 @@ import RedHeartIcon from "../icons/RedHeartIcon";
 import authService from '../services/authService';
 import userService from '../services/userService';
 import styles from '../styles/Account.module.css';
+import { useAuth } from '../context/AuthContext';
 
 interface FormData {
   name: string;
@@ -250,19 +251,13 @@ const Account: React.FC = () => {
     }
   };
 
+  const { logout } = useAuth();
+
   const handleLogout = () => {
-    try {
-      authService.logout();
-      setShowLogoutModal(false);
-      setSuccessMsg("Logout realizado com sucesso!");
-      setTimeout(() => navigate("/login"), 1000);
-    } catch (err) {
-      console.error("Erro ao fazer logout", err);
-      const errorMessage =
-        err instanceof Error ? err.message : "Erro ao sair. Tente novamente.";
-      setErrorMsg(errorMessage);
-      setShowLogoutModal(false);
-    }
+    logout();   
+    setShowLogoutModal(false);
+    setSuccessMsg("Logout realizado com sucesso!");
+    navigate("/login"); 
   };
 
   const isFormValid = () => Object.keys(validateForm(form)).length === 0;

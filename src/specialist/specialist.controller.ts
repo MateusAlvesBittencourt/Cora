@@ -25,8 +25,7 @@ const DEFAULT_LIMIT = 10;
 export class SpecialistController {
   constructor(private readonly specialistService: SpecialistService) {}
 
-  @UseGuards(AuthGuard, RolesGuard)
-  @Roles(UserType.ADMIN)
+  @UseGuards(AuthGuard)
   @Get()
   @ApiQuery({ name: 'page', required: false, type: Number })
   @ApiQuery({ name: 'limit', required: false, type: Number })

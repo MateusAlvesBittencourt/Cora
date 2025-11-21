@@ -1,174 +1,64 @@
-import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import React, { useState } from 'react';
 import styles from '../styles/ForumPostDetail.module.css';
 import RedHeartIcon from "../icons/RedHeartIcon";
 import ArrowIcon from "../icons/ArrowIcon";
-import forumService from '../services/forumService';
-import type { ForumPost, CreateReplyDto, ApiForumPost, Reply, Author } from '../types/forum';
+
+interface Reply {
+  id: string;
+  author: string;
+  isAnonymous: boolean;
+  content: string;
+  isSpecialist?: boolean;
+  timestamp: string;
+  isVerified?: boolean;
+}
 
 const ForumPostDetail: React.FC = () => {
-  const { postId } = useParams<{ postId: string }>();
-  const navigate = useNavigate();
-  const [post, setPost] = useState<ForumPost | null>(null);
   const [newReply, setNewReply] = useState('');
-  const [isAnonymous, setIsAnonymous] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  
+  const postData = {
+    title: "Qual é a idade certa para começar a falar sobre educação sexual com as crianças?",
+    content: `Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi volutpat et justo id egestas. Sed malesuada pretium nunc, sit amet congue nunc dignissim in. Proin et sodales elit. Morbi ultrices sit amet elit id egestas. Aliquam vel neque vitae dolor tempor ullamcorper. Suspendisse pharetra convallis luctus. Donec aliquam id elit ut aliquet. Duis orci lectus, feugiat vel convallis sed, pellentesque vitae purus. Pellentesque felis tellus, viverra interdum turpis id, gravida auctor lorem. Nullam convallis consectetur turpis, lobortis rutrum orci volutpat a. Proin eget fermentum elit, quis pretium odio. Praesent quis efficitur augue, eget tristique leo. Nulla faucibus dolor est, sit amet lacinia lorem tincidunt eu.
 
-  useEffect(() => {
-    if (postId) {
-      fetchPost();
-    }
-  }, [postId]);
-
-  const fetchPost = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const postData: ApiForumPost = await forumService.getPostById(postId!);
-      
-      const formattedPost: ForumPost = {
-        id: postData.id,
-        title: postData.title,
-        body: postData.body,
-        tags: postData.tags || [],
-        created_at: postData.created_at,
-        is_anonymous: postData.is_anonymous,
-        author: postData.author,
-        replies: postData.replies || []
-      };
-      
-      setPost(formattedPost);
-    } catch (err) {
-      console.error('Erro ao carregar post:', err);
-      setError(err instanceof Error ? err.message : 'Erro ao carregar post');
-    } finally {
-      setLoading(false);
-    }
+Pellentesque felis tellus, viverra interdum turpis id, gravida auctor lorem. Nullam convallis consectetur turpis, lobortis rutrum orci volutpat a. Proin eget fermentum elit, quis pretium odio. Praesent quis efficitur augue, eget tristique leo. Nulla faucibus dolor est, sit amet lacinia lorem tincidunt eu.`,
+    author: "Anônimo",
+    isAnonymous: true,
+    keywords: ["Educação sexual", "idade"],
+    timestamp: "Publicado há 2 semanas"
   };
+
+  const replies: Reply[] = [
+    {
+      id: "1",
+      author: "Anônimo",
+      isAnonymous: true,
+      content: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi volutpat et justo id egestas. Sed malesuada pretium nunc, sit amet congue nunc.",
+      timestamp: "Publicado há 2 semanas"
+    },
+    {
+      id: "2",
+      author: "Daniela (Pediatra)",
+      isAnonymous: false,
+      isSpecialist: true,
+      isVerified: true,
+      content: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi volutpat et justo id egestas. Sed malesuada pretium nunc, sit amet congue nunc.",
+      timestamp: "Publicado há 2 semanas"
+    }
+  ];
 
   const handleBack = () => {
-    navigate(-1);
+    window.history.back();
   };
 
-  const handleSubmitReply = async () => {
-    if (!newReply.trim() || !postId) return;
-
-    try {
-      setSubmitting(true);
-      setError(null);
-      
-      const replyData: CreateReplyDto = {
-        text: newReply,
-        is_anonymous: isAnonymous
-      };
-
-      await forumService.createReply(postId, replyData);
-      
-      await fetchPost();
-      
-      setNewReply('');
-      setIsAnonymous(false);
-    } catch (err) {
-      console.error('Erro ao enviar resposta:', err);
-      setError(err instanceof Error ? err.message : 'Erro ao enviar resposta');
-    } finally {
-      setSubmitting(false);
-    }
+  const handleSubmitReply = (e: React.FormEvent) => {
+    e.preventDefault();
+    // Lógica para enviar resposta será implementada posteriormente
+    setNewReply('');
   };
-
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('pt-BR', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric'
-    });
-  };
-
-  const getAuthorName = (author: Author, isAnonymous: boolean): string => {
-    return isAnonymous ? 'Anônimo' : author.name;
-  };
-
-  const getAuthorAvatar = (author: Author, isAnonymous: boolean): string => {
-    if (isAnonymous) {
-      return 'none';
-    }
-    return author.avatar ? `url(${author.avatar})` : 'none';
-  };
-
-  if (loading) {
-    return (
-      <div className={styles.container}>
-        <header className={styles.header}>
-          <button className={styles.backButton} onClick={handleBack}>
-            <ArrowIcon
-              className={styles.backIcon}
-              color="#DF3841"
-              circleColor="#FFFFFF"
-            />
-            <span className={styles.backText}>Voltar</span>
-          </button>
-        </header>
-        <div className={styles.whiteContainer}>
-          <div className={styles.loading}>Carregando...</div>
-        </div>
-      </div>
-    );
-  }
-
-  if (error && !post) {
-    return (
-      <div className={styles.container}>
-        <header className={styles.header}>
-          <button className={styles.backButton} onClick={handleBack}>
-            <ArrowIcon
-              className={styles.backIcon}
-              color="#DF3841"
-              circleColor="#FFFFFF"
-            />
-            <span className={styles.backText}>Voltar</span>
-          </button>
-        </header>
-        <div className={styles.whiteContainer}>
-          <div className={styles.errorContainer}>
-            <p className={styles.errorText}>{error}</p>
-            <button className={styles.retryButton} onClick={fetchPost}>
-              Tentar Novamente
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (!post) {
-    return (
-      <div className={styles.container}>
-        <header className={styles.header}>
-          <button className={styles.backButton} onClick={handleBack}>
-            <ArrowIcon
-              className={styles.backIcon}
-              color="#DF3841"
-              circleColor="#FFFFFF"
-            />
-            <span className={styles.backText}>Voltar</span>
-          </button>
-        </header>
-        <div className={styles.whiteContainer}>
-          <div className={styles.errorContainer}>
-            <p className={styles.errorText}>Post não encontrado</p>
-            <button className={styles.retryButton} onClick={handleBack}>
-              Voltar para o Fórum
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className={styles.container}>
+      {/* Header com botão voltar */}
       <header className={styles.header}>
         <button 
           className={styles.backButton}
@@ -183,136 +73,102 @@ const ForumPostDetail: React.FC = () => {
         </button>
       </header>
 
+      {/* Container branco principal */}
       <div className={styles.whiteContainer}>
+        {/* Ícone do coração decorativo no canto */}
         <div className={styles.heartIcon}>
           <RedHeartIcon />
         </div>
 
         <div className={styles.content}>
-          <div className={styles.postHeader}>
-            <div className={styles.authorSection}>
-              <div 
-                className={styles.avatar}
-                style={{
-                  backgroundImage: getAuthorAvatar(post.author, post.is_anonymous),
-                  backgroundColor: post.is_anonymous ? '#D9D9D9' : (post.author.avatar ? 'transparent' : '#D9D9D9')
-                }}
-              ></div>
-              <div className={styles.authorInfo}>
-                <span className={styles.authorName}>
-                  {getAuthorName(post.author, post.is_anonymous)}
-                </span>
-                <span className={styles.postDate}>{formatDate(post.created_at)}</span>
+          {/* Seção do post principal */}
+          <div className={styles.postSection}>
+            <div className={styles.authorInfo}>
+              <div className={styles.avatar}></div>
+              <div className={styles.authorDetails}>
+                <span className={styles.authorName}>{postData.author}</span>
+                <span className={styles.timestamp}>{postData.timestamp}</span>
               </div>
             </div>
-            
-            <h1 className={styles.postTitle}>{post.title}</h1>
+
+            <h1 className={styles.postTitle}>{postData.title}</h1>
             
             <div className={styles.postContent}>
-              {post.body.split('\n').map((paragraph, index) => (
+              {postData.content.split('\n').map((paragraph, index) => (
                 <p key={index}>{paragraph}</p>
               ))}
             </div>
-            
-            {post.tags && post.tags.length > 0 && (
-              <div className={styles.keywordsSection}>
-                <span className={styles.keywordsLabel}>Palavras chaves:</span>
-                <div className={styles.keywordsContainer}>
-                  {post.tags.map((tag, index) => (
-                    <span key={index} className={styles.keyword}>{tag}</span>
-                  ))}
-                </div>
+
+            <div className={styles.keywordsSection}>
+              <span className={styles.keywordsLabel}>Palavras chaves:</span>
+              <div className={styles.keywordsContainer}>
+                {postData.keywords.map((keyword, index) => (
+                  <span key={index} className={styles.keyword}>{keyword}</span>
+                ))}
               </div>
-            )}
+            </div>
           </div>
 
           <div className={styles.divider}></div>
 
-          <div className={styles.replySection}>
-            <textarea
-              className={styles.replyTextarea}
-              placeholder="Adicione uma resposta."
-              value={newReply}
-              onChange={(e) => setNewReply(e.target.value)}
-              rows={4}
-              disabled={submitting}
-            />
-            
-            <div className={styles.anonymousSection}>
-              <label className={styles.anonymousLabel}>Anônimo</label>
-              <div className={styles.toggleContainer}>
-                <label className={styles.switch}>
-                  <input 
-                    type="checkbox" 
-                    checked={isAnonymous}
-                    onChange={(e) => setIsAnonymous(e.target.checked)}
-                    disabled={submitting}
-                  />
-                  <span className={styles.slider}></span>
-                </label>
-              </div>
-            </div>
-
-            {error && (
-              <div className={styles.errorMessage}>
-                {error}
-              </div>
-            )}
-
-            <div className={styles.submitSection}>
+          {/* Seção de adicionar resposta */}
+          <div className={styles.replyFormSection}>
+            <h2 className={styles.replyFormTitle}>Adicione uma resposta.</h2>
+            <form onSubmit={handleSubmitReply}>
+              <textarea
+                className={styles.replyTextarea}
+                placeholder="Escreva sua resposta aqui..."
+                value={newReply}
+                onChange={(e) => setNewReply(e.target.value)}
+                rows={4}
+              />
               <button 
-                className={`${styles.submitButton} ${
-                  !newReply.trim() || submitting ? styles.disabledButton : ''
-                }`}
-                onClick={handleSubmitReply}
-                disabled={!newReply.trim() || submitting}
+                type="submit"
+                className={`${styles.submitButton} ${!newReply.trim() ? styles.disabledButton : ''}`}
+                disabled={!newReply.trim()}
               >
-                {submitting ? 'Publicando...' : 'Publicar Resposta'}
+                Publicar resposta
               </button>
-            </div>
+            </form>
           </div>
 
           <div className={styles.divider}></div>
 
+          {/* Lista de respostas */}
           <div className={styles.repliesSection}>
-            {post.replies.length === 0 ? (
-              <div className={styles.emptyState}>
-                <p>Nenhuma resposta ainda. Seja o primeiro a responder!</p>
-              </div>
-            ) : (
-              post.replies.map((reply: Reply, index: number) => (
-                <React.Fragment key={reply.id}>
-                  <div className={styles.replyItem}>
-                    <div className={styles.replyHeader}>
-                      <div className={styles.authorSection}>
-                        <div 
-                          className={styles.avatar}
-                          style={{
-                            backgroundImage: getAuthorAvatar(reply.author, reply.is_anonymous),
-                            backgroundColor: reply.is_anonymous ? '#D9D9D9' : (reply.author.avatar ? 'transparent' : '#D9D9D9')
-                          }}
-                        ></div>
-                        <div className={styles.authorInfo}>
-                          <span className={`${styles.replyAuthor} ${
-                            reply.author.name.includes('(') ? styles.specialist : ''
-                          }`}>
-                            {getAuthorName(reply.author, reply.is_anonymous)}
+            <h2 className={styles.repliesTitle}>Respostas</h2>
+            {replies.map((reply, index) => (
+              <div key={reply.id}>
+                <div className={styles.replyItem}>
+                  <div className={styles.replyHeader}>
+                    <div className={styles.authorInfo}>
+                      <div className={styles.avatar}></div>
+                      <div className={styles.authorDetails}>
+                        <div className={styles.authorNameContainer}>
+                          <span className={`${styles.replyAuthor} ${reply.isSpecialist ? styles.specialist : ''}`}>
+                            {reply.author}
                           </span>
-                          <span className={styles.replyDate}>{formatDate(reply.created_at)}</span>
+                          {reply.isVerified && (
+                            <span className={styles.verifiedBadge}>
+                              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                <circle cx="8" cy="8" r="8" fill="#4CAF50"/>
+                                <path d="M6.5 10.5L4 8L3 9L6.5 12.5L13 6L12 5L6.5 10.5Z" fill="white"/>
+                              </svg>
+                              Verificado
+                            </span>
+                          )}
                         </div>
+                        <span className={styles.timestamp}>{reply.timestamp}</span>
                       </div>
                     </div>
-                    <div className={styles.replyContent}>
-                      {reply.content || reply.text}
-                    </div>
                   </div>
-                  
-                  {index < post.replies.length - 1 && (
-                    <div className={styles.replyDivider}></div>
-                  )}
-                </React.Fragment>
-              ))
-            )}
+                  <div className={styles.replyContent}>
+                    {reply.content}
+                  </div>
+                </div>
+                {index < replies.length - 1 && <div className={styles.replyDivider}></div>}
+              </div>
+            ))}
           </div>
         </div>
       </div>

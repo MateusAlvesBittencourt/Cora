@@ -21,6 +21,7 @@ import PostYourQuestion from "./pages/PostYourQuestion";
 import ViewModule from "./pages/ViewModule";
 import Module from "./pages/Module";
 import ForumAdmin from "./pages/ForumAdmin";
+import ForumPostDetail from "./pages/ForumPostDetail";
 
 const Layout = () => (
   <>
@@ -47,6 +48,7 @@ function App() {
           <Route path="/create-module" element={<Module />} />
           <Route path="/edit-children" element={<EditChildren />} />
           <Route path="/post-question" element={<PostYourQuestion />} />
+          <Route path="/forum/post/:id" element={<ForumPostDetail />} />
           <Route element={<ProtectedRoute />}>
             <Route path="/view-module/:id" element={<ViewModule />} />
             <Route path="/module" element={<ViewModule />} />
@@ -76,7 +78,10 @@ function App() {
             />
           </Route>
           <Route path="/admin" element={<AdminLayout />}>
-            <Route path="specialist-registration" element={<SpecialistRegistration />} />
+            <Route
+              path="specialist-registration"
+              element={<SpecialistRegistration />}
+            />
             <Route
               path="specialists"
               element={

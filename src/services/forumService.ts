@@ -6,7 +6,7 @@ import type {
   CreateReplyResponse 
 } from "../types/forum";
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
+const API_BASE_URL = (import.meta as any).env?.VITE_API_URL || "http://localhost:3000";
 
 class ForumService {
   private getAuthToken(): string | null {
@@ -49,6 +49,45 @@ class ForumService {
       console.error('❌ Forum API call failed:', err);
       throw err;
     }
+  }
+
+  async createPost(payload: {
+    title: string;
+    text: string;
+    keywords: string[];
+    is_anonymous: boolean;
+  }): Promise<{
+    question_id: string;
+    title: string;
+    text: string;
+    creation_date: string;
+    keywords: string[];
+    is_anonymous: boolean;
+    user_id: string;
+  }> {
+    const token = this.getAuthToken();
+    if (!token) {
+      throw new Error('Authentication required');
+    }
+
+    const response = await fetch(`${API_BASE_URL}/forum/posts`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      mode: 'cors',
+      body: JSON.stringify(payload),
+    });
+
+    if (!response.ok) {
+      const msg = await response.text().catch(() => '');
+      throw new Error(`HTTP ${response.status}: ${msg || 'Failed to create post'}`);
+    }
+
+    const data = await response.json();
+    // Backend retorna Date; no JSON vira string ISO, que é compatível com string aqui
+    return data;
   }
 
   async getPosts(params?: {

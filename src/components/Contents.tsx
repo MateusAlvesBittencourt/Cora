@@ -15,23 +15,19 @@ import { getUniqueAgeGroupsFromChildren, shouldShowAgeFilter } from "../utils/ag
 import type { ModuleCardResponseDto } from "../types/module";
 import type { UserResponseDto } from "../types/user";
 
-// Força age_group a string[] no front
+
 type UIModuleCard = Omit<ModuleCardResponseDto, "age_group"> & {
   age_group: string[];
 };
 
 const Contents: React.FC = () => {
-  // Estado para dados do usuário
   const [userData, setUserData] = useState<UserResponseDto | null>(null);
 
-  // Estado para filtros de idade dinâmicos
   const [availableAgeGroups, setAvailableAgeGroups] = useState<string[]>([]);
   const [ageFilters, setAgeFilters] = useState<Record<string, boolean>>({});
-
   const [showPopup, setShowPopup] = useState(false);
   const filterBtnRef = useRef<HTMLButtonElement>(null);
   const [popupPosition, setPopupPosition] = useState<{ top: number; left: number }>({ top: 0, left: 0 });
-
   const [modules, setModules] = useState<UIModuleCard[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState<
@@ -57,26 +53,34 @@ const Contents: React.FC = () => {
     setShowPopup(true);
   };
 
+  const mapToBucket = (age: string): string | null => {
+    const a = age.toLowerCase();
+    if (a.includes("até 3 anos")) return "até 3 anos";
+    if (a.includes("4 a 6 anos")) return "4 a 6 anos";
+    if (a.includes("7 a 12 anos")) return "7 a 12 anos";
+    if (a.includes("13 a 17 anos")) return "13 a 17 anos";
+    return null;
+  };
+
+  // Carrega usuário apenas UMA VEZ
   useEffect(() => {
     const loadUserData = async () => {
       try {
         const user = await userService.getCurrentUser();
         setUserData(user);
 
-        // Derivar faixas etárias dos filhos
         const uniqueGroups = getUniqueAgeGroupsFromChildren(user.children || []);
 
-        // Configurar filtros dinâmicos
         const initialFilters: Record<string, boolean> = {};
-        uniqueGroups.forEach(group => {
-          initialFilters[group] = true; // Todos os filtros começam ativos
+        uniqueGroups.forEach((group) => {
+          initialFilters[group] = true;
         });
 
         setAvailableAgeGroups(uniqueGroups);
         setAgeFilters(initialFilters);
+
       } catch (error) {
-        console.error('❌ Erro ao carregar dados do usuário:', error);
-        // Em caso de erro, manter filtros vazios (não mostrar filtro)
+        console.error("❌ Erro ao carregar dados do usuário:", error);
         setUserData(null);
         setAvailableAgeGroups([]);
         setAgeFilters({});
@@ -86,57 +90,7 @@ const Contents: React.FC = () => {
     loadUserData();
   }, []);
 
-  const mapToBucket = (age: string): string | null => {
-    const a = age.toLowerCase();
-    if (
-      a.includes("até 3") ||
-      a.includes("4 a 6") ||
-      a.includes("5-7") ||
-      a.includes("8-10") ||
-      a.includes("9-12") ||
-      a.includes("7 a 12") ||
-      a.includes("crian")
-    ) return "9-12 anos";
-    if (
-      a.includes("13-15") ||
-      a.includes("13 a 15") ||
-      a.includes("13 a 17") ||
-      a.includes("adolesc")
-    ) return "13-15 anos";
-    return null;
-  };
-
-  // Carregar dados do usuário e configurar filtros
-  useEffect(() => {
-    const loadUserData = async () => {
-      try {
-        const user = await userService.getCurrentUser();
-        setUserData(user);
-
-        // Derivar faixas etárias dos filhos
-        const ageGroups = getUniqueAgeGroupsFromChildren(user.children || []);
-
-        // Configurar filtros disponíveis
-        setAvailableAgeGroups(ageGroups);
-
-        // Inicializar filtros como todos true
-        const initialFilters: Record<string, boolean> = {};
-        ageGroups.forEach(group => {
-          initialFilters[group] = true;
-        });
-        setAgeFilters(initialFilters);
-
-      } catch (error) {
-        console.error('❌ Erro ao carregar dados do usuário:', error);
-        // Em caso de erro, não mostrar filtros
-        setAvailableAgeGroups([]);
-        setAgeFilters({});
-      }
-    };
-
-    loadUserData();
-  }, []);
-
+  // Carrega módulos (reage a categoria e busca)
   useEffect(() => {
     const loadModules = async () => {
       try {
@@ -160,14 +114,13 @@ const Contents: React.FC = () => {
           }
         }
 
-        // Normaliza age_group -> string[]
         const normalized: UIModuleCard[] = (moduleData || []).map((m) => ({
           ...m,
           age_group: Array.isArray(m.age_group)
-            ? (m.age_group as string[])
+            ? m.age_group
             : m.age_group
-            ? [m.age_group as unknown as string]
-            : [],
+              ? [m.age_group as unknown as string]
+              : [],
         }));
 
         setModules(normalized);
@@ -187,17 +140,13 @@ const Contents: React.FC = () => {
     }
   }, [selectedCategory, searchTerm]);
 
+  // Filtrar módulos
   const filteredModules = modules.filter((module) => {
-    // Se não há filtros disponíveis, mostrar todos os módulos
     if (availableAgeGroups.length === 0) return true;
 
-    // Verificar se o módulo tem pelo menos uma faixa etária ativa
-    return module.age_group.some(moduleAge => {
-      // Mapear a faixa do módulo para o bucket usado no filtro
+    return module.age_group.some((moduleAge) => {
       const bucket = mapToBucket(moduleAge);
       if (!bucket) return false;
-
-      // Verificar se esse bucket está ativo nos filtros
       return ageFilters[bucket] === true;
     });
   });
@@ -215,17 +164,16 @@ const Contents: React.FC = () => {
         <div className="header-search-section">
           <div className="header-row">
             <h1 className="contents-greeting">
-              Olá{userData ? `, ${userData.name}` : ''}!
+              Olá{userData ? `, ${userData.name}` : ""}!
             </h1>
           </div>
 
-          <p className="contents-question">
-            O que você gostaria de aprender hoje?
-          </p>
+          <p className="contents-question">O que você gostaria de aprender hoje?</p>
 
           <div className="search-container">
             <SearchBar onSearch={setSearchTerm} />
           </div>
+
           {shouldShowAgeFilter(userData?.children || []) && (
             <div className="filter-age-row">
               <button
@@ -252,7 +200,11 @@ const Contents: React.FC = () => {
           <Categories
             selectedCategory={selectedCategory}
             onCategoryChange={(category) => {
-              if (category === "Para você" || category === "Recentes" || category === "Populares") {
+              if (
+                category === "Para você" ||
+                category === "Recentes" ||
+                category === "Populares"
+              ) {
                 setSelectedCategory(category);
               }
             }}
@@ -273,17 +225,11 @@ const Contents: React.FC = () => {
             }
             suggestions={
               searchTerm.trim()
-                ? [
-                  "Verificar se digitou corretamente",
-                  "Tentar palavras mais simples",
-                  "Modificar os filtros de idade",
-                ]
-                : [
-                  "Experimentar outras faixas etárias",
-                  "Navegar pelas diferentes categorias",
-                  "Aguardar novos conteúdos em breve",
-                ]}
-              type={searchTerm.trim() ? "search" : "empty"}  />
+                ? ["Verifique a escrita", "Use termos mais simples", "Altere os filtros de idade"]
+                : ["Experimente outras faixas etárias", "Explore outras categorias", "Aguarde novos conteúdos"]
+            }
+            type={searchTerm.trim() ? "search" : "empty"}
+          />
         ) : (
           <div className="card-grid">
             {filteredModules.map((module) => (

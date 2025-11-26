@@ -229,7 +229,7 @@ const ForumContent: React.FC = () => {
   }, []);
 
   const handlePublishPost = () => { navigate("/post-question");  };
-  const handlePostClick = (postId: string) => console.log("Navegar para pergunta:", postId);
+  const handlePostClick = (postId: string) => navigate(`/forum/post/${postId}`);
 
   const AvatarImage: React.FC<{ src?: string | null; alt: string }> = ({ src, alt }) => {
     const [loaded, setLoaded] = useState(false);

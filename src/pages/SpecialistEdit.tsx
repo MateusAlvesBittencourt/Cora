@@ -1,14 +1,14 @@
-import React, { useState, useEffect, useCallback } from "react";
+import { CameraAlt, Visibility, VisibilityOff } from "@mui/icons-material";
+import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import styles from "../styles/SpecialistEdit.module.css";
-import { CameraAlt, Visibility, VisibilityOff } from "@mui/icons-material";
 
-import CoraGroupImage from "../assets/CoraGroup.png";
-import FatCircleIcon from "../icons/FatCircleIcon";
-import CircleIcon from "../icons/CircleIcon";
-import RedHeartIcon from "../icons/RedHeartIcon";
-import CircleGreenHeartIcon from "../icons/CircleGreenHeartIcon";
+import CoraImg from "../assets/Cora.png";
 import { AdminNavbar } from "../components/Navbar/AdminNavbar";
+import CircleGreenHeartIcon from "../icons/CircleGreenHeartIcon";
+import CircleIcon from "../icons/CircleIcon";
+import FatCircleIcon from "../icons/FatCircleIcon";
+import RedHeartIcon from "../icons/RedHeartIcon";
 import SpecialistService from "../services/SpecialistService";
 
 interface SpecialistData {
@@ -193,25 +193,25 @@ const SpecialistEdit: React.FC = () => {
   };
 
   const buildUpdatePayload = () => {
-  const payload: Record<string, string> = {};
+    const payload: Record<string, string> = {};
 
-  const nome = formData.nome?.trim();
-  if (nome) payload.full_name = nome;
+    const nome = formData.nome?.trim();
+    if (nome) payload.full_name = nome;
 
-  const especialidade = formData.especialidade?.trim();
-  if (especialidade) payload.specialty = especialidade;
+    const especialidade = formData.especialidade?.trim();
+    if (especialidade) payload.specialty = especialidade;
 
-  const biografia = formData.biografia?.trim();
-  if (biografia) payload.biography = biografia;
+    const biografia = formData.biografia?.trim();
+    if (biografia) payload.biography = biografia;
 
-  const numeroConselho = formData.numeroConselho?.trim();
-  if (numeroConselho) payload.council_number = numeroConselho;
+    const numeroConselho = formData.numeroConselho?.trim();
+    if (numeroConselho) payload.council_number = numeroConselho;
 
-  const foto = formData.foto?.trim();
-  if (foto) payload.photo = foto;
+    const foto = formData.foto?.trim();
+    if (foto) payload.photo = foto;
 
-  return payload;
-};
+    return payload;
+  };
 
   const validate = useCallback((): FormErrors => {
     const validationErrors: FormErrors = {};
@@ -253,27 +253,27 @@ const SpecialistEdit: React.FC = () => {
 
     setIsSubmitting(true);
 
-   try {
-  if (!id) return;
+    try {
+      if (!id) return;
 
-  const payload = buildUpdatePayload();
+      const payload = buildUpdatePayload();
 
-  const res = await SpecialistService.updateSpecialist(id, payload);
-  console.log("res", res);
+      const res = await SpecialistService.updateSpecialist(id, payload);
+      console.log("res", res);
 
-  setSuccess(true);
-  setTimeout(() => navigate("/admin/specialists"), 2000);
-} catch (error: unknown) {
-  console.error("Erro ao atualizar especialista:", error);
-  setErrors({
-    geral:
-      error instanceof Error
-        ? error.message
-        : "Falha ao atualizar especialista. Tente novamente.",
-  });
-} finally {
-  setIsSubmitting(false);
-}
+      setSuccess(true);
+      setTimeout(() => navigate("/admin/specialists"), 2000);
+    } catch (error: unknown) {
+      console.error("Erro ao atualizar especialista:", error);
+      setErrors({
+        geral:
+          error instanceof Error
+            ? error.message
+            : "Falha ao atualizar especialista. Tente novamente.",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleDelete = async () => {
@@ -321,7 +321,7 @@ const SpecialistEdit: React.FC = () => {
 
         <div className={styles.leftSide}>
           <img
-            src={CoraGroupImage}
+            src={CoraImg}
             alt="Crianças"
             className={styles.groupImg}
           />

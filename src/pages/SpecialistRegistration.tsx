@@ -1,13 +1,12 @@
 import { CameraAlt, Visibility, VisibilityOff } from "@mui/icons-material";
 import React, { useState } from "react";
-import styles from "../styles/SpecialistRegistration.module.css";
-
-import CoraGroupImage from "../assets/CoraGroup.png";
+import CoraImg from "../assets/Cora.png";
 import CircleGreenHeartIcon from "../icons/CircleGreenHeartIcon";
 import CircleIcon from "../icons/CircleIcon";
 import FatCircleIcon from "../icons/FatCircleIcon";
 import RedHeartIcon from "../icons/RedHeartIcon";
 import SpecialistService from "../services/SpecialistService";
+import styles from "../styles/SpecialistRegistration.module.css";
 
 const SpecialistRegistration: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -170,7 +169,7 @@ const SpecialistRegistration: React.FC = () => {
 
         <div className={styles.leftSide}>
           <img
-            src={CoraGroupImage}
+            src={CoraImg}
             alt="Crianças"
             className={styles.groupImg}
           />

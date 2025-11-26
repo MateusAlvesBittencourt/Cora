@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import CoraGroupImage from "../assets/CoraGroup.png";
+import CoraImg from "../assets/Cora.png";
 import AvatarSelectorModal from "../components/AvatarSelectorModal";
 import ArrowIcon from "../icons/ArrowIcon";
 import CircleGreenHeartIcon from "../icons/CircleGreenHeartIcon";
@@ -319,11 +319,13 @@ const Registration: React.FC = () => {
           height={350}
         />
 
-        <img
-          src={CoraGroupImage}
-          alt="Grupo Cora"
-          className="cora-group-image"
-        />
+        {step === 1 && (
+          <img
+            src={CoraImg}
+            alt="Cora character"
+            className="cora-group-image"
+          />
+        )}
       </div>
 
       {step === 1 ? (

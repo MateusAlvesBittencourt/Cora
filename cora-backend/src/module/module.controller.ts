@@ -1,0 +1,116 @@
+import {
+  Controller,
+  Post,
+  Body,
+  Get,
+  Param,
+  Query,
+  Patch,
+  HttpStatus,
+  HttpCode,
+  ParseArrayPipe,
+  Req,
+  Delete,
+} from '@nestjs/common';
+import { ModuleService } from './module.service';
+import {
+  ModuleCardRequestDto,
+  ModuleCardResponseDto,
+  ModuleCardResponseDtoWithContent,
+  ModuleFullResponseDto,
+  ModuleResponseDto,
+  UpdateModuleDto,
+} from './dtos/module.dto';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import type { AuthenticatedRequest } from '../auth/dtos/auth.dto';
+
+@ApiTags('Module')
+@ApiBearerAuth('Authorization')
+@Controller('module')
+export class ModuleController {
+  constructor(private readonly moduleService: ModuleService) {}
+
+  @Post('/create')
+  async create(
+    @Req() req: AuthenticatedRequest,
+    @Body() moduleDto: Omit<ModuleCardRequestDto, 'module_id'>,
+  ): Promise<ModuleCardResponseDtoWithContent> {
+    return await this.moduleService.create(moduleDto, req.payload.userId);
+  }
+
+  @Get('/id/:id')
+  async getModuleById(@Param('id') id: string): Promise<ModuleResponseDto> {
+    return await this.moduleService.getModuleById(id);
+  }
+
+  @Get('recents')
+  async getRecentModules(
+    @Query(
+      'age_group',
+      new ParseArrayPipe({ items: String, separator: ',', optional: true }),
+    )
+    ageGroups?: string[],
+  ): Promise<ModuleCardResponseDto[]> {
+    return await this.moduleService.getRecentModules(ageGroups);
+  }
+
+  @Get('popular')
+  async getPopularModules(
+    @Query(
+      'age_group',
+      new ParseArrayPipe({ items: String, separator: ',', optional: true }),
+    )
+    ageGroups?: string[],
+  ): Promise<ModuleCardResponseDto[]> {
+    return await this.moduleService.getPopularModules(ageGroups);
+  }
+
+  @Get('recommended')
+  async getRecommendedModules(
+    @Query(
+      'age_group',
+      new ParseArrayPipe({ items: String, separator: ',', optional: true }),
+    )
+    ageGroups?: string[],
+  ): Promise<ModuleCardResponseDto[]> {
+    return await this.moduleService.getRecommendedModules(ageGroups);
+  }
+
+  @Get('search')
+  async searchModules(
+    @Query('keyword') keyword: string,
+    @Query(
+      'age_group',
+      new ParseArrayPipe({ items: String, separator: ',', optional: true }),
+    )
+    ageGroups?: string[],
+  ): Promise<ModuleCardResponseDto[]> {
+    return await this.moduleService.searchModuleByKeyword(keyword, ageGroups);
+  }
+
+  @Patch('/id/:id')
+  async updateModule(
+    @Param('id') id: string,
+    @Body() updateModuleDto: Omit<UpdateModuleDto, 'module_id'>,
+    @Req() req: AuthenticatedRequest,
+  ): Promise<ModuleFullResponseDto> {
+    return await this.moduleService.updateModule(
+      id,
+      updateModuleDto,
+      req.payload.userId,
+    );
+  }
+
+  @Delete('/id/:id')
+  @HttpCode(HttpStatus.OK)
+  async deleteModule(
+    @Req() req: AuthenticatedRequest,
+    @Param('id') id: string,
+  ): Promise<{ message: string; statusCode: number }> {
+    await this.moduleService.deleteModule(id, req.payload.userId);
+    return {
+      message: 'Module successfully deleted',
+      statusCode: HttpStatus.OK,
+    };
+  }
+}

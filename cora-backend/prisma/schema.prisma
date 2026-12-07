@@ -1,0 +1,109 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  user_id          String    @id @default(uuid())
+  name             String
+  email            String    @unique
+  password         String
+  user_type        String
+  profile_picture  String
+  creation_date    DateTime  @default(now())
+  deletedAt     DateTime?
+
+  // Relações
+  children      Child[]
+  replies       Reply[]
+  questions     Question[]
+  modules       Module[]
+  profile       SpecialistProfile?
+}
+
+model Child {
+  child_id   String     @id @default(uuid())
+  name       String
+  birth_date DateTime
+  age_group  String
+
+  // Relações
+  parent_id    String
+  user       User @relation(fields: [parent_id], references: [user_id])
+}
+
+model Reply {
+  reply_id      String   @id @default(uuid())
+  text          String
+  is_anonymous  Boolean  @default(false)
+  creation_date DateTime @default(now())
+  deletedAt     DateTime?
+
+  // Relações
+  user_id      String
+  user         User    @relation(fields: [user_id], references: [user_id])
+  question_id  String
+  question     Question @relation(fields: [question_id], references: [question_id])
+}
+
+model Question {
+  question_id   String   @id @default(uuid())
+  title         String
+  text          String
+  creation_date DateTime @default(now())
+  keywords      String[]
+  is_anonymous  Boolean  @default(false)
+  deletedAt     DateTime?
+
+  // Relações
+  user_id  String
+  user     User    @relation(fields: [user_id], references: [user_id])
+  replies  Reply[]
+}
+
+model Module {
+  module_id     String   @id @default(uuid())
+  title         String
+  synopsis      String
+  thumbnail     String
+  creation_date DateTime @default(now())
+  views         Int      @default(0)
+  age_group     String[]
+  updatedAt     DateTime @updatedAt
+  deletedAt     DateTime?
+
+  // Relações
+  user_id  String
+  user     User @relation(fields: [user_id], references: [user_id])
+  contents Content[]
+}
+
+model Content {
+  content_id  String      @id @default(uuid())
+  title       String?
+  text        String?
+  image       String?
+  video_link  String?
+  template    String
+  variant     String
+  block_id    String
+
+  module_id String
+  module    Module @relation(fields: [module_id], references: [module_id])
+}
+
+model SpecialistProfile {
+  specialist_id  String    @id
+  specialty      String
+  description    String
+  council_number String
+
+  user       User @relation(fields: [specialist_id], references: [user_id])
+}

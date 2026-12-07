@@ -1,0 +1,49 @@
+stages:
+  - lint
+  - test
+
+# Use an official Node image (adjust tag if needed)
+image: node:22
+
+# Cache node_modules between jobs/runs to speed up pipelines
+cache:
+  paths:
+    - node_modules/
+
+# Allow pipelines to run on push and merge requests
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_PIPELINE_SOURCE == "web"
+
+before_script:
+  - npm ci
+
+# Simple job to verify pipeline is running
+diagnose:
+  stage: lint
+  script:
+    - echo "Pipeline is running on branch $CI_COMMIT_BRANCH"
+    - echo "Node version:"
+    - node -v
+    - echo "NPM version:"
+    - npm -v
+  rules:
+    - when: always
+
+lint:
+  stage: lint
+  script:
+    - npm run lint
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "master" || $CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+
+test:
+  stage: test
+  script:
+    - npm run test
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "master" || $CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'

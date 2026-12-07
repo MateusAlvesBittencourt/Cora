@@ -1,0 +1,462 @@
+/* PostYourQuestion.module.css */
+
+/* Global */
+html,
+body {
+  height: 100%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Layout */
+.container {
+  height: 100vh;
+  background-color: #df3841;
+  font-family: "Alexandria", sans-serif;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header */
+.header {
+  background-color: #df3841;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  height: 60px;
+  flex-shrink: 0;
+}
+
+.backButton {
+  background: none;
+  border: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  padding: 8px;
+}
+
+.backIcon {
+  width: 24px;
+  height: 24px;
+}
+
+.backText {
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+/* Main card */
+.whiteContainer {
+  background-color: #ffffff;
+  border-top-left-radius: 30px;
+  border-top-right-radius: 30px;
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.content {
+  padding: 20px;
+}
+
+/* Decorative heart */
+.heartIcon {
+  position: fixed;
+  bottom: -45px;
+  left: 15px;
+  z-index: 100;
+  transform: scale(0.1);
+}
+
+/* Title */
+.pageTitle {
+  padding: 25px 16px 20px 16px;
+  text-align: center;
+}
+
+.pageTitle h1 {
+  color: #777777;
+  font-size: 32px;
+  font-weight: 700;
+  margin: 0;
+}
+
+/* Top submit error */
+.submitError {
+  margin: 0 16px 16px 16px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #ffe6e6;
+  color: #b1242a;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* Form */
+.formContainer {
+  padding: 0 2px 20px 2px;
+}
+
+.formSection {
+  margin-bottom: 24px;
+  width: 100%;
+}
+
+.label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: #777777;
+  font-size: 16px;
+  padding: 0 4px;
+}
+
+.required {
+  color: #df3841;
+  margin-left: 4px;
+}
+
+/* Inputs */
+.input,
+.textarea {
+  width: 100%;
+  padding: 16px;
+  border: 1px solid #cccccc;
+  border-radius: 12px;
+  background: #d9d9d9;
+  opacity: 50%;
+  font-size: 16px;
+  font-family: "Alexandria", sans-serif;
+  transition: border-color 0.25s ease, background 0.25s ease;
+}
+
+.textarea {
+  min-height: 140px;
+  resize: none;
+  line-height: 1.5;
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: #000000;
+  font-size: 14px;
+}
+
+/* Focus (only when not error) */
+.input:focus:not(.inputError),
+.textarea:focus:not(.inputError) {
+  outline: none;
+  background: #e5e5e5 !important;
+  border-color: #888888 !important;
+}
+
+/* Error input */
+.inputError {
+  border-color: #df3841 !important;
+  background: #ffe6e6 !important;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+/* Field footer (error + counter) */
+.fieldFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+  min-height: 20px;
+}
+
+/* Field error text */
+.fieldError {
+  color: #df3841;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+/* Keep space when no error (we use &nbsp; in React) */
+.fieldError:empty {
+  visibility: hidden;
+}
+
+/* Char counter */
+.charCounter {
+  font-size: 12px;
+  color: #6c757d;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+/* Anonymous toggle */
+.anonymousSection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 25px 0;
+}
+
+.anonymousLabel {
+  font-size: 16px;
+  color: #777777;
+  font-weight: 600;
+}
+
+.toggleContainer {
+  display: flex;
+  align-items: center;
+}
+
+/* Switch */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 51px;
+  height: 31px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #d9d9d9;
+  transition: 0.4s;
+  border-radius: 34px;
+}
+
+.slider::before {
+  position: absolute;
+  content: "";
+  height: 23px;
+  width: 23px;
+  left: 4px;
+  bottom: 4px;
+  background-color: #ffffff;
+  transition: 0.4s;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+input:checked + .slider {
+  background-color: #df3841;
+}
+
+input:checked + .slider::before {
+  transform: translateX(20px);
+}
+
+/* Submit button */
+.submitSection {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 30px;
+  padding-right: 12px;
+}
+
+.submitButton {
+  background: #61bc55;
+  color: #000000;
+  border: none;
+  border-radius: 25px;
+  padding: 14px 36px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: "Alexandria", sans-serif;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(97, 188, 85, 0.3);
+  min-width: 140px;
+}
+
+.submitButton:hover:not(.disabledButton) {
+  background: #55a84a;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(97, 188, 85, 0.4);
+}
+
+.submitButton:active:not(.disabledButton) {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(97, 188, 85, 0.3);
+}
+
+.disabledButton {
+  background: #c7c7cc !important;
+  cursor: not-allowed !important;
+  box-shadow: none !important;
+}
+
+/* Responsive */
+@media (min-width: 768px) {
+  .header {
+    padding: 20px 24px;
+    height: 70px;
+  }
+
+  .whiteContainer {
+    border-top-left-radius: 40px;
+    border-top-right-radius: 40px;
+  }
+
+  .pageTitle {
+    padding: 35px 24px 25px 24px;
+  }
+
+  .pageTitle h1 {
+    font-size: 36px;
+  }
+
+  .formContainer {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 0 16px 25px 16px;
+  }
+
+  .input,
+  .textarea {
+    padding: 18px;
+    font-size: 16px;
+  }
+
+  .heartIcon {
+    left: 25px;
+    bottom: -50px;
+    transform: scale(1.3);
+  }
+
+  .submitButton {
+    padding: 15px 40px;
+    font-size: 17px;
+    min-width: 150px;
+  }
+}
+
+@media (max-width: 1366px) {
+  .header {
+    height: 38px;
+    padding: 5px 8px;
+  }
+
+  .whiteContainer {
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+  }
+
+  .heartIcon {
+    transform: scale(0.5);
+    bottom: -100px;
+    left: -75px;
+  }
+
+  .pageTitle {
+    padding: 10px 6px 8px 10px;
+  }
+
+  .pageTitle h1 {
+    font-size: 24px;
+  }
+
+  .formContainer {
+    padding: 0 6px 8px 6px;
+  }
+
+  .label {
+    font-size: 13px;
+  }
+
+  .input,
+  .textarea {
+    font-size: 12px;
+    padding: 8px 10px;
+  }
+
+  .input::placeholder,
+  .textarea::placeholder {
+    font-size: 12px;
+  }
+
+  .anonymousLabel {
+    font-size: 13px;
+  }
+
+  .submitSection {
+    padding-right: 6px;
+  }
+
+  .submitButton {
+    padding: 5px 14px;
+    font-size: 11px;
+    min-width: 80px;
+  }
+}
+
+@media (max-width: 1024px),
+(max-width: 768px) {
+  .heartIcon {
+    display: none;
+  }
+}
+
+@media (max-width: 599px) {
+  .header {
+    padding: 14px 16px;
+    height: 56px;
+  }
+
+  .whiteContainer {
+    border-top-left-radius: 25px;
+    border-top-right-radius: 25px;
+  }
+
+  .formContainer {
+    padding: 0 10px 20px 10px;
+  }
+
+  .pageTitle {
+    padding: 20px 16px 15px 16px;
+  }
+
+  .pageTitle h1 {
+    font-size: 28px;
+  }
+
+  .backText {
+    font-size: 14px;
+  }
+
+  .input,
+  .textarea {
+    padding: 16px;
+    font-size: 16px;
+  }
+
+  /* ⬇ UPDATED SUBMIT BUTTON BLOCK */
+  .submitSection {
+    padding-right: 0;
+    justify-content: center;   /* center the button */
+    margin-top: 18px;
+  }
+
+  .submitButton {
+    width: 100%;               /* full width */
+    max-width: 260px;          /* but not too big */
+    padding: 16px 20px;        /* bigger button */
+    font-size: 18px;           /* larger text */
+    border-radius: 30px;
+    text-align: center;
+  }
+}
